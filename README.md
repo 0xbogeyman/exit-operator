@@ -6,9 +6,9 @@
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Target](https://img.shields.io/badge/target-OpenShift%20Virtualization%204.21%2F4.22-ef4444?style=for-the-badge)
 
-UVEO is a migration tool for organizations that need a controlled exit from Red Hat OpenShift or upstream Kubernetes to another virtualization or cloud platform. It discovers workloads, validates source and destination compatibility, transfers VM data, hands off the destination, and activates workloads only after explicit safety and security gates pass.
+UVEO is a migration and exit-execution tool for organizations moving workloads off Red Hat OpenShift/Kubernetes onto another virtualization or cloud platform. Red Hat OpenShift/Kubernetes is the required source environment. UVEO discovers workloads, validates source and destination compatibility, transfers VM data, hands off the destination, and activates workloads only after explicit safety and security gates pass.
 
-UVEO is the migration and execution layer—not a generic strategy-planning product. Its purpose is to make an OpenShift/Kubernetes exit technically repeatable, auditable, and reversible across supported destination platforms such as OpenShift Virtualization/KubeVirt, KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, and GCP.
+UVEO is the migration and execution layer—not a generic strategy-planning product. Its purpose is to make an OpenShift/Kubernetes exit technically repeatable, auditable, and reversible across KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, and GCP destinations.
 
 **Release:** `v1.0.0-build-0061`  
 **API group:** `tools.kerketta.org`  
@@ -64,45 +64,36 @@ UVEO keeps source fencing, final-delta validation, destination readiness, rollba
 
 ## Source-to-destination migration flow
 
-UVEO applies the same controlled execution flow to every supported source and destination pair. The exit path is:
+Red Hat OpenShift/Kubernetes is the required source. UVEO uses one provider-neutral migration flow for workloads leaving that source environment, while each destination adapter performs its platform-specific disk, network, identity, and VM handoff.
 
 ```text
-Source discovery → inventory → compatibility preflight → security preflight
-        → quiesce/fence → snapshot or incremental transfer → final delta
-        → destination handoff → readiness checks → approved activation
-        → source retirement or rollback
+Red Hat OpenShift/Kubernetes
+             │
+             ▼
+       UVEO discovery
+             │
+             ▼
+ inventory + compatibility + security preflight
+             │
+             ▼
+       quiesce/fence + snapshot or incremental transfer
+             │
+             ▼
+        final delta + destination handoff
+             │
+             ▼
+       readiness checks + approved activation
+             │
+             ▼
+        source retirement or rollback
 ```
 
-All source platforms converge on the same provider-neutral migration model, while each destination adapter performs its platform-specific disk, network, identity, and VM/VMI handoff.
-
-| Source platform | Destination platforms |
+| Required source | Destination platforms |
 | --- | --- |
-| Red Hat OpenShift Virtualization / KubeVirt | KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, GCP |
-| Red Hat OpenShift application workloads | KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, GCP |
-| Upstream Kubernetes / KubeVirt | KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, GCP |
-| KVM/libvirt | OpenShift Virtualization/KubeVirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, GCP |
-| OpenStack | OpenShift Virtualization/KubeVirt, KVM/libvirt, Hyper-V, Nutanix, AWS, Azure, GCP |
-| Hyper-V | OpenShift Virtualization/KubeVirt, KVM/libvirt, OpenStack, Nutanix, AWS, Azure, GCP |
-| Nutanix AHV | OpenShift Virtualization/KubeVirt, KVM/libvirt, OpenStack, Hyper-V, AWS, Azure, GCP |
-| AWS EC2 | OpenShift Virtualization/KubeVirt, KVM/libvirt, OpenStack, Hyper-V, Nutanix, Azure, GCP |
-| Microsoft Azure | OpenShift Virtualization/KubeVirt, KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, GCP |
-| Google Cloud Platform | OpenShift Virtualization/KubeVirt, KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure |
+| Red Hat OpenShift/Kubernetes, including OpenShift Virtualization/KubeVirt workloads | KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, GCP |
 
-### Complete platform matrix
-
-NaN
-NaN
-NaN
-NaN
-NaN
-NaN
-NaN
-NaN
-NaN
-NaN
-0
-NaN
-0## Roadmap
+Destinations are covered by the provider-adapter roadmap. Each source-to-destination migration must pass storage and network compatibility, security policy, data-integrity, destination-readiness, and operator-approval gates. Live platform validation remains environment-dependent.
+## Roadmap
 
 | Build | Migration capability | Status |
 | --- | --- | --- |
