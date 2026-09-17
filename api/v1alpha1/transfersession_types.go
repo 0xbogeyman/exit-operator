@@ -1,0 +1,10 @@
+package v1alpha1
+
+type TransferSession struct {
+	Name string `json:"name"`
+	Namespace string `json:"namespace"`
+	SourceProvider string `json:"sourceProvider"`
+	DestinationProvider string `json:"destinationProvider"`
+	SecurityProfile string `json:"securityProfile"`
+	Approved bool `json:"approved"`
+}

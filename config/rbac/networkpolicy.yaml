@@ -1,0 +1,6 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: uveo-default-deny, namespace: uveo-system}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]

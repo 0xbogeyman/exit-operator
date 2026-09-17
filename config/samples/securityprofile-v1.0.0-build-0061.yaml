@@ -1,0 +1,15 @@
+apiVersion: tools.kerketta.org/v1alpha1
+kind: SecurityProfile
+metadata: {name: default, namespace: uveo-system}
+spec:
+  operatorServiceAccount: uveo-operator
+  allowedNamespaces: [uveo-system]
+  providerSecretRefs: [libvirt-provider, openstack-provider]
+  requireRestrictedPodSecurity: true
+  requireDefaultDenyNetworkPolicy: true
+  requireCredentialRedaction: true
+  requireAuditEvents: true
+  rbacRules:
+    - apiGroups: [tools.kerketta.org]
+      resources: [transfersessions, securityprofiles]
+      verbs: [get, list, watch, create, update, patch]
