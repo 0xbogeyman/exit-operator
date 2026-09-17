@@ -62,7 +62,47 @@ Red Hat OpenShift / Kubernetes
 
 UVEO keeps source fencing, final-delta validation, destination readiness, rollback compensation, and operator approval as separate gates. A real cluster is required to validate infrastructure behavior; the repository's contract tests and UI are not live migration evidence.
 
-## Roadmap
+## Source-to-destination migration flow
+
+UVEO applies the same controlled execution flow to every supported source and destination pair. The exit path is:
+
+```text
+Source discovery → inventory → compatibility preflight → security preflight
+        → quiesce/fence → snapshot or incremental transfer → final delta
+        → destination handoff → readiness checks → approved activation
+        → source retirement or rollback
+```
+
+All source platforms converge on the same provider-neutral migration model, while each destination adapter performs its platform-specific disk, network, identity, and VM/VMI handoff.
+
+| Source platform | Destination platforms |
+| --- | --- |
+| Red Hat OpenShift Virtualization / KubeVirt | KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, GCP |
+| Red Hat OpenShift application workloads | KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, GCP |
+| Upstream Kubernetes / KubeVirt | KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, GCP |
+| KVM/libvirt | OpenShift Virtualization/KubeVirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, GCP |
+| OpenStack | OpenShift Virtualization/KubeVirt, KVM/libvirt, Hyper-V, Nutanix, AWS, Azure, GCP |
+| Hyper-V | OpenShift Virtualization/KubeVirt, KVM/libvirt, OpenStack, Nutanix, AWS, Azure, GCP |
+| Nutanix AHV | OpenShift Virtualization/KubeVirt, KVM/libvirt, OpenStack, Hyper-V, AWS, Azure, GCP |
+| AWS EC2 | OpenShift Virtualization/KubeVirt, KVM/libvirt, OpenStack, Hyper-V, Nutanix, Azure, GCP |
+| Microsoft Azure | OpenShift Virtualization/KubeVirt, KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, GCP |
+| Google Cloud Platform | OpenShift Virtualization/KubeVirt, KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure |
+
+### Complete platform matrix
+
+NaN
+NaN
+NaN
+NaN
+NaN
+NaN
+NaN
+NaN
+NaN
+NaN
+0
+NaN
+0## Roadmap
 
 | Build | Migration capability | Status |
 | --- | --- | --- |
