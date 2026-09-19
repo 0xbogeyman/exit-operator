@@ -2,7 +2,7 @@
 
 ## OpenShift/Kubernetes Exit-Strategy Migration Tool
 
-![UVEO](https://img.shields.io/badge/UVEO-v1.0.0--build--0064-2563eb?style=for-the-badge)
+![UVEO](https://img.shields.io/badge/UVEO-v1.0.0--build--0065-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Target](https://img.shields.io/badge/target-OpenShift%20Virtualization%204.21%2F4.22-ef4444?style=for-the-badge)
 
@@ -10,29 +10,27 @@ UVEO is a migration and exit-execution tool for organizations moving workloads o
 
 UVEO is the migration and execution layer—not a generic strategy-planning product. Its purpose is to make an OpenShift/Kubernetes exit technically repeatable, auditable, and reversible across KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, and GCP destinations.
 
-**Release:** `v1.0.0-build-0064`  
+**Release:** `v1.0.0-build-0065`  
 **API group:** `tools.kerketta.org`  
 **Runtime namespace:** `uveo-system`  
 **License:** GNU GPLv3
 
-## Build 0064: Upgrade and Rollback Testing
+## Build 0065: OperatorHub and Release Hardening
 
-This release adds a deterministic contract for sequential operator upgrades and safe rollback eligibility:
+This release hardens the repository contract for packaging and delivering the UVEO OpenShift/Kubernetes exit-migration operator:
 
-- upgrades advance exactly one build at a time;
-- release metadata is parsed from the `v1.0.0-build-NNNN` form;
-- known checkpoints are `prepared`, `validated`, and `activated`;
-- rollback is allowed before activation while the source is retained;
-- rollback requires approved compensation after activation and is blocked after source retirement;
-- the repository includes contract tests, a sample, OperatorHub metadata, release notes, and UI mockup.
+- release manifest validation enforces the required source, supported destinations, and essential repository paths;
+- OLM bundle metadata, build-specific CSV, and portable bundle-image definition are present;
+- release checklist distinguishes checked repository evidence from external delivery gates;
+- documentation and UI make the evidence boundary explicit.
 
 ```text
-Build N → Build N+1 → prepared → validated → activated
-                              │
-                              └─ rollback allowed only before activation and source retirement
+Repository contract → OLM bundle assets → external delivery gates → platform evidence
+       │                    │                    │                    │
+   verified here        verified here      tag/image/sign/scan     live migration
 ```
 
-This is a code-level safety contract. In-cluster upgrade, controller restart, migration continuity, provider recovery, and source restoration remain environment-dependent gates.
+Build 0065 does not claim a Git tag, GitHub Release, image publication, catalog validation, signature, vulnerability scan, successful GitHub Actions run, or live migration evidence without external verification.
 
 ## Migration exit workflow
 
@@ -110,7 +108,7 @@ Destinations are covered by the provider-adapter roadmap. Each source-to-destina
 | 0062 | Observability and Prometheus | Complete* |
 | 0063 | Full multi-platform migration E2E matrix | Complete* |
 | 0064 | Upgrade and rollback testing | Complete* |
-| 0065+ | OperatorHub and release hardening | Next |
+| 0065 | OperatorHub and release hardening | Repository contract complete* |
 
 `*` means the implementation and contract layer is complete. Live source-cluster, destination-platform, data-plane, performance, and failover validation remain environment-dependent gates.
 
