@@ -2,7 +2,7 @@
 
 ## OpenShift/Kubernetes Exit-Strategy Migration Tool
 
-![UVEO](https://img.shields.io/badge/UVEO-v1.0.0--build--0063-2563eb?style=for-the-badge)
+![UVEO](https://img.shields.io/badge/UVEO-v1.0.0--build--0064-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Target](https://img.shields.io/badge/target-OpenShift%20Virtualization%204.21%2F4.22-ef4444?style=for-the-badge)
 
@@ -10,28 +10,29 @@ UVEO is a migration and exit-execution tool for organizations moving workloads o
 
 UVEO is the migration and execution layer—not a generic strategy-planning product. Its purpose is to make an OpenShift/Kubernetes exit technically repeatable, auditable, and reversible across KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, and GCP destinations.
 
-**Release:** `v1.0.0-build-0063`  
+**Release:** `v1.0.0-build-0064`  
 **API group:** `tools.kerketta.org`  
 **Runtime namespace:** `uveo-system`  
 **License:** GNU GPLv3
 
-## Build 0063: Full Multi-platform Migration E2E Matrix
+## Build 0064: Upgrade and Rollback Testing
 
-This release formalizes the full acceptance plan for migrations leaving Red Hat OpenShift/Kubernetes:
+This release adds a deterministic contract for sequential operator upgrades and safe rollback eligibility:
 
-- OpenShift/Kubernetes is enforced as the sole source platform;
-- destination coverage includes KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, and GCP;
-- each scenario has inventory, security, storage, network, transfer, handoff, readiness, and approved-activation gates;
-- plans are canonicalized by destination and reject duplicate or unsupported entries;
+- upgrades advance exactly one build at a time;
+- release metadata is parsed from the `v1.0.0-build-NNNN` form;
+- known checkpoints are `prepared`, `validated`, and `activated`;
+- rollback is allowed before activation while the source is retained;
+- rollback requires approved compensation after activation and is blocked after source retirement;
 - the repository includes contract tests, a sample, OperatorHub metadata, release notes, and UI mockup.
 
 ```text
-OpenShift/Kubernetes → deterministic destination matrix → per-destination gate contract
-                             ├─ KVM/libvirt / OpenStack / Hyper-V / Nutanix
-                             └─ AWS / Azure / GCP
+Build N → Build N+1 → prepared → validated → activated
+                              │
+                              └─ rollback allowed only before activation and source retirement
 ```
 
-No live migration is certified by the matrix alone. Source fencing, provider authentication, disk transfer, destination boot, data integrity, rollback, and performance validation require isolated target environments.
+This is a code-level safety contract. In-cluster upgrade, controller restart, migration continuity, provider recovery, and source restoration remain environment-dependent gates.
 
 ## Migration exit workflow
 
@@ -108,8 +109,8 @@ Destinations are covered by the provider-adapter roadmap. Each source-to-destina
 | 0061 | Security/RBAC hardening | Complete* |
 | 0062 | Observability and Prometheus | Complete* |
 | 0063 | Full multi-platform migration E2E matrix | Complete* |
-| 0064 | Upgrade and rollback testing | Next |
-| 0065+ | OperatorHub and release hardening | Planned |
+| 0064 | Upgrade and rollback testing | Complete* |
+| 0065+ | OperatorHub and release hardening | Next |
 
 `*` means the implementation and contract layer is complete. Live source-cluster, destination-platform, data-plane, performance, and failover validation remain environment-dependent gates.
 
@@ -143,7 +144,7 @@ The automated suite validates security contracts. A live OpenShift/Kubernetes cl
 kubectl create namespace uveo-system
 kubectl apply -f config/crd/bases/
 kubectl apply -f config/rbac/
-kubectl apply -f config/samples/securityprofile-v1.0.0-build-0063.yaml
+kubectl apply -f config/samples/upgrade-rollback-v1.0.0-build-0064.yaml
 ```
 
 Review the security profile and cluster policy before enabling a migration. UVEO is intentionally non-mutating during preflight and does not broaden permissions for controller convenience.
