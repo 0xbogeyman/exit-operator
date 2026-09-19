@@ -1,8 +1,8 @@
-name: UVEO Build 0061
+name: UVEO Build 0062
 on:
   push:
     branches: [main]
-    tags: ['v1.0.0-build-0061']
+    tags: ['v1.0.0-build-0062']
   pull_request:
     branches: [main]
 jobs:
@@ -16,4 +16,4 @@ jobs:
       - run: go vet ./...
       - run: go build ./cmd/uveo-operator
       - name: Validate manifests
-        run: grep -R "tools.kerketta.org" config/crd config/samples bundle
+        run: grep -R "tools.kerketta.org" config/crd config/samples config/metrics bundle
