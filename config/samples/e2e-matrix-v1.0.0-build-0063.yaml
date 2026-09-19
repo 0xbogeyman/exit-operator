@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uveo-e2e-matrix
+  namespace: uveo-system
+  labels:
+    app.kubernetes.io/name: uveo-operator
+data:
+  source: "openshift-kubernetes"
+  destinations: "kvm-libvirt,openstack,hyperv,nutanix,aws,azure,gcp"
+  required-gates: "inventory,security,storage,network,transfer,handoff,readiness,approved-activation"
+  execution-note: "This is an acceptance-plan contract; it does not execute or certify live migrations."
