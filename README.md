@@ -2,7 +2,7 @@
 
 ## OpenShift/Kubernetes Exit-Strategy Migration Tool
 
-![UVEO](https://img.shields.io/badge/UVEO-v1.0.0--build--0061-2563eb?style=for-the-badge)
+![UVEO](https://img.shields.io/badge/UVEO-v1.0.0--build--0062-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Target](https://img.shields.io/badge/target-OpenShift%20Virtualization%204.21%2F4.22-ef4444?style=for-the-badge)
 
@@ -10,32 +10,29 @@ UVEO is a migration and exit-execution tool for organizations moving workloads o
 
 UVEO is the migration and execution layer—not a generic strategy-planning product. Its purpose is to make an OpenShift/Kubernetes exit technically repeatable, auditable, and reversible across KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, and GCP destinations.
 
-**Release:** `v1.0.0-build-0061`  
+**Release:** `v1.0.0-build-0062`  
 **API group:** `tools.kerketta.org`  
 **Runtime namespace:** `uveo-system`  
 **License:** GNU GPLv3
 
-## Build 0061: Security/RBAC Hardening
+## Build 0062: Observability and Prometheus
 
-This release adds a security preflight boundary around the migration path:
+This release makes OpenShift/Kubernetes exit migrations observable without exposing provider credentials or source payloads:
 
-- dedicated `uveo-operator` ServiceAccount;
-- least-privilege RBAC validation with deterministic rule canonicalization;
-- explicit provider-Secret access boundary;
-- rejection of wildcard RBAC verbs and resources;
-- restricted Pod Security baseline;
-- default-deny NetworkPolicy baseline;
-- credential-redaction and audit/event security gates;
-- `SecurityProfile` `v1alpha1` CRD and samples;
-- build-specific CI, OperatorHub bundle, docs, UI mockup, and release manifest.
+- provider-neutral Prometheus metric contract;
+- deterministic metrics rendering for repeatable automation checks;
+- counters for preflight results, completed transfers, bytes transferred, gate duration, and failures;
+- metrics Service and Prometheus Operator ServiceMonitor manifests;
+- label safety guidance that prohibits credentials, secrets, tokens, and source payloads;
+- build-specific implementation and test-status documentation.
 
 ```text
-Operator → SecurityProfile → Security Preflight → FAIL/BLOCK or PASS → Migration
-                 ├─ RBAC / Secret boundary
-                 ├─ namespace isolation
-                 ├─ Pod Security: restricted
-                 ├─ NetworkPolicy: default deny
-                 └─ redaction + audit controls
+Migration session → metric registry → /metrics Service → Prometheus discovery
+       │                 │                  │
+       ├─ preflight      ├─ counters         └─ ServiceMonitor (when installed)
+       ├─ transfer       ├─ bytes
+       ├─ safety gates   └─ duration / failures
+       └─ no credentials or secret values in labels
 ```
 
 ## Migration exit workflow
@@ -111,8 +108,8 @@ Destinations are covered by the provider-adapter roadmap. Each source-to-destina
 | 0059 | Production networking hardening | Complete* |
 | 0060 | Storage hardening | Complete* |
 | 0061 | Security/RBAC hardening | Complete* |
-| 0062 | Observability and Prometheus | Next |
-| 0063 | Full multi-platform migration E2E matrix | Planned |
+| 0062 | Observability and Prometheus | Complete* |
+| 0063 | Full multi-platform migration E2E matrix | Next |
 | 0064 | Upgrade and rollback testing | Planned |
 | 0065+ | OperatorHub and release hardening | Planned |
 
@@ -148,7 +145,7 @@ The automated suite validates security contracts. A live OpenShift/Kubernetes cl
 kubectl create namespace uveo-system
 kubectl apply -f config/crd/bases/
 kubectl apply -f config/rbac/
-kubectl apply -f config/samples/securityprofile-v1.0.0-build-0061.yaml
+kubectl apply -f config/samples/securityprofile-v1.0.0-build-0062.yaml
 ```
 
 Review the security profile and cluster policy before enabling a migration. UVEO is intentionally non-mutating during preflight and does not broaden permissions for controller convenience.
