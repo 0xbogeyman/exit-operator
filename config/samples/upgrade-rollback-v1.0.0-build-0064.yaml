@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uveo-upgrade-rollback
+  namespace: uveo-system
+  labels:
+    app.kubernetes.io/name: uveo-operator
+data:
+  from-release: "v1.0.0-build-0063"
+  to-release: "v1.0.0-build-0064"
+  checkpoint: "validated"
+  source-retired: "false"
+  rollback-policy: "block-after-source-retirement; require-approved-compensation-after-activation"
