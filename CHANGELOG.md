@@ -2,6 +2,18 @@
 
 All notable UVEO changes are documented here. Releases retain the API group `tools.kerketta.org` and GNU GPLv3.
 
+## v1.0.0-build-0065 — OperatorHub and Release Hardening
+
+### Added
+
+- Release manifest validator for the required OpenShift/Kubernetes source, supported destinations, and essential release paths.
+- Hardened OLM metadata, Build 0065 CSV, portable bundle-image Dockerfile, and bundle documentation.
+- Explicit release-hardening checklist, implementation guide, test-status report, release manifest, and UI assets.
+
+### External gates retained
+
+- Git tag, GitHub Release, container build/sign/scan/publish, OLM catalog validation, GitHub Actions success, and live platform migration evidence are not marked complete.
+
 ## v1.0.0-build-0064 — Upgrade and Rollback Testing
 
 ### Added
