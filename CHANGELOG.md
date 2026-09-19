@@ -2,6 +2,19 @@
 
 All notable UVEO changes are documented here. Releases retain the API group `tools.kerketta.org` and GNU GPLv3.
 
+## v1.0.0-build-0064 — Upgrade and Rollback Testing
+
+### Added
+
+- Sequential one-build upgrade validation and release-build parsing.
+- Explicit prepared, validated, and activated checkpoints.
+- Rollback guardrails: permitted before activation and source retirement; blocked after source retirement; compensation required after activation.
+- Contract tests, sample configuration, OperatorHub CSV, release manifest, and UI mockup.
+
+### Validation boundary
+
+- No in-cluster operator upgrade, CRD conversion, controller restart, provider recovery, or source-restoration test is marked complete.
+
 ## v1.0.0-build-0063 — Full Multi-platform Migration E2E Matrix
 
 ### Added
