@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uveo-observability
+  namespace: uveo-system
+  labels:
+    app.kubernetes.io/name: uveo-operator
+data:
+  metrics-address: ":8080"
+  metrics-path: "/metrics"
+  required-series: "uveo_migration_preflight_total,uveo_migration_transfers_total,uveo_migration_transfer_bytes_total,uveo_migration_gate_duration_seconds,uveo_migration_failures_total"
+  alerting-note: "Configure alert routing outside UVEO; never expose provider credentials in labels or events."
