@@ -2,6 +2,20 @@
 
 All notable UVEO changes are documented here. Releases retain the API group `tools.kerketta.org` and GNU GPLv3.
 
+## v1.0.0-build-0063 — Full Multi-platform Migration E2E Matrix
+
+### Added
+
+- Deterministic acceptance-plan contract for OpenShift/Kubernetes exit migrations.
+- Full destination matrix for KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, and GCP.
+- Common safety-gate sequence covering inventory, security, storage, network, transfer, handoff, readiness, and approved activation.
+- Matrix contract tests, sample configuration, OperatorHub CSV, release manifest, and UI mockup.
+
+### Validation boundary
+
+- The matrix rejects non-OpenShift sources and unsupported destinations.
+- No live migration, provider credential, data-plane, boot, rollback, performance, or failover gate is marked complete.
+
 ## v1.0.0-build-0062 — Observability and Prometheus
 
 ### Added
