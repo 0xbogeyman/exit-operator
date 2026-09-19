@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: uveo-operator-metrics
+  namespace: uveo-system
+  labels:
+    app.kubernetes.io/name: uveo-operator
+    app.kubernetes.io/component: migration-observability
+spec:
+  selector:
+    app.kubernetes.io/name: uveo-operator
+  ports:
+    - name: metrics
+      port: 8080
+      targetPort: metrics
+      protocol: TCP
