@@ -2,6 +2,25 @@
 
 All notable UVEO changes are documented here. Releases retain the API group `tools.kerketta.org` and GNU GPLv3.
 
+## v1.0.0-build-0062 — Observability and Prometheus
+
+### Added
+
+- Provider-neutral Prometheus metric registry for preflight, transfer, byte, gate-duration, and failure telemetry.
+- Deterministic metric-label canonicalization and contract tests.
+- Metrics Service, optional Prometheus Operator ServiceMonitor, and observability sample.
+- Build-specific implementation guide and explicit environment-dependent test status.
+
+### Security posture
+
+- Metrics labels must not contain credentials, provider Secret names, tokens, source payloads, or personally identifying content.
+- A ServiceMonitor is configuration only; live scraping, alert delivery, retention, and access-control checks remain deployment gates.
+
+### Validation
+
+- Repository contract tests cover deterministic exposition and counter accumulation.
+- Live Prometheus/OpenShift validation — explicit infrastructure gate, not marked complete.
+
 ## v1.0.0-build-0061 — Security/RBAC Hardening
 
 ### Added
