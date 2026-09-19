@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: uveo-operator
+  namespace: uveo-system
+  labels:
+    app.kubernetes.io/name: uveo-operator
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: uveo-operator
+  namespaceSelector:
+    matchNames:
+      - uveo-system
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s
