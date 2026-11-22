@@ -10,4 +10,27 @@ spec:
     - name: v1alpha1
       served: true
       storage: true
-      schema: {openAPIV3Schema: {type: object}}
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required:
+                - sourceProvider
+                - sourceVersion
+                - destinationProvider
+                - securityProfile
+              properties:
+                sourceProvider:
+                  type: string
+                sourceVersion:
+                  type: string
+                  pattern: '^[45]\.[0-9]+\.[0-9]+$'
+                  description: OpenShift Container Platform version; major 4 or 5 is supported.
+                destinationProvider:
+                  type: string
+                securityProfile:
+                  type: string
+                approved:
+                  type: boolean

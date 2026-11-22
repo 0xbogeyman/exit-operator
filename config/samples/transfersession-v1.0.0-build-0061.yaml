@@ -3,6 +3,7 @@ kind: TransferSession
 metadata: {name: example, namespace: uveo-system}
 spec:
   sourceProvider: libvirt
+  sourceVersion: "4.21.12"
   destinationProvider: openshift-virtualization
   securityProfile: default
   approved: false

@@ -3,6 +3,7 @@ package upgrade
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -35,7 +36,9 @@ func (p Plan) ValidateUpgrade() error {
 }
 
 func (p Plan) ValidateRollback() error {
-	if err := p.ValidateUpgrade(); err != nil { return err }
+	if err := p.ValidateUpgrade(); err != nil {
+		return err
+	}
 	if p.SourceRetired {
 		return fmt.Errorf("rollback is blocked after source retirement")
 	}
@@ -51,8 +54,17 @@ func ReleaseBuild(release string) (int, error) {
 	if index < 0 || index+len(marker) == len(release) {
 		return 0, fmt.Errorf("release %q has no build marker", release)
 	}
-	var build int
-	if _, err := fmt.Sscanf(release[index+len(marker):], "%d", &build); err != nil || build <= 0 {
+	buildText := release[index+len(marker):]
+	if len(buildText) == 0 || len(buildText) > 5 {
+		return 0, fmt.Errorf("release %q has invalid build", release)
+	}
+	for _, char := range buildText {
+		if char < '0' || char > '9' {
+			return 0, fmt.Errorf("release %q has invalid build", release)
+		}
+	}
+	build, err := strconv.Atoi(buildText)
+	if err != nil || build <= 0 {
 		return 0, fmt.Errorf("release %q has invalid build", release)
 	}
 	return build, nil

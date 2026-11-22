@@ -4,7 +4,7 @@
 
 ![UVEO](https://img.shields.io/badge/UVEO-v1.0.0--build--0065-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
-![Target](https://img.shields.io/badge/target-OpenShift%20Virtualization%204.21%2F4.22-ef4444?style=for-the-badge)
+![Target](https://img.shields.io/badge/target-OpenShift%20Container%20Platform%204.x--5.x-ef4444?style=for-the-badge)
 
 UVEO is a migration and exit-execution tool for organizations moving workloads off Red Hat OpenShift/Kubernetes onto another virtualization or cloud platform. Red Hat OpenShift/Kubernetes is the required source environment. UVEO discovers workloads, validates source and destination compatibility, transfers VM data, hands off the destination, and activates workloads only after explicit safety and security gates pass.
 

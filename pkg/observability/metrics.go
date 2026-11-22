@@ -51,26 +51,44 @@ func (r *Registry) RenderPrometheus() string {
 	defer r.mu.Unlock()
 
 	keys := make([]string, 0, len(r.counter)+len(r.gauge))
-	for key := range r.counter { keys = append(keys, key) }
-	for key := range r.gauge { keys = append(keys, key) }
+	for key := range r.counter {
+		keys = append(keys, key)
+	}
+	for key := range r.gauge {
+		keys = append(keys, key)
+	}
 	sort.Strings(keys)
 
 	var b strings.Builder
 	for _, key := range keys {
-		if value, ok := r.counter[key]; ok { fmt.Fprintf(&b, "%s %d\n", key, value); continue }
+		if value, ok := r.counter[key]; ok {
+			fmt.Fprintf(&b, "%s %d\n", key, value)
+			continue
+		}
 		fmt.Fprintf(&b, "%s %g\n", key, r.gauge[key])
 	}
 	return b.String()
 }
 
 func seriesKey(name string, labels map[string]string) string {
-	if len(labels) == 0 { return name }
+	if len(labels) == 0 {
+		return name
+	}
 	keys := make([]string, 0, len(labels))
-	for key := range labels { keys = append(keys, key) }
+	for key := range labels {
+		keys = append(keys, key)
+	}
 	sort.Strings(keys)
 	parts := make([]string, 0, len(keys))
 	for _, key := range keys {
-		parts = append(parts, fmt.Sprintf(`%s=%q`, key, labels[key]))
+		parts = append(parts, fmt.Sprintf(`%s="%s"`, key, escapeLabelValue(labels[key])))
 	}
 	return name + "{" + strings.Join(parts, ",") + "}"
+}
+
+func escapeLabelValue(value string) string {
+	value = strings.ReplaceAll(value, `\`, `\\`)
+	value = strings.ReplaceAll(value, "\n", `\n`)
+	value = strings.ReplaceAll(value, `"`, `\"`)
+	return value
 }
