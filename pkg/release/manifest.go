@@ -1,4 +1,4 @@
-// Package release validates the portable release contract for UVEO.
+// Package release validates the portable Exit Operator release contract.
 package release
 
 import (
@@ -6,7 +6,11 @@ import (
 	"sort"
 )
 
-const RequiredSource = "openshift-kubernetes"
+const (
+	CurrentBuildNumber = 66
+	CurrentRelease     = "v1.0.0-build-0066"
+	RequiredSource     = "openshift-kubernetes"
+)
 
 var RequiredDestinations = []string{
 	"aws", "azure", "gcp", "hyperv", "kvm-libvirt", "nutanix", "openstack",
@@ -17,11 +21,16 @@ var RequiredPaths = []string{
 	"README.md",
 	"CHANGELOG.md",
 	"BUILD_NUMBER",
+	"INSTALLATION_AND_GUIDANCE.md",
+	"ROADMAP.md",
 	"bundle/metadata/annotations.yaml",
+	"bundle/manifests",
 	"config/crd/bases",
 	"config/rbac",
 	"docs",
+	"docs/images",
 	"release",
+	"ui/about.html",
 }
 
 type Manifest struct {
@@ -31,18 +40,22 @@ type Manifest struct {
 	Paths        []string
 }
 
-func DefaultBuild0065() Manifest {
+func DefaultBuild0066() Manifest {
 	return Manifest{
-		Release: "v1.0.0-build-0065",
-		Source: RequiredSource,
+		Release:      CurrentRelease,
+		Source:       RequiredSource,
 		Destinations: append([]string(nil), RequiredDestinations...),
-		Paths: append([]string(nil), RequiredPaths...),
+		Paths:        append([]string(nil), RequiredPaths...),
 	}
 }
 
 func Validate(manifest Manifest) error {
-	if manifest.Release == "" { return fmt.Errorf("release identifier is required") }
-	if manifest.Source != RequiredSource { return fmt.Errorf("unsupported release source %q", manifest.Source) }
+	if manifest.Release != CurrentRelease {
+		return fmt.Errorf("release identifier must be %q", CurrentRelease)
+	}
+	if manifest.Source != RequiredSource {
+		return fmt.Errorf("unsupported release source %q", manifest.Source)
+	}
 	if missing := missing(RequiredDestinations, manifest.Destinations); len(missing) > 0 {
 		return fmt.Errorf("missing destinations: %v", missing)
 	}
@@ -54,10 +67,14 @@ func Validate(manifest Manifest) error {
 
 func missing(required, actual []string) []string {
 	found := map[string]bool{}
-	for _, value := range actual { found[value] = true }
+	for _, value := range actual {
+		found[value] = true
+	}
 	var result []string
 	for _, value := range required {
-		if !found[value] { result = append(result, value) }
+		if !found[value] {
+			result = append(result, value)
+		}
 	}
 	sort.Strings(result)
 	return result
