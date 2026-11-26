@@ -23,4 +23,4 @@ Build 0073 remains restricted to OCP 4.21.x / Kubernetes 1.34. OCP 4.22.x requir
 
 ## Execution boundary
 
-The test code and workflow are committed but no successful CI execution is recorded. The earlier Actions startup failures occurred before jobs started. The suite, repository-wide vet/build, container build and OLM bundle validation must remain pending until a successful run records them.
+The test code and workflow are committed but no successful CI execution is recorded. The Build 0072 Actions startup failures occurred before jobs started; the Build 0073 push has no reported status checks yet. The suite, repository-wide vet/build, container build and OLM bundle validation must remain pending until a successful run records them.

@@ -22,7 +22,7 @@ Copyright © 2026 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).
 
 Exit Operator is a provider-neutral Kubernetes/OpenShift workload migration operator. It is designed to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.
 
-> **Evidence status:** Build 0073 adds a Kubernetes 1.34 envtest integration suite for real API-server/etcd reconciliation, CRD status updates and SecurityProfile watch requeue. The suite is wired into `make test` through pinned controller-runtime v0.22.5 setup-envtest assets. Tests are added but not yet executed: The Build 0073 GitHub Actions attempt ended in `startup_failure` with zero jobs, so no tests executed; GitHub rejected a retry with HTTP 403. The manager remains restricted to OCP 4.21.x; OCP 4.22.x still requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Live OCP 4.21 cluster qualification and OCP 4.22 runtime qualification remain pending.
+> **Evidence status:** Build 0073 extends Kubernetes 1.34 envtest coverage to aligned OCP 4.21.x and 4.22.x source/Virtualization pairs, cross-minor rejection in both directions, CRD status updates and SecurityProfile watch requeue. The suite is wired into `make test` through pinned controller-runtime v0.22.5 setup-envtest assets. The new cases are committed but not yet executed. The previous Build 0072 Actions attempt failed before job startup; the Build 0073 push has no reported status checks yet. The manager remains restricted to OCP 4.21.x; OCP 4.22.x still requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Live OCP 4.21 cluster qualification and OCP 4.22 runtime qualification remain pending.
 
 **Release:** `1.0.0` · **Build:** `0073` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
 
@@ -79,7 +79,7 @@ Red Hat documents a matching-minor relationship between OpenShift Container Plat
 | OCP source | OpenShift Virtualization | Expected alignment result | Build 0069 evidence |
 |---|---|---|---|
 | 4.21.x | 4.21.x | Pass | Targeted alignment unit tests passed |
-| 4.22.x | 4.22.x | Pass | Targeted alignment unit tests passed |
+| 4.22.x | 4.22.x | Pass | Targeted alignment unit tests passed; envtest case added in Build 0073, execution pending |
 | 4.21.x | 4.22.x | Reject | Targeted negative test passed |
 | 4.22.x | 4.21.x | Reject | Targeted negative test passed |
 | Other matching numeric 4.x.x pair | Passes implemented major.minor comparison if both versions parse | Generic code contract; not individually platform-qualified |

@@ -60,6 +60,7 @@ manifests:
 	test -f docs/images/envtest-validation.svg
 	test -f release/validation-checklist-1.0.0-build-0073.md
 	test -f release/history/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
+	test -f release/history/exit-operator.v1.0.0-build-0072.clusterserviceversion.yaml
 	test -d release/history
 	test "$$(find bundle/manifests -maxdepth 1 -name '*.clusterserviceversion.yaml' | wc -l)" -eq 1
 	test "$$(cat BUILD_NUMBER)" = "0073"

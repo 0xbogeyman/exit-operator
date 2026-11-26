@@ -53,13 +53,13 @@ Build 0069 compares only major.minor for OCP/OpenShift Virtualization alignment.
 | 0071 | Controller-runtime manager and TransferSession preflight reconciler | Manager, status conditions, profile watches and RBAC added; CI and cluster E2E pending |
 | 0073 | Kubernetes 1.34 envtest integration coverage | API-server/etcd test and watch assertions added; execution pending |
 
-## Build 0071 runtime compatibility boundary
+## Build 0073 runtime compatibility boundary
 
 Build 0071 uses controller-runtime v0.22.5 with Kubernetes API/client libraries v0.34.3 and a Go 1.24 module minimum. The controller-runtime project tests each minor against one matching client-go/Kubernetes minor and explicitly warns that other minors are neither supported nor tested. OCP 4.21 uses Kubernetes 1.34, so Build 0071's manager is restricted to OCP 4.21.x and performs a startup server-version guard. OCP 4.22 uses Kubernetes 1.35; its manager runtime is not supported by Build 0071 and requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. The CSV advertises OCP 4.21 as its maximum compatible minor. OCP 4.22's source/Virtualization alignment unit tests remain valid but are not manager compatibility evidence.
 
 ## Build 0073 envtest coverage
 
-Build 0073 adds an integration test against upstream Kubernetes 1.34 API-server/etcd binaries and canonical CRDs. It verifies matching OCP/OpenShift Virtualization preflight, cross-minor rejection, status-subresource writes and requeue after a SecurityProfile change. The test is provisioned by `make test` using setup-envtest v0.22.5. It is committed but not yet executed because GitHub Actions has repeatedly failed before job startup. Envtest does not include OpenShift operators, HCO/KubeVirt, kubelet, CSI/ODF, NetworkPolicy enforcement or a live OpenShift cluster.
+Build 0073 extends the integration test against upstream Kubernetes 1.34 API-server/etcd binaries and canonical CRDs. It verifies aligned OCP 4.21.x and 4.22.x OpenShift Virtualization preflight, cross-minor rejection in both directions, status-subresource writes and requeue after a SecurityProfile change. The test is provisioned by `make test` using setup-envtest v0.22.5. It is committed but not yet executed. The previous Build 0072 Actions attempt failed before job startup; the Build 0073 push has no reported status checks yet. Envtest does not include OpenShift operators, HCO/KubeVirt, kubelet, CSI/ODF, NetworkPolicy enforcement or a live OpenShift cluster.
 
 ## Next engineering milestones
 
