@@ -1,10 +1,5 @@
 # Historical checksum manifest
-#
-# The prior entries covered Build 0061 only and are intentionally retired from
-# the current release contract. Build 0065 uses release manifests and Git
-# commit identity until a signed, published release artifact is produced.
-# Do not treat this file as a checksum list for v1.0.0-build-0065.
-#
-# See:
-# - release/validation-checklist-1.0.0-build-0065.md
-# - docs/release-manifest-1.0.0-build-0065.md
+
+The previously committed entries covered Build 0061 and are retired. They are not checksums for Build 0066. Generate SHA-256 sums from the final, immutable release archive and published artifacts during the signed release process; do not infer artifact integrity from this placeholder.
+
+Current release manifest: ../docs/release-manifest-1.0.0-build-0066.md

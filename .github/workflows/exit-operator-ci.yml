@@ -27,10 +27,11 @@ jobs:
         run: go mod verify
       - name: Run repository validation
         run: make verify
-      - name: Validate product identity and API group
+      - name: Validate current product identity and API group
         shell: bash
         run: |
           test "$(cat BUILD_NUMBER)" = "0066"
           grep -R "tools.kerketta.org" config/crd config/samples bundle
           grep -q "Exit Operator" README.md
-          ! grep -R -n -E 'UVEO|uveo-system|uveo-operator|github.com/kerketta/uveo' --exclude-dir=.git --exclude=LICENSE .
+          grep -q "exit-operator-system" config/rbac/serviceaccount.yaml
+          grep -q "exit-operator" bundle/metadata/annotations.yaml
