@@ -31,7 +31,8 @@ spec:
                   description: OpenShift source version. Current contract accepts 4.21.x and 4.22.x; cluster E2E compatibility is not certified.
                 destinationProvider:
                   type: string
-                  enum: [kvm-libvirt, openstack, hyperv, nutanix, aws, azure, gcp]
+                  enum: [aws, azure, gcp, hyperv, kvm-libvirt, nutanix, openstack, vmware-vsphere]
+                  description: Migration destination. VMware vSphere uses vCenter as its management endpoint; live migration E2E is not yet verified.
                 securityProfile:
                   type: string
                 approved:
