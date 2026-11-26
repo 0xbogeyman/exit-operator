@@ -53,7 +53,7 @@ Official documentation:
 
 ## Shared adapter contract
 
-Each future provider adapter should implement the same lifecycle boundaries:
+The common Go interface is defined in `pkg/providers/adapter.go`. Each future provider adapter should implement the same lifecycle boundaries:
 
 | Stage | Adapter responsibility | Required safety evidence |
 |---|---|---|
