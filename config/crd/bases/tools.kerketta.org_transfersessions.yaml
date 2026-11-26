@@ -39,8 +39,8 @@ spec:
                   description: OpenShift Virtualization operator version. Required by preflight when containsVirtualMachines is true; its major.minor must match sourceVersion.
                 destinationProvider:
                   type: string
-                  enum: [aws, azure, gcp, hyperv, kvm-libvirt, nutanix, openstack, vmware-vsphere]
-                  description: Migration destination. VMware vSphere uses vCenter as its management endpoint; live migration E2E is not yet verified.
+                  enum: [aws, azure, gcp, hyperv, kvm-libvirt, nutanix, openstack, proxmox, vmware-vsphere]
+                  description: Destination provider pathway identifier. Provider API contracts and pathway stages do not imply a production-ready adapter or migration E2E.
                 securityProfile:
                   type: string
                 approved:
