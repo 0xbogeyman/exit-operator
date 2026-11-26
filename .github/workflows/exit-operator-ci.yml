@@ -1,0 +1,36 @@
+name: Exit Operator CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v1.0.0-build-*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Go tests, vet, build and manifest contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+          cache: true
+      - name: Verify Go modules
+        run: go mod verify
+      - name: Run repository validation
+        run: make verify
+      - name: Validate product identity and API group
+        shell: bash
+        run: |
+          test "$(cat BUILD_NUMBER)" = "0066"
+          grep -R "tools.kerketta.org" config/crd config/samples bundle
+          grep -q "Exit Operator" README.md
+          ! grep -R -n -E 'UVEO|uveo-system|uveo-operator|github.com/kerketta/uveo' --exclude-dir=.git --exclude=LICENSE .

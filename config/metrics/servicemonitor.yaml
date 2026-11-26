@@ -1,17 +1,16 @@
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: uveo-operator
-  namespace: uveo-system
+  name: exit-operator
+  namespace: exit-operator-system
   labels:
-    app.kubernetes.io/name: uveo-operator
+    app.kubernetes.io/name: exit-operator
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: uveo-operator
+      app.kubernetes.io/name: exit-operator
   namespaceSelector:
-    matchNames:
-      - uveo-system
+    matchNames: [exit-operator-system]
   endpoints:
     - port: metrics
       path: /metrics

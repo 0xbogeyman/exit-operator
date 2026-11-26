@@ -1,6 +1,8 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
-metadata: {name: uveo-operator, namespace: uveo-system}
+metadata:
+  name: exit-operator-controller-manager
+  namespace: exit-operator-system
 rules:
   - apiGroups: [tools.kerketta.org]
     resources: [transfersessions, transfersessions/status, securityprofiles, failureinjections]

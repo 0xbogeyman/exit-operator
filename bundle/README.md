@@ -1,5 +1,5 @@
-# UVEO OLM Bundle
+# Exit Operator OLM Bundle
 
-This directory contains OLM/OperatorHub bundle assets for UVEO. The portable bundle image definition is in `bundle.Dockerfile`.
+This directory contains the Operator Lifecycle Manager bundle metadata for Exit Operator. The bundle package is `exit-operator`, the display name is **Exit Operator**, and the preserved API group is `tools.kerketta.org`.
 
-Build 0065 has repository-level metadata and manifest checks. Building, signing, scanning, publishing, and catalog validation are external release gates and must be completed in the target delivery environment.
+Build 0066 repository metadata is not equivalent to a published OperatorHub release. Image build, signing, vulnerability scanning, registry publication, catalog validation and live platform tests remain external release gates.

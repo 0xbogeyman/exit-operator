@@ -1,0 +1,11 @@
+apiVersion: tools.kerketta.org/v1alpha1
+kind: TransferSession
+metadata:
+  name: example-exit
+  namespace: exit-operator-system
+spec:
+  sourceProvider: openshift-kubernetes
+  sourceVersion: "4.21.12"
+  destinationProvider: kvm-libvirt
+  securityProfile: default
+  approved: false

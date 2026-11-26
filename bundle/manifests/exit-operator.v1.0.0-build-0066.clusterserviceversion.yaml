@@ -1,0 +1,43 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: ClusterServiceVersion
+metadata:
+  name: exit-operator.v1.0.0-build-0066
+  namespace: exit-operator-system
+  annotations:
+    categories: "OpenShift,Virtualization,Migration"
+    description: "Exit Operator controlled migration exit contracts for OpenShift/Kubernetes workloads."
+    capabilities: "Basic Install"
+    operators.operatorframework.io/suggested-namespace: "exit-operator-system"
+spec:
+  displayName: Exit Operator
+  description: |
+    Exit Operator provides controlled, provider-neutral migration exits from
+    Red Hat OpenShift/Kubernetes. Build 0066 standardizes project identity and
+    validates OpenShift 4.21.x and 4.22.x source version contracts. Live
+    OpenShift Virtualization E2E compatibility is not yet certified.
+  version: 1.0.0
+  minKubeVersion: 1.28.0
+  installModes:
+    - type: OwnNamespace
+      supported: true
+  install:
+    strategy: deployment
+    spec:
+      deployments:
+        - name: exit-operator-controller-manager
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app.kubernetes.io/name: exit-operator
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/name: exit-operator
+              spec:
+                serviceAccountName: exit-operator-controller-manager
+                containers:
+                  - name: manager
+                    image: ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0066
+                    imagePullPolicy: IfNotPresent
+                    command: ["/manager"]

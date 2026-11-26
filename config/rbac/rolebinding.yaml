@@ -1,5 +1,13 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
-metadata: {name: uveo-operator, namespace: uveo-system}
-subjects: [{kind: ServiceAccount, name: uveo-operator, namespace: uveo-system}]
-roleRef: {kind: Role, name: uveo-operator, apiGroup: rbac.authorization.k8s.io}
+metadata:
+  name: exit-operator-controller-manager
+  namespace: exit-operator-system
+subjects:
+  - kind: ServiceAccount
+    name: exit-operator-controller-manager
+    namespace: exit-operator-system
+roleRef:
+  kind: Role
+  name: exit-operator-controller-manager
+  apiGroup: rbac.authorization.k8s.io

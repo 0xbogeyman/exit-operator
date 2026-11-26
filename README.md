@@ -1,153 +1,93 @@
-# UVEO
+# Exit Operator
 
-## OpenShift/Kubernetes Exit-Strategy Migration Tool
+## Controlled migration exits from Red Hat OpenShift and Kubernetes
 
-![UVEO](https://img.shields.io/badge/UVEO-v1.0.0--build--0065-2563eb?style=for-the-badge)
+![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0066-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
-![Target](https://img.shields.io/badge/target-OpenShift%20Virtualization%204.21%2F4.22-ef4444?style=for-the-badge)
+![Source](https://img.shields.io/badge/source-OpenShift%204.21.x%20%7C%204.22.x-0f766e?style=for-the-badge)
+![Status](https://img.shields.io/badge/platform%20E2E-pending-f59e0b?style=for-the-badge)
 
-UVEO is a migration and exit-execution tool for organizations moving workloads off Red Hat OpenShift/Kubernetes onto another virtualization or cloud platform. Red Hat OpenShift/Kubernetes is the required source environment. UVEO discovers workloads, validates source and destination compatibility, transfers VM data, hands off the destination, and activates workloads only after explicit safety and security gates pass.
+Exit Operator is a provider-neutral migration and exit-execution operator for workloads leaving Red Hat OpenShift/Kubernetes. It coordinates discovery, compatibility checks, security preflight, transfer planning, destination handoff, readiness validation and explicitly approved activation.
 
-UVEO is the migration and execution layer—not a generic strategy-planning product. Its purpose is to make an OpenShift/Kubernetes exit technically repeatable, auditable, and reversible across KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, and GCP destinations.
+**Release:** `v1.0.0-build-0066` · **API group:** `tools.kerketta.org` · **Runtime namespace:** `exit-operator-system` · **License:** GNU GPLv3
 
-**Release:** `v1.0.0-build-0065`  
-**API group:** `tools.kerketta.org`  
-**Runtime namespace:** `uveo-system`  
-**License:** GNU GPLv3
+![Exit Operator architecture](docs/images/architecture.svg)
 
-## Build 0065: OperatorHub and Release Hardening
+## Migration architecture
 
-This release hardens the repository contract for packaging and delivering the UVEO OpenShift/Kubernetes exit-migration operator:
+![Exit Operator migration workflow](docs/images/migration-workflow.svg)
 
-- release manifest validation enforces the required source, supported destinations, and essential repository paths;
-- OLM bundle metadata, build-specific CSV, and portable bundle-image definition are present;
-- release checklist distinguishes checked repository evidence from external delivery gates;
-- documentation and UI make the evidence boundary explicit.
+The required source is OpenShift/Kubernetes, including OpenShift Virtualization/KubeVirt workloads. Destination adapter contracts cover KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure and GCP. A listed adapter or accepted version string is not proof of a completed live migration.
 
-```text
-Repository contract → OLM bundle assets → external delivery gates → platform evidence
-       │                    │                    │                    │
-   verified here        verified here      tag/image/sign/scan     live migration
-```
+## OpenShift source compatibility
 
-Build 0065 does not claim a Git tag, GitHub Release, image publication, catalog validation, signature, vulnerability scan, successful GitHub Actions run, or live migration evidence without external verification.
+| Source version | Code-level version contract | OpenShift Virtualization E2E |
+|---|---|---|
+| 4.21.x | Unit-test coverage for version validation | **Not yet verified** |
+| 4.22.x | Unit-test coverage for version validation | **Not yet verified** |
+| Other versions | Rejected by current source-version validator | Not supported by this build |
 
-## Migration exit workflow
+The automated unit tests exercise representative 4.21 and 4.22 version strings and reject malformed or out-of-range versions. They do not validate an actual cluster, KubeVirt API behavior, VM disks, snapshots, networking, live/cold migration, or destination boot. Those remain explicit integration and E2E gates.
 
-```text
-Red Hat OpenShift / Kubernetes
-             │
-             ▼
-       UVEO discovery
-             │
-             ▼
- Source compatibility + security preflight
-             │
-       ┌─────┴─────┐
-       ▼           ▼
-   BLOCK/REVIEW   PASS
-                       │
-                       ▼
-       Transfer → destination handoff → readiness
-                       │
-                       ▼
-                approved activation
-```
+## Safety model
 
-UVEO keeps source fencing, final-delta validation, destination readiness, rollback compensation, and operator approval as separate gates. A real cluster is required to validate infrastructure behavior; the repository's contract tests and UI are not live migration evidence.
+`inventory → compatibility → security → source fence → transfer → final delta → destination handoff → readiness → explicit approval → activation`
 
-## Source-to-destination migration flow
+- No activation unless approval and every required safety gate pass.
+- Security preflight requires a dedicated service account, namespace isolation, named provider Secret references, restricted Pod Security, default-deny network policy, credential redaction and audit controls.
+- Source retirement is a separate irreversible decision; rollback eligibility is checked independently.
+- Metrics must not expose credentials, Secret values, tokens or workload payloads.
 
-Red Hat OpenShift/Kubernetes is the required source. UVEO uses one provider-neutral migration flow for workloads leaving that source environment, while each destination adapter performs its platform-specific disk, network, identity, and VM handoff.
+## Build 0066
 
-```text
-Red Hat OpenShift/Kubernetes
-             │
-             ▼
-       UVEO discovery
-             │
-             ▼
- inventory + compatibility + security preflight
-             │
-             ▼
-       quiesce/fence + snapshot or incremental transfer
-             │
-             ▼
-        final delta + destination handoff
-             │
-             ▼
-       readiness checks + approved activation
-             │
-             ▼
-        source retirement or rollback
-```
+- Standardized the product identity as **Exit Operator** and the Go module as `github.com/0xbogeyman/exit-operator`.
+- Added a strict OpenShift 4.21.x / 4.22.x source-version contract.
+- Enforced the OpenShift/Kubernetes source boundary in migration preflight and activation eligibility.
+- Standardized runtime namespace, service account, OperatorHub package, image naming and CI entry points.
+- Added installation guidance, current roadmap, release manifest, test-status record, About page and README architecture previews.
 
-| Required source | Destination platforms |
-| --- | --- |
-| Red Hat OpenShift/Kubernetes, including OpenShift Virtualization/KubeVirt workloads | KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, GCP |
+## Quick validation
 
-Destinations are covered by the provider-adapter roadmap. Each source-to-destination migration must pass storage and network compatibility, security policy, data-integrity, destination-readiness, and operator-approval gates. Live platform validation remains environment-dependent.
-## Roadmap
-
-| Build | Migration capability | Status |
-| --- | --- | --- |
-| 0048 | Idempotent source fencing | Complete* |
-| 0049 | OpenShift VM/VMI destination handoff | Complete* |
-| 0050 | Rollback and compensation | Complete* |
-| 0051 | Deterministic failure injection | Complete* |
-| 0052 | OpenShift Virtualization 4.21/4.22 E2E harness | Complete* |
-| 0053 | OpenStack destination adapter | Complete* |
-| 0054 | Hyper-V destination adapter | Complete* |
-| 0055 | Nutanix destination adapter | Complete* |
-| 0056 | AWS EC2 destination adapter | Complete* |
-| 0057 | Azure destination adapter | Complete* |
-| 0058 | GCP destination adapter | Complete* |
-| 0059 | Production networking hardening | Complete* |
-| 0060 | Storage hardening | Complete* |
-| 0061 | Security/RBAC hardening | Complete* |
-| 0062 | Observability and Prometheus | Complete* |
-| 0063 | Full multi-platform migration E2E matrix | Complete* |
-| 0064 | Upgrade and rollback testing | Complete* |
-| 0065 | OperatorHub and release hardening | Repository contract complete* |
-
-`*` means the implementation and contract layer is complete. Live source-cluster, destination-platform, data-plane, performance, and failover validation remain environment-dependent gates.
-
-## Repository layout
-
-| Path | Purpose |
-| --- | --- |
-| `api/` | Provider-neutral API models |
-| `pkg/security/` | Security policy and RBAC validation |
-| `pkg/migration/` | Migration session state and gates |
-| `controllers/` | Reconciliation boundary |
-| `config/` | CRDs, RBAC, policies, and samples |
-| `bundle/` | OperatorHub/OLM bundle |
-| `ui/` | Console mockup and preview |
-| `docs/` | Implementation, roadmap, release, and test status |
-| `release/` | Build manifest and checksums |
-
-## Validate locally
+Requires Go 1.22 or later.
 
 ```bash
-go test ./...
-go vet ./...
-go build ./cmd/uveo-operator
+make verify
 ```
 
-The automated suite validates security contracts. A live OpenShift/Kubernetes cluster is still required for infrastructure E2E validation; this release does not claim that gate is complete without a cluster.
+This runs `go test ./...`, `go vet ./...` and builds `./cmd/exit-operator`. It is a repository-level validation only.
 
-## Installation outline
+## Installation
+
+See [INSTALLATION_AND_GUIDANCE.md](INSTALLATION_AND_GUIDANCE.md) for prerequisites, CRD/RBAC deployment, network-policy considerations, configuration, validation and uninstall guidance.
+
+A source-only deployment outline:
 
 ```bash
-kubectl create namespace uveo-system
-kubectl apply -f config/crd/bases/
-kubectl apply -f config/rbac/
-kubectl apply -f config/samples/upgrade-rollback-v1.0.0-build-0064.yaml
+oc new-project exit-operator-system
+oc apply -f config/crd/bases/
+oc apply -f config/rbac/
+oc apply -f config/metrics/service.yaml
 ```
 
-Review the security profile and cluster policy before enabling a migration. UVEO is intentionally non-mutating during preflight and does not broaden permissions for controller convenience.
+Review cluster security policy and provider connectivity before deploying workloads. The current repository includes API contracts and packaging assets; do not interpret this outline as proof of a production-ready controller deployment or a completed OperatorHub publication.
 
-## Attribution
+## Documentation
 
-Copyright © 2026 Ashish K / 0xbogeyman. Licensed under the GNU General Public License v3.0; see [`LICENSE`](LICENSE).
+- [Installation and operational guidance](INSTALLATION_AND_GUIDANCE.md)
+- [Roadmap and support matrix](ROADMAP.md)
+- [Changelog](CHANGELOG.md)
+- [About Exit Operator](ui/about.html)
+- [Build 0066 implementation guide](docs/implementation-guide-1.0.0-build-0066.md)
+- [Build 0066 release manifest](docs/release-manifest-1.0.0-build-0066.md)
+- [Build 0066 test status](docs/test-status-1.0.0-build-0066.md)
+- [Release validation checklist](release/validation-checklist-1.0.0-build-0066.md)
 
+## Project contract
+
+- Product name: **Exit Operator**
+- API group: `tools.kerketta.org` (preserved)
+- Release line: `1.0.0`
+- Build numbering: monotonically increasing; current build `0066`
+- License: GNU GPLv3
+
+Copyright © 2026 Ashish K / 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).

@@ -5,9 +5,35 @@ metadata:
 spec:
   group: tools.kerketta.org
   scope: Namespaced
-  names: {plural: transfersessions, singular: transfersession, kind: TransferSession}
+  names:
+    plural: transfersessions
+    singular: transfersession
+    kind: TransferSession
+    shortNames: [tsession]
   versions:
     - name: v1alpha1
       served: true
       storage: true
-      schema: {openAPIV3Schema: {type: object}}
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: [sourceProvider, sourceVersion, destinationProvider, securityProfile]
+              properties:
+                sourceProvider:
+                  type: string
+                  enum: [openshift-kubernetes]
+                sourceVersion:
+                  type: string
+                  pattern: '^4\.(21|22)\.[0-9]+$'
+                  description: OpenShift source version. Current contract accepts 4.21.x and 4.22.x; cluster E2E compatibility is not certified.
+                destinationProvider:
+                  type: string
+                  enum: [kvm-libvirt, openstack, hyperv, nutanix, aws, azure, gcp]
+                securityProfile:
+                  type: string
+                approved:
+                  type: boolean
+                  default: false
