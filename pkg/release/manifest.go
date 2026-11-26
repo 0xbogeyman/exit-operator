@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	CurrentBuildNumber = 71
-	CurrentRelease     = "v1.0.0-build-0071"
+	CurrentBuildNumber = 72
+	CurrentRelease     = "v1.0.0-build-0072"
 	RequiredSource     = "openshift-kubernetes"
 )
 
@@ -21,7 +21,7 @@ var RequiredPaths = []string{
 	"LICENSE", "README.md", "CHANGELOG.md", "BUILD_NUMBER",
 	"INSTALLATION_AND_GUIDANCE.md", "ROADMAP.md", "go.mod", "Dockerfile",
 	"bundle/metadata/annotations.yaml", "bundle/manifests",
-	"bundle/manifests/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml",
+	"bundle/manifests/exit-operator.v1.0.0-build-0072.clusterserviceversion.yaml",
 	"bundle/manifests/tools.kerketta.org_transfersessions.yaml",
 	"bundle/manifests/tools.kerketta.org_securityprofiles.yaml",
 	"config/crd/bases", "config/rbac", "config/manager/manager.yaml",
@@ -29,13 +29,16 @@ var RequiredPaths = []string{
 	"docs/images/controller-runtime-architecture.svg",
 	"docs/provider-pathways-1.0.0-build-0070.md",
 	"docs/controller-runtime-1.0.0-build-0071.md",
-	"docs/test-status-1.0.0-build-0071.md",
+	"docs/test-status-1.0.0-build-0072.md",
+	"docs/envtest-1.0.0-build-0072.md",
+	"docs/images/envtest-validation.svg",
+	"controllers/transfer_session_envtest_test.go",
 	"pkg/providers/adapter.go", "pkg/providers/catalog.go",
 	"api/v1alpha1/groupversion_info.go", "cmd/exit-operator/main.go", "cmd/exit-operator/main_test.go",
 	"controllers/transfer_session_reconciler.go",
 	"config/samples/transfersession-v1.0.0-build-0070-proxmox.yaml",
-	"docs/release-manifest-1.0.0-build-0071.md",
-	"release/history", "release/validation-checklist-1.0.0-build-0071.md",
+	"docs/release-manifest-1.0.0-build-0072.md",
+	"release/history", "release/validation-checklist-1.0.0-build-0072.md",
 	"ui/about.html",
 }
 
@@ -46,7 +49,7 @@ type Manifest struct {
 	Paths        []string
 }
 
-func DefaultBuild0071() Manifest {
+func DefaultBuild0072() Manifest {
 	return Manifest{
 		Release:      CurrentRelease,
 		Source:       RequiredSource,
