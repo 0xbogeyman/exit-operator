@@ -1,0 +1,13 @@
+apiVersion: tools.kerketta.org/v1alpha1
+kind: TransferSession
+metadata:
+  name: proxmox-exit-example
+  namespace: exit-operator-system
+spec:
+  sourceProvider: openshift-kubernetes
+  sourceVersion: "4.22.9"
+  containsVirtualMachines: true
+  sourceVirtualizationVersion: "4.22.9"
+  destinationProvider: proxmox
+  securityProfile: default
+  approved: false
