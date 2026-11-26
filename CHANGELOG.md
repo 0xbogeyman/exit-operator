@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.0-build-0072 — Kubernetes 1.34 envtest integration coverage
+
+- Added an envtest integration test using the real Kubernetes API server and etcd with canonical Exit Operator CRDs.
+- Exercised aligned OCP/OpenShift Virtualization preflight, cross-minor rejection, status-subresource writes and SecurityProfile watch requeue.
+- Pinned controller-runtime v0.22.5 setup-envtest tooling and Kubernetes 1.34 assets in the Makefile test workflow.
+- Wired envtest into CI through `make verify`; added a generated README preview and synchronized Build 0072 release and OLM metadata.
+- Tests are added but not yet executed because the latest observed Actions runs ended in startup_failure before jobs started.
+- No runtime dependency or platform target changed: Build 0072 remains OCP 4.21.x / Kubernetes 1.34 only; OCP 4.22.x requires the separate v0.23.x / Kubernetes 0.35.x runtime line.
+
 ## v1.0.0-build-0071 — Controller-runtime reconciliation foundation
 
 - Replaced the contract-only executable with a controller-runtime manager and namespaced Lease-based leader election.
