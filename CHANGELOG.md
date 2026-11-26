@@ -2,6 +2,16 @@
 
 All notable **Exit Operator** changes are documented here. The API group remains `tools.kerketta.org`; the project is licensed under GNU GPLv3.
 
+## v1.0.0-build-0070 — Proxmox VE and multi-platform provider pathways
+
+- Added `proxmox` as a TransferSession destination in the CRD enum.
+- Added a Proxmox VE TransferSession sample.
+- Added a provider pathway catalog for Proxmox, VMware vSphere, KVM/libvirt, OpenStack, Hyper-V, Nutanix AHV, AWS, Azure and Google Cloud.
+- Expanded the deterministic destination acceptance matrix to include Proxmox and VMware.
+- Documented per-provider control planes, disk/image import workflows, lifecycle stages, safety requirements and implementation order.
+- Clarified that provider pathway metadata and API identifiers are not completed adapters or live migration support.
+
+
 ## v1.0.0-build-0069 — OpenShift Virtualization compatibility gate
 
 - Added a VM-specific preflight field pair: `containsVirtualMachines` and `sourceVirtualizationVersion`.
