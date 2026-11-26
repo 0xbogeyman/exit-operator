@@ -31,7 +31,7 @@ var RequiredPaths = []string{
 	"docs/controller-runtime-1.0.0-build-0071.md",
 	"docs/test-status-1.0.0-build-0071.md",
 	"pkg/providers/adapter.go", "pkg/providers/catalog.go",
-	"api/v1alpha1/groupversion_info.go", "cmd/exit-operator/main.go",
+	"api/v1alpha1/groupversion_info.go", "cmd/exit-operator/main.go", "cmd/exit-operator/main_test.go",
 	"controllers/transfer_session_reconciler.go",
 	"config/samples/transfersession-v1.0.0-build-0070-proxmox.yaml",
 	"docs/release-manifest-1.0.0-build-0071.md",

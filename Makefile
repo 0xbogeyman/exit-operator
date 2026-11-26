@@ -22,6 +22,9 @@ manifests:
 	grep -q "coordination.k8s.io" config/rbac/role.yaml
 	grep -q "TransferSessionReconciler" controllers/transfer_session_reconciler.go
 	grep -q "LeaderElectionID" cmd/exit-operator/main.go
+	grep -q "validateKubernetesServerVersion" cmd/exit-operator/main.go
+	grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
+	test -f cmd/exit-operator/main_test.go
 	grep -q "customresourcedefinitions" bundle/manifests/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
 	test -f config/manager/manager.yaml
 	test -f Dockerfile
