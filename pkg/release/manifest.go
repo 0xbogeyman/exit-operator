@@ -7,24 +7,23 @@ import (
 )
 
 const (
-	CurrentBuildNumber = 69
-	CurrentRelease     = "v1.0.0-build-0069"
+	CurrentBuildNumber = 70
+	CurrentRelease     = "v1.0.0-build-0070"
 	RequiredSource     = "openshift-kubernetes"
 )
 
 var RequiredDestinations = []string{
-	"aws", "azure", "gcp", "hyperv", "kvm-libvirt", "nutanix", "openstack", "vmware-vsphere",
+	"aws", "azure", "gcp", "hyperv", "kvm-libvirt", "nutanix", "openstack", "proxmox", "vmware-vsphere",
 }
 
 var RequiredPaths = []string{
 	"LICENSE", "README.md", "CHANGELOG.md", "BUILD_NUMBER",
 	"INSTALLATION_AND_GUIDANCE.md", "ROADMAP.md", "bundle/metadata/annotations.yaml",
-	"bundle/manifests", "bundle/manifests/exit-operator.v1.0.0-build-0069.clusterserviceversion.yaml",
+	"bundle/manifests", "bundle/manifests/exit-operator.v1.0.0-build-0070.clusterserviceversion.yaml",
 	"config/crd/bases", "config/rbac", "docs", "docs/images",
-	"docs/images/compatibility-matrix.svg", "docs/compatibility-1.0.0-build-0069.md",
-	"config/samples/transfersession-v1.0.0-build-0069-vmware-ocp-4.21.yaml",
-	"config/samples/transfersession-v1.0.0-build-0069-vmware-ocp-4.22.yaml",
-	"release", "ui/about.html",
+	"docs/images/compatibility-matrix.svg", "docs/provider-pathways-1.0.0-build-0070.md",
+	"config/samples/transfersession-v1.0.0-build-0070-proxmox.yaml",
+	"release/validation-checklist-1.0.0-build-0070.md", "ui/about.html",
 }
 
 type Manifest struct {
@@ -34,7 +33,7 @@ type Manifest struct {
 	Paths        []string
 }
 
-func DefaultBuild0069() Manifest {
+func DefaultBuild0070() Manifest {
 	return Manifest{
 		Release:      CurrentRelease,
 		Source:       RequiredSource,
