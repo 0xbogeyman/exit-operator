@@ -1,5 +1,11 @@
 # Exit Operator Build 0069 — Test Status
 
+## Source-version range and test scope
+
+The Go parser/CRD contract accepts `4.16.x`, `4.17.x`, `4.18.x`, `4.19.x`, `4.20.x`, `4.21.x`, `4.22.x` (all numeric patch/z-stream values for each listed minor), and `5.x.x` (all numeric minor and patch values). This is generic parser behavior, not proof that each minor/patch combination has an individual test case or is currently supported by Red Hat.
+
+Build 0069's targeted positive OpenShift Virtualization alignment cases are 4.21.x/4.21.x and 4.22.x/4.22.x. Other listed OCP streams have not been cluster-qualified by this build. OCP 4.17 is EOL per Red Hat's lifecycle listing. See the [official lifecycle policy](https://access.redhat.com/support/policy/updates/openshift_operators).
+
 ## Repository test coverage
 
 | Test | Status | Execution evidence |
