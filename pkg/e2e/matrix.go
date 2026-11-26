@@ -9,7 +9,7 @@ import (
 const RequiredSource = "openshift-kubernetes"
 
 var SupportedDestinations = []string{
-	"aws", "azure", "gcp", "hyperv", "kvm-libvirt", "nutanix", "openstack",
+	"aws", "azure", "gcp", "hyperv", "kvm-libvirt", "nutanix", "openstack", "proxmox", "vmware-vsphere",
 }
 
 type Scenario struct {
