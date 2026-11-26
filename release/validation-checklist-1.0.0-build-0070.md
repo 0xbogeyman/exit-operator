@@ -7,6 +7,7 @@
 - [x] Add provider pathway catalog for Proxmox, VMware, KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure and GCP.
 - [x] Add Proxmox TransferSession sample.
 - [x] Document per-provider control plane, disk/import pathway and lifecycle stages.
+- [x] Define the shared provider adapter lifecycle interface.
 - [ ] Execute `go test ./...` in CI.
 - [ ] Execute `go vet ./...` in CI.
 - [ ] Run CRD schema and OLM bundle validation.
