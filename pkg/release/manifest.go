@@ -23,6 +23,7 @@ var RequiredPaths = []string{
 	"config/crd/bases", "config/rbac", "docs", "docs/images",
 	"docs/images/compatibility-matrix.svg", "docs/provider-pathways-1.0.0-build-0070.md",
 	"config/samples/transfersession-v1.0.0-build-0070-proxmox.yaml",
+	"docs/release-manifest-1.0.0-build-0070.md",
 	"release/validation-checklist-1.0.0-build-0070.md", "ui/about.html",
 }
 
