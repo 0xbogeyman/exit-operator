@@ -18,27 +18,29 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.x'
+          go-version: '1.27.4'
           cache: true
       - name: Download Go modules
         run: go mod download
       - name: Verify Go modules
         run: go mod verify
-      - name: Run repository verification
+      - name: Run repository verification including Kubernetes 1.34 envtest
         run: make verify
       - name: Build manager container image
         run: docker build --tag exit-operator:ci .
       - name: Verify project identity and release boundary
         shell: bash
         run: |
-          test "$(cat BUILD_NUMBER)" = "0071"
+          test "$(cat BUILD_NUMBER)" = "0072"
           grep -q "Exit Operator" README.md
           grep -q "tools.kerketta.org" config/crd/bases/tools.kerketta.org_transfersessions.yaml
           grep -q "PreflightReady" controllers/transfer_session_reconciler.go
           grep -q "ProviderAdapterPending" controllers/transfer_session_reconciler.go
           grep -q "LeaderElectionID" cmd/exit-operator/main.go
           grep -q "validateKubernetesServerVersion" cmd/exit-operator/main.go
-          grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
+          grep -q "KUBEBUILDER_ASSETS" Makefile
+          grep -q "1.34" controllers/transfer_session_envtest_test.go
+          grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0072.clusterserviceversion.yaml
           grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
           grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml
           cmp -s config/crd/bases/tools.kerketta.org_transfersessions.yaml bundle/manifests/tools.kerketta.org_transfersessions.yaml
