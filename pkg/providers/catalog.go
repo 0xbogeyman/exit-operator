@@ -27,7 +27,7 @@ type Pathway struct {
 
 // Catalog is the canonical destination pathway catalog.
 // Consumers should use Lookup, All or IDs to avoid mutating the registry.
-var Catalog = []Pathway{
+var catalog = []Pathway{
 	{
 		ID: "aws", Name: "Amazon Web Services", Kind: KindPublicCloud,
 		ControlPlane: "EC2 API", DiskFormats: []string{"raw", "vmdk", "qcow2"},
@@ -77,7 +77,7 @@ var Catalog = []Pathway{
 
 // Lookup returns a defensive copy of a pathway by its stable API identifier.
 func Lookup(id string) (Pathway, error) {
-	for _, pathway := range Catalog {
+	for _, pathway := range catalog {
 		if pathway.ID == id {
 			pathway.DiskFormats = append([]string(nil), pathway.DiskFormats...)
 			pathway.Stages = append([]string(nil), pathway.Stages...)
@@ -89,7 +89,7 @@ func Lookup(id string) (Pathway, error) {
 
 // All returns a defensive copy of the complete provider catalog.
 func All() []Pathway {
-	result := make([]Pathway, 0, len(Catalog))
+	result := make([]Pathway, 0, len(catalog))
 	for _, pathway := range Catalog {
 		pathway.DiskFormats = append([]string(nil), pathway.DiskFormats...)
 		pathway.Stages = append([]string(nil), pathway.Stages...)
