@@ -23,7 +23,7 @@
 
 ## Evidence boundary
 
-The Build 0072 envtest test and CI wiring are committed but **not yet executed successfully**. The latest observed Actions runs ended in startup_failure before jobs started. Do not report tests as passed until a complete CI run records the results.
+The Build 0072 envtest test and CI wiring are committed but **not yet executed successfully**. The Build 0072 Actions attempt ended in startup_failure with zero jobs; GitHub rejected a retry with HTTP 403. Do not report tests as passed until a complete CI run records the results.
 
 Build 0072 remains an OCP 4.21.x / Kubernetes 1.34 manager build. OCP 4.22.x uses Kubernetes 1.35 and requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Existing 4.22 source/OpenShift Virtualization alignment unit tests are not manager-runtime evidence.
 
