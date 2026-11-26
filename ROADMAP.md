@@ -49,6 +49,7 @@ Build 0069 compares only major.minor for OCP/OpenShift Virtualization alignment.
 | 0067 | VMware vSphere/vCenter destination contract | CRD, sample and release-contract tests added; live E2E pending |
 | 0068 | OpenShift 4.x.x and 5.x.x parser contract | Parser unit tests added; platform E2E pending |
 | 0069 | OCP/OpenShift Virtualization major.minor alignment gate | Unit tests and controller-helper tests added; cluster E2E pending |
+| 0070 | Proxmox VE and multi-platform pathway catalog | CRD, provider catalog, samples and documentation added; adapter/E2E pending |
 
 ## Next engineering milestones
 
@@ -56,7 +57,8 @@ Build 0069 compares only major.minor for OCP/OpenShift Virtualization alignment.
 2. Implement read-only cluster discovery for OCP version, OpenShift Virtualization CSV, HCO status, KubeVirt version and served API resources.
 3. Establish an evidence-backed OCP minor × OpenShift Virtualization × KubeVirt compatibility matrix.
 4. Generate and validate CRDs from canonical API types; add admission and envtest coverage.
-5. Implement Proxmox VE adapter first: API-token auth, TLS verification, node/storage/bridge discovery, UPID task polling, disk import, VM configuration and idempotent cleanup.\n6. Implement VMware vCenter adapter: secure session lifecycle, inventory mapping, datastore/network discovery, task polling and idempotent cleanup.
+5. Implement Proxmox VE adapter first: API-token auth, TLS verification, node/storage/bridge discovery, UPID task polling, disk import, VM configuration and idempotent cleanup.
+6. Implement VMware vCenter adapter: secure session lifecycle, inventory mapping, datastore/network discovery, task polling and idempotent cleanup.
 7. Implement VMDK transfer/conversion, disk integrity validation, VM configuration translation and vSphere registration.
 8. Add destination readiness, guest/application health, rollback and source-retirement controls.
 9. Complete destination-specific integration/E2E, OLM validation, image signing/scanning/publication and catalog testing.
