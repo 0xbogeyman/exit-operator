@@ -102,7 +102,7 @@ func All() []Pathway {
 
 // IDs returns provider identifiers in stable sorted order.
 func IDs() []string {
-	ids := make([]string, 0, len(Catalog))
+	ids := make([]string, 0, len(catalog))
 	for _, pathway := range catalog {
 		ids = append(ids, pathway.ID)
 	}

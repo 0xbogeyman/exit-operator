@@ -1,21 +1,57 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About Exit Operator</title>
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#07111f;color:#e5eefc;font:16px Inter,system-ui,sans-serif}main{max-width:1040px;margin:48px auto;padding:0 28px}.brand{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#52d7b5}h1{font-size:48px;margin:12px 0}p{color:#a9bdd3;line-height:1.7}.panel{background:#102238;border:1px solid #214262;border-radius:16px;padding:24px;margin:18px 0}.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.meta div{padding:16px;background:#0b1a2e;border-radius:10px}.label{color:#86a6c9;font-size:12px;text-transform:uppercase}.value{font-weight:700;margin-top:8px}.status{color:#fbbf24}a{color:#7db7ff}table{width:100%;border-collapse:collapse;color:#dce9f7}td,th{text-align:left;padding:10px;border-bottom:1px solid #214262}
-</style></head>
-<body><main><div class="brand">Exit Operator · v1.0.0-build-0070</div><h1>Leave platforms with control.</h1>
-<p>Exit Operator coordinates controlled migration exits from Red Hat OpenShift/Kubernetes to virtualization and cloud destinations, including VMware vSphere managed through vCenter. It treats inventory, compatibility, security, transfer integrity, destination readiness and approval as explicit gates—not assumptions.</p>
-<section class="panel"><h2>Project identity</h2><div class="meta">
-<div><div class="label">API group</div><div class="value">tools.kerketta.org</div></div>
-<div><div class="label">Source parser</div><div class="value">OpenShift 4.x.x / 5.x.x</div></div>
-<div><div class="label">VMware destination</div><div class="value">vSphere / vCenter</div></div>
-<div><div class="label">New destination pathway</div><div class="value">Proxmox VE</div></div>
-<div><div class="label">License</div><div class="value">GNU GPLv3</div></div>
-<div><div class="label">Virtualization compatibility</div><div class="value status">4.21/4.21 and 4.22/4.22 alignment gate · E2E pending</div></div>
-</div></section>
-<section class="panel"><h2>OpenShift Virtualization minor alignment</h2><table><thead><tr><th>OCP</th><th>OpenShift Virtualization</th><th>Evidence</th></tr></thead><tbody><tr><td>4.21.x</td><td>4.21.x</td><td>Red Hat aligned pairing; Exit Operator unit tests added</td></tr><tr><td>4.22.x</td><td>4.22.x</td><td>Red Hat aligned pairing; Exit Operator unit tests added</td></tr></tbody></table><p>Cross-minor pairs are blocked by preflight. Real-cluster E2E, KubeVirt discovery and destination migration remain pending.</p></section>
-<section class="panel"><h2>Destination pathways</h2><p>Proxmox VE · VMware vSphere/vCenter · KVM/libvirt · OpenStack · Hyper-V · Nutanix AHV · AWS · Azure · Google Cloud</p><p>Build 0070 defines pathway contracts and integration stages. Provider adapters and live migration E2E are pending; no destination should be treated as production-qualified on catalog presence alone.</p></section>
-<section class="panel"><h2>Engineering principle</h2><p>Migration is not complete when bytes have moved. Exit Operator separates source fencing, final-delta integrity, destination handoff, VM readiness, operator approval and source retirement. Provider execution and rollback remain explicit validation gates.</p></section>
-<p><a href="../README.md">Project README</a> · <a href="../ROADMAP.md">Roadmap</a> · <a href="../INSTALLATION_AND_GUIDANCE.md">Installation guidance</a></p>
-</main></body></html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exit Operator — About</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#0b1220;--panel:#111c2e;--line:#263a53;--text:#e8eef7;--muted:#a9b9cc;--accent:#38bdf8;--green:#2dd4bf}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,sans-serif}
+    main{max-width:980px;margin:0 auto;padding:48px 22px 64px}.hero{padding:30px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#12243b,#102d3b)}
+    h1{margin:0 0 8px;font-size:34px;letter-spacing:-.03em}.sub{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}
+    .panel{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}h2{margin:0 0 10px;font-size:18px}p{margin:0;color:var(--muted)}
+    a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+    .pill{border:1px solid #31516f;border-radius:999px;padding:5px 10px;color:#c7d8e9;font-size:12px}.good{border-color:#17665d;color:#9af2df}
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <h1>Exit Operator</h1>
+    <p class="sub">Controlled migration exits from Red Hat OpenShift and Kubernetes.</p>
+    <div class="meta">
+      <span class="pill good">v1.0.0 · Build 0071</span>
+      <span class="pill">API: tools.kerketta.org</span>
+      <span class="pill">GNU GPLv3</span>
+      <span class="pill">Source: OpenShift / Kubernetes</span>
+    </div>
+  </header>
+  <section class="grid">
+    <article class="panel">
+      <h2>Purpose</h2>
+      <p>Exit Operator is a provider-neutral operator intended to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.</p>
+    </article>
+    <article class="panel">
+      <h2>Controller runtime · Build 0071</h2>
+      <p>TransferSessions are reconciled against source version, OpenShift Virtualization minor alignment, destination catalog and SecurityProfile policy. Preflight success is reported as PreflightPassed only; execution and activation remain disabled until provider adapters and readiness gates exist.</p>
+    </article>
+    <article class="panel">
+      <h2>Provider pathways</h2>
+      <p>The shared adapter lifecycle contract supports multi-disk artifact staging. Proxmox VE is the first planned implementation, followed by KVM/libvirt and VMware vSphere. Other catalog entries remain planned integration pathways.</p>
+    </article>
+    <article class="panel">
+      <h2>Platform qualification</h2>
+      <p>OCP/OpenShift Virtualization 4.21.x and 4.22.x matching-minor alignment has targeted unit-test evidence. Build 0071 manager installation and reconciliation E2E on both streams remain pending. Parser acceptance is not platform certification.</p>
+    </article>
+    <article class="panel">
+      <h2>Execution boundary</h2>
+      <p>Build 0071 does not transfer disks, create destination VMs, power on workloads, fence sources or retire workloads. ExecutionReady and ActivationReady remain false by design.</p>
+    </article>
+    <article class="panel">
+      <h2>Project resources</h2>
+      <p><a href="https://github.com/0xbogeyman/exit-operator">Source repository</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/README.md">README</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/ROADMAP.md">Roadmap</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/INSTALLATION_AND_GUIDANCE.md">Installation guide</a></p>
+    </article>
+  </section>
+</main>
+</body>
+</html>

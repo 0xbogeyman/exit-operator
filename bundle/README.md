@@ -1,5 +1,7 @@
-# Exit Operator OLM Bundle
+# Exit Operator OLM bundle
 
-This directory contains the Operator Lifecycle Manager bundle metadata for Exit Operator. The bundle package is `exit-operator`, the display name is **Exit Operator**, and the preserved API group is `tools.kerketta.org`.
+The active bundle is Build 0071. It contains exactly one active ClusterServiceVersion under `bundle/manifests/` and the two owned CRDs. Historical CSVs are retained under `release/history/` so they do not contaminate the active OLM bundle directory.
 
-The current development metadata is Build 0070. It adds Proxmox VE as a TransferSession destination and documents pathway contracts for Proxmox, VMware vSphere, KVM/libvirt, OpenStack, Hyper-V, Nutanix AHV, AWS, Azure and Google Cloud. Build 0069's OpenShift Virtualization 4.21/4.22 matching-minor preflight contract remains in place. Bundle metadata is not equivalent to a published OperatorHub release: image build, signing, vulnerability scanning, registry publication, catalog validation and live platform tests remain external release gates.
+Build 0071 adds the controller-runtime manager, TransferSession preflight reconciliation, SecurityProfile watches, status conditions, Lease leader election and health/readiness probes. Build 0070's Proxmox VE provider pathway catalog and shared multi-disk adapter interface remain in place.
+
+The CSV references `ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0071`. That image must be built, scanned and published before OLM installation. Bundle metadata is not equivalent to a published OperatorHub release. Operator SDK bundle validation, image signing, vulnerability scanning, registry publication, catalog validation and live platform tests remain release gates.

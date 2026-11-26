@@ -14,9 +14,12 @@ spec:
     - name: v1alpha1
       served: true
       storage: true
+      subresources:
+        status: {}
       schema:
         openAPIV3Schema:
           type: object
+          required: [spec]
           properties:
             spec:
               type: object
@@ -43,6 +46,39 @@ spec:
                   description: Destination provider pathway identifier. Provider API contracts and pathway stages do not imply a production-ready adapter or migration E2E.
                 securityProfile:
                   type: string
+                  minLength: 1
                 approved:
                   type: boolean
                   default: false
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                  enum: [Blocked, PreflightPassed]
+                observedGeneration:
+                  type: integer
+                  format: int64
+                conditions:
+                  type: array
+                  x-kubernetes-list-type: map
+                  x-kubernetes-list-map-keys: [type]
+                  items:
+                    type: object
+                    required: [type, status, reason, message, observedGeneration, lastTransitionTime]
+                    properties:
+                      type:
+                        type: string
+                      status:
+                        type: string
+                        enum: ["True", "False", "Unknown"]
+                      reason:
+                        type: string
+                      message:
+                        type: string
+                      observedGeneration:
+                        type: integer
+                        format: int64
+                      lastTransitionTime:
+                        type: string
+                        format: date-time

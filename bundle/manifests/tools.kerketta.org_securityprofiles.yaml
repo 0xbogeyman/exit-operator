@@ -1,0 +1,73 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: securityprofiles.tools.kerketta.org
+spec:
+  group: tools.kerketta.org
+  scope: Namespaced
+  names:
+    plural: securityprofiles
+    singular: securityprofile
+    kind: SecurityProfile
+    shortNames: [exsec]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required:
+                - operatorServiceAccount
+                - allowedNamespaces
+                - providerSecretRefs
+                - requireRestrictedPodSecurity
+                - requireDefaultDenyNetworkPolicy
+                - requireCredentialRedaction
+                - requireAuditEvents
+              properties:
+                operatorServiceAccount:
+                  type: string
+                  minLength: 1
+                allowedNamespaces:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    minLength: 1
+                providerSecretRefs:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    minLength: 1
+                requireRestrictedPodSecurity:
+                  type: boolean
+                requireDefaultDenyNetworkPolicy:
+                  type: boolean
+                requireCredentialRedaction:
+                  type: boolean
+                requireAuditEvents:
+                  type: boolean
+                rbacRules:
+                  type: array
+                  items:
+                    type: object
+                    required: [apiGroups, resources, verbs]
+                    properties:
+                      apiGroups:
+                        type: array
+                        items:
+                          type: string
+                      resources:
+                        type: array
+                        items:
+                          type: string
+                      verbs:
+                        type: array
+                        items:
+                          type: string

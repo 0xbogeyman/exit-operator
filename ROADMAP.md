@@ -1,6 +1,6 @@
 # Exit Operator Roadmap
 
-**Current release:** v1.0.0-build-0070  
+**Current release:** v1.0.0-build-0071  
 **API group:** `tools.kerketta.org`
 
 ## OpenShift source and OpenShift Virtualization compatibility
@@ -50,6 +50,7 @@ Build 0069 compares only major.minor for OCP/OpenShift Virtualization alignment.
 | 0068 | OpenShift 4.x.x and 5.x.x parser contract | Parser unit tests added; platform E2E pending |
 | 0069 | OCP/OpenShift Virtualization major.minor alignment gate | Unit tests and controller-helper tests added; cluster E2E pending |
 | 0070 | Proxmox VE and multi-platform pathway catalog | CRD, provider catalog, samples and documentation added; adapter/E2E pending |
+| 0071 | Controller-runtime manager and TransferSession preflight reconciler | Manager, status conditions, profile watches and RBAC added; CI and cluster E2E pending |
 
 ## Next engineering milestones
 

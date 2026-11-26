@@ -1,5 +1,7 @@
-# Exit Operator release assets
+# Exit Operator release engineering
 
-The current development release is `v1.0.0-build-0070`. The repository contains Go source, destination pathway catalog and tests, CRDs, RBAC/policy manifests, OLM bundle metadata, compatibility documentation and UI previews. Build 0070 adds Proxmox VE and provider pathway contracts; live provider adapters and migration E2E remain pending.
+The current source release is **v1.0.0-build-0071**. The release line remains 1.0.0, API group remains `tools.kerketta.org`, and the project license remains GNU GPLv3.
 
-A source release tag, signed container image, vulnerability scan, registry publication and OperatorHub catalog acceptance must be evidenced independently. The presence of bundle files does not establish a published or catalog-validated release.
+Build 0071 adds a controller-runtime manager, namespaced TransferSession preflight reconciliation, SecurityProfile watches, status conditions, Lease leader election, health/readiness probes and the manager container build. The OLM bundle contains one active CSV with its owned CRDs; historical CSVs are retained under `release/history/`.
+
+A source commit is not a published release. Before release sign-off, complete Go tests/vet/build, container build and scan, OLM bundle validation, image publication/signing, OCP 4.21/4.22 manager E2E, and destination adapter integration tests. See [Build 0071 validation checklist](validation-checklist-1.0.0-build-0071.md) and [test status](../docs/test-status-1.0.0-build-0071.md).

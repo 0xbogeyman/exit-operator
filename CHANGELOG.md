@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.0-build-0071 — Controller-runtime reconciliation foundation
+
+- Replaced the contract-only executable with a controller-runtime manager and namespaced Lease-based leader election.
+- Added TransferSession reconciliation for source/version, OpenShift Virtualization alignment, destination catalog and SecurityProfile preflight.
+- Added SecurityProfile watches, namespace-scoped cache and explicit status conditions; successful preflight does not start a migration.
+- Added status subresource schema, health/readiness probes, manager Deployment, Dockerfile and least-privilege RBAC.
+- Kept provider execution, destination readiness, activation, rollback and live cluster qualification explicitly pending.
+
 All notable **Exit Operator** changes are documented here. The API group remains `tools.kerketta.org`; the project is licensed under GNU GPLv3.
 
 ## v1.0.0-build-0070 — Proxmox VE and multi-platform provider pathways

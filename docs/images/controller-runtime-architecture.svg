@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="720" viewBox="0 0 1440 720" role="img" aria-labelledby="title desc">
+<title id="title">Exit Operator controller-runtime architecture</title>
+<desc id="desc">Kubernetes API events enter the Exit Operator controller manager, which reconciles TransferSessions against source version, virtualization alignment, destination catalog and SecurityProfile policy. It writes preflight status while execution and activation remain gated.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071426"/><stop offset="1" stop-color="#102b48"/></linearGradient>
+  <linearGradient id="teal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f9f91"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#020817" flood-opacity=".35"/></filter>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#7dd3fc"/></marker>
+  <style>
+    .heading{font:700 32px Inter,Arial,sans-serif;fill:#f8fafc}.sub{font:400 16px Inter,Arial,sans-serif;fill:#a9c3dd}
+    .card{fill:#10243b;stroke:#31516f;stroke-width:1.5}.cardTitle{font:700 19px Inter,Arial,sans-serif;fill:#f8fafc}
+    .body{font:400 14px Inter,Arial,sans-serif;fill:#c2d4e7}.small{font:600 12px Inter,Arial,sans-serif;fill:#93b5d5;letter-spacing:1px}
+    .line{fill:none;stroke:#7dd3fc;stroke-width:3;marker-end:url(#arrow)}.mutedLine{fill:none;stroke:#64748b;stroke-width:2.5;stroke-dasharray:8 7}
+    .pill{font:700 12px Inter,Arial,sans-serif;fill:#d1fae5}
+  </style>
+</defs>
+<rect width="1440" height="720" rx="28" fill="url(#bg)"/>
+<circle cx="1290" cy="80" r="210" fill="#1d4ed8" opacity=".08"/><circle cx="120" cy="650" r="240" fill="#14b8a6" opacity=".07"/>
+<text x="64" y="68" class="small">BUILD 0071 · RUNTIME ARCHITECTURE</text>
+<text x="64" y="112" class="heading">Exit Operator — controlled reconciliation</text>
+<text x="64" y="142" class="sub">Preflight is automated. Provider execution and activation remain deliberately gated.</text>
+<g filter="url(#shadow)">
+  <rect x="64" y="220" width="250" height="170" rx="18" class="card"/>
+  <rect x="64" y="220" width="250" height="8" rx="4" fill="url(#blue)"/>
+  <text x="88" y="264" class="small">KUBERNETES API</text>
+  <text x="88" y="300" class="cardTitle">Custom resources</text>
+  <text x="88" y="332" class="body">TransferSession</text>
+  <text x="88" y="357" class="body">SecurityProfile</text>
+  <rect x="390" y="190" width="280" height="230" rx="18" class="card"/>
+  <rect x="390" y="190" width="280" height="8" rx="4" fill="url(#teal)"/>
+  <text x="416" y="234" class="small">CONTROLLER MANAGER</text>
+  <text x="416" y="272" class="cardTitle">Exit Operator</text>
+  <text x="416" y="304" class="body">controller-runtime</text>
+  <text x="416" y="332" class="body">Lease leader election</text>
+  <text x="416" y="360" class="body">Health + readiness probes</text>
+  <rect x="416" y="378" width="112" height="24" rx="12" fill="#134e4a"/>
+  <text x="472" y="395" text-anchor="middle" class="pill">ACTIVE WATCH</text>
+  <rect x="752" y="170" width="300" height="270" rx="18" class="card"/>
+  <rect x="752" y="170" width="300" height="8" rx="4" fill="url(#blue)"/>
+  <text x="778" y="214" class="small">TRANSFERSESSION RECONCILER</text>
+  <text x="778" y="252" class="cardTitle">Preflight gates</text>
+  <text x="778" y="286" class="body">01  Source provider + OCP version</text>
+  <text x="778" y="316" class="body">02  Virtualization minor alignment</text>
+  <text x="778" y="346" class="body">03  Destination catalog identifier</text>
+  <text x="778" y="376" class="body">04  SecurityProfile + namespace ACL</text>
+  <text x="778" y="410" class="small">NO PROVIDER API CALLS</text>
+  <rect x="1134" y="190" width="242" height="230" rx="18" class="card"/>
+  <rect x="1134" y="190" width="242" height="8" rx="4" fill="url(#teal)"/>
+  <text x="1158" y="234" class="small">STATUS SUBRESOURCE</text>
+  <text x="1158" y="272" class="cardTitle">Observed state</text>
+  <text x="1158" y="306" class="body">PreflightReady</text>
+  <text x="1158" y="334" class="body">ExecutionReady = False</text>
+  <text x="1158" y="362" class="body">ActivationReady = False</text>
+  <rect x="1158" y="378" width="180" height="24" rx="12" fill="#164e63"/>
+  <text x="1248" y="395" text-anchor="middle" class="pill">PreflightPassed</text>
+</g>
+<path d="M314 305 H382" class="line"/><path d="M670 305 H744" class="line"/><path d="M1052 305 H1126" class="line"/>
+<g>
+  <rect x="752" y="500" width="300" height="132" rx="16" fill="#111f31" stroke="#9a6a35" stroke-width="1.5"/>
+  <text x="778" y="538" class="small" fill="#fbbf24">NEXT IMPLEMENTATION GATE</text>
+  <text x="778" y="574" class="cardTitle">Provider adapters</text>
+  <text x="778" y="603" class="body">Proxmox first · live E2E pending</text>
+  <path d="M902 440 V492" class="mutedLine"/>
+  <rect x="1134" y="500" width="242" height="132" rx="16" fill="#111f31" stroke="#9a6a35" stroke-width="1.5"/>
+  <text x="1158" y="538" class="small">ACTIVATION GATE</text>
+  <text x="1158" y="574" class="cardTitle">Not enabled</text>
+  <text x="1158" y="603" class="body">Readiness + approval + rollback</text>
+  <path d="M1255 420 V492" class="mutedLine"/>
+</g>
+<text x="64" y="674" class="sub">API group: tools.kerketta.org  ·  Release: 1.0.0  ·  License: GNU GPLv3</text>
+</svg>

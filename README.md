@@ -2,16 +2,16 @@
 
 ## Controlled migration exits from Red Hat OpenShift and Kubernetes
 
-![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0070-2563eb?style=for-the-badge)
+![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0071-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Source versions](https://img.shields.io/badge/source-OCP%204.16%E2%80%934.22%20%7C%205.x-0f766e?style=for-the-badge)
 ![Cluster E2E](https://img.shields.io/badge/cluster%20E2E-pending-f59e0b?style=for-the-badge)
 
 Exit Operator is a provider-neutral Kubernetes/OpenShift workload migration operator. It is designed to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.
 
-> **Evidence status:** Build 0069 has targeted local unit-test evidence for version parsing and OpenShift Virtualization minor-version alignment. Build 0070 adds provider pathway metadata and Proxmox destination contracts; provider adapter tests and migration E2E remain pending. Full repository CI and live-cluster/provider migration E2E are not yet verified. Do not interpret parser acceptance or API contracts as production certification.
+> **Evidence status:** Build 0071 adds a controller-runtime manager, namespaced Lease-based leader election, health/readiness probes and a TransferSession preflight reconciler. New reconciler tests and the container build are committed but have not yet executed. The reconciler reports `PreflightPassed` only; `ExecutionReady` and `ActivationReady` remain false because provider execution is not implemented. Build 0069 recorded targeted OCP/OpenShift Virtualization 4.21/4.22 alignment unit-test evidence, but Build 0071 manager cluster E2E remains pending. Do not interpret parser acceptance, unit tests or API contracts as production certification.
 
-**Release:** `1.0.0` · **Build:** `0070` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
+**Release:** `1.0.0` · **Build:** `0071` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
 
 ![Exit Operator architecture](docs/images/architecture.svg)
 
@@ -72,6 +72,8 @@ Red Hat documents a matching-minor relationship between OpenShift Container Plat
 
 The gate compares **major.minor**, not patch. This permits different patch/z-stream values on an otherwise aligned pair. It is a guardrail, not a substitute for Red Hat entitlement, release-channel guidance, component compatibility, or patch-level support checks.
 
+Build 0071 selects controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. This matches the Kubernetes 1.34 baseline of OCP 4.21 and is one minor behind OCP 4.22's Kubernetes 1.35. This is a candidate dependency baseline only; manager installation/reconciliation E2E on both streams remains pending.
+
 For VM workloads, populate:
 - `containsVirtualMachines: true`
 - `sourceVersion`: exact numeric OCP version
@@ -86,7 +88,7 @@ Official references:
 
 ## Validation status
 
-Build 0069's OCP/version validation evidence is unchanged. Build 0070 adds provider catalog and destination-planning tests. The new provider, E2E-planner and release-manifest package tests passed in an isolated Go 1.23.2 harness; full repository CI remains unverified.
+Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build 0070's provider catalog, destination planner and shared multi-disk adapter interface tests passed in an isolated Go 1.23.2 harness. Build 0071 adds controller-runtime reconciler tests, but the new tests, full repository verification and container build have not yet executed.
 
 | Validation item | Result | Scope / limitation |
 |---|---|---|
@@ -99,7 +101,8 @@ Build 0069's OCP/version validation evidence is unchanged. Build 0070 adds provi
 | Missing/malformed virtualization version for VM session | Passed in targeted local harness | Preflight negative tests |
 | Controller preflight helper tests | Passed in targeted local harness | Not live-cluster execution |
 | Targeted `go vet` | Passed in targeted local harness | Build 0069 packages only |
-| Build 0070 provider catalog, destination planner and release-manifest tests | Passed in isolated Go 1.23.2 harness | Reconstructed package-level harness; not full repository CI |
+| Build 0070 provider catalog, destination planner and shared adapter interface tests | Passed in isolated Go 1.23.2 harness | Package-level harness; not full repository CI |
+| Build 0071 TransferSession reconciler tests | Added | Pending execution; local Go 1.23.2 is below the Go 1.24 minimum |
 | Full `make verify` / repository-wide tests, vet and build | Pending | No successful full-repository run recorded |
 | CRD/OLM bundle validation | Pending | Must be run before release sign-off |
 | Live OCP 4.21 + Virtualization 4.21 E2E | Not run | Cluster qualification outstanding |
@@ -107,12 +110,26 @@ Build 0069's OCP/version validation evidence is unchanged. Build 0070 adds provi
 | OCP 5.x cluster E2E | Not run | Parser acceptance only |
 | Proxmox, VMware and other destination migration E2E | Not run | Provider qualification outstanding |
 
-The Build 0069 targeted local harness used Go 1.23.2 and exercised `pkg/ocp`, `pkg/migration`, `controllers` and `pkg/release`. Build 0070's `pkg/providers`, expanded `pkg/e2e` and `pkg/release` package tests passed in an isolated Go 1.23.2 harness. The complete repository `make verify` has not been run successfully. GitHub Actions run [45860685422](https://github.com/0xbogeyman/exit-operator/actions/runs/45860685422) ended in `startup_failure` with zero jobs; workflow steps did not execute. This is neither a passing CI result nor a test failure. Full CI remains unverified.
+The Build 0069 targeted local harness used Go 1.23.2 and exercised `pkg/ocp`, `pkg/migration`, `controllers` and `pkg/release`. Build 0070's `pkg/providers`, expanded `pkg/e2e` and `pkg/release` package tests passed in an isolated Go 1.23.2 harness. The complete repository `make verify` has not been run successfully. Build 0071's controller-runtime tests and Docker image build remain pending execution. GitHub Actions run [45860685422](https://github.com/0xbogeyman/exit-operator/actions/runs/45860685422) ended in `startup_failure` with zero jobs; workflow steps did not execute. This is neither a passing CI result nor a test failure. Full CI remains unverified.
 
 Detailed evidence:
 - [Build 0069 test status](docs/test-status-1.0.0-build-0069.md)
 - [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md)
-- [Build 0070 release validation checklist](release/validation-checklist-1.0.0-build-0070.md)
+- [Build 0071 release validation checklist](release/validation-checklist-1.0.0-build-0071.md)
+
+## Controller-runtime reconciliation foundation
+
+Build 0071 introduces the first live Kubernetes controller. It watches `TransferSession` and referenced `SecurityProfile` resources, evaluates source/version and policy preflight, and writes explicit status conditions. A passing preflight is **not** a migration-ready state: provider execution, destination readiness and activation remain disabled.
+
+![Exit Operator controller-runtime architecture](docs/images/controller-runtime-architecture.svg)
+
+| Status | Build 0071 behavior |
+|---|---|
+| `PreflightReady=True` | Source, version, destination catalog and SecurityProfile checks passed |
+| `ExecutionReady=False` | No provider adapter or data-transfer engine is implemented |
+| `ActivationReady=False` | Destination readiness and explicit activation are not implemented |
+
+The manager uses Kubernetes Lease leader election, restricts its cache to `exit-operator-system`, and exposes `/healthz` and `/readyz`. It has namespaced read permissions for TransferSessions/SecurityProfiles, status-only write permission for TransferSessions, and Lease permissions. See [controller-runtime implementation notes](docs/controller-runtime-1.0.0-build-0071.md).
 
 ## Safety model
 
@@ -132,15 +149,25 @@ Detailed evidence:
 - Added provider catalog, destination planner and release-manifest tests; isolated package-level harness passed, full repository CI pending.
 - Preserved the Build 0069 OCP/OpenShift Virtualization alignment guard, API group `tools.kerketta.org`, release line `1.0.0` and GNU GPLv3.
 
+## Build 0071 changes
+
+- Added a controller-runtime manager with namespaced cache, Lease leader election, liveness/readiness probes and scheme registration.
+- Added a TransferSession reconciler that validates source provider/version, OpenShift Virtualization minor alignment, destination catalog membership and SecurityProfile policy.
+- Added SecurityProfile watches so profile changes requeue dependent TransferSessions.
+- Added a status subresource with `PreflightReady`, `ExecutionReady` and `ActivationReady` conditions; preflight success does not start a migration.
+- Added a non-root manager Deployment, multi-stage Dockerfile, least-privilege RBAC and restricted API/DNS NetworkPolicy paths.
+- Retained the Build 0070 Proxmox and multi-platform provider pathway catalog and shared multi-disk adapter interface.
+- Preserved API group `tools.kerketta.org`, release line `1.0.0` and GNU GPLv3.
+
 ## Quick validation
 
-Requires Go 1.22 or later.
+Requires Go 1.27.4 or later for the CI toolchain.
 
 ```bash
 make verify
 ```
 
-The repository target is intended to run `go test ./...`, `go vet ./...` and build `./cmd/exit-operator`. A successful local execution should be recorded before treating the build as fully verified. It does not replace CRD/OLM validation, cluster integration tests or migration E2E.
+The repository target runs `go test ./...`, `go vet ./...`, builds `./cmd/exit-operator` and checks release manifests. CI additionally builds the manager container image. A successful local execution should be recorded before treating the build as fully verified. It does not replace CRD/OLM validation, cluster integration tests or migration E2E.
 
 ## Installation and project documentation
 
@@ -149,10 +176,12 @@ The repository target is intended to run `go test ./...`, `go vet ./...` and bui
 - [Changelog](CHANGELOG.md)
 - [About Exit Operator](ui/about.html)
 - [Build 0070 provider pathways](docs/provider-pathways-1.0.0-build-0070.md)
-- [Build 0070 release manifest](docs/release-manifest-1.0.0-build-0070.md)
-- [Build 0069 test status](docs/test-status-1.0.0-build-0069.md)
+- [Build 0071 controller-runtime implementation](docs/controller-runtime-1.0.0-build-0071.md)
+- [Build 0071 release manifest](docs/release-manifest-1.0.0-build-0071.md)
+- [Build 0071 test status](docs/test-status-1.0.0-build-0071.md)
 - [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md)
-- [Build 0070 release validation checklist](release/validation-checklist-1.0.0-build-0070.md)
+- [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md)
+- [Build 0071 release validation checklist](release/validation-checklist-1.0.0-build-0071.md)
 
 ## Project contract
 
@@ -161,7 +190,7 @@ The repository target is intended to run `go test ./...`, `go vet ./...` and bui
 | Product name | **Exit Operator** |
 | API group | `tools.kerketta.org` |
 | Release line | `1.0.0` |
-| Current build | `0070` |
+| Current build | `0071` |
 | License | GNU GPLv3 |
 
 Copyright © 2026 Ashish K / 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).

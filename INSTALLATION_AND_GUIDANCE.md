@@ -1,67 +1,97 @@
 # Exit Operator — Installation and Guidance
 
-**Release:** v1.0.0-build-0070  
+**Release:** v1.0.0-build-0071  
 **API group:** `tools.kerketta.org`  
 **Runtime namespace:** `exit-operator-system`  
 **License:** GNU GPLv3
 
-## 1. Scope and deployment status
+## 1. Scope and deployment boundary
 
-This guide covers repository-level installation assets and preflight contracts. A successful local build does not establish that a complete controller deployment, provider adapter or production migration path is operational.
+Build 0071 introduces a controller-runtime manager and a TransferSession preflight reconciler. The manager validates source/version contracts, OpenShift Virtualization minor alignment, destination catalog identifiers and SecurityProfile policy, then writes status conditions.
+
+A successful preflight is reported as `status.phase: PreflightPassed`. It does **not** mean a migration is ready or has started. `ExecutionReady` and `ActivationReady` remain false because provider clients, disk transfer, destination provisioning, readiness and activation are not implemented.
 
 ## 2. Prerequisites
 
-- OpenShift Container Platform 4.x.x or 5.x.x as the intended source platform.
+- OpenShift Container Platform or Kubernetes cluster with CRD and namespaced RBAC support.
 - Cluster-admin access for initial CRD and namespace preparation.
-- `oc`, `kubectl`, Go 1.22+, and Git.
-- Destination API endpoint, credentials and network routes configured separately.
-- Tested backup and recovery plan before production migration.
+- `oc`, `kubectl`, Podman or Docker, and Git.
+- Registry access to publish and pull the manager image.
+- Go 1.27.4 for local `make verify`; the module declares a Go 1.24 minimum.
+- A tested backup and recovery plan before any future migration work.
 
-The parser accepts numeric `major.minor.patch` strings for OCP 4.x.x and 5.x.x. For VM workloads, Build 0069 also requires the OpenShift Virtualization major.minor line to match the OCP major.minor line.
+The parser accepts numeric OCP `4.x.x` and `5.x.x` strings. The repository records targeted alignment unit-test evidence for OCP/OpenShift Virtualization 4.21.x and 4.22.x. It does not yet have Build 0071 manager E2E qualification on either stream. Check Red Hat's [OpenShift Operator life cycle policy](https://access.redhat.com/support/policy/updates/openshift_operators) for the exact OCP minor and update channel.
 
 ## 3. Verify OCP and OpenShift Virtualization versions
 
 Run these read-only commands on the source cluster:
 
 ```bash
-oc get clusterversion version -o jsonpath='{.status.desired.version}{"\
-"}'
+oc get clusterversion version -o jsonpath='{.status.desired.version}{"\n"}'
 oc get csv -n openshift-cnv -o custom-columns=NAME:.metadata.name,VERSION:.spec.version,PHASE:.status.phase
 oc get hyperconverged -n openshift-cnv
 oc get kubevirt -n openshift-cnv
 ```
 
-Confirm that the installed OpenShift Virtualization Operator/CSV is on the matching minor line:
+For VM workloads, the implemented preflight requires the OpenShift Virtualization major.minor line to match the OCP major.minor line:
 
-- OCP 4.21.x must use OpenShift Virtualization 4.21.x.
-- OCP 4.22.x must use OpenShift Virtualization 4.22.x.
-- Do not mix OCP 4.21 with OpenShift Virtualization 4.22, or OCP 4.22 with OpenShift Virtualization 4.21.
+- OCP 4.21.x with OpenShift Virtualization 4.21.x.
+- OCP 4.22.x with OpenShift Virtualization 4.22.x.
+- Cross-minor pairs such as 4.21/4.22 are blocked.
 
-Red Hat's current 4.21 and 4.22 product documentation states that each OpenShift Virtualization minor is supported on the corresponding OCP minor. See the [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md) for the official links and version snapshot.
+The gate compares major.minor only. It does not validate KubeVirt component health, HCO conditions, storage/network prerequisites, patch-level eligibility or migration behavior. See [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md).
 
-The preflight compares major.minor only. It does not validate the installed KubeVirt component version, CSV health, HCO conditions, storage/network support or patch-level eligibility. Those checks remain part of cluster discovery and integration qualification.
-
-## 4. Validate the source checkout
+## 4. Build and publish the manager image
 
 ```bash
 git clone https://github.com/0xbogeyman/exit-operator.git
 cd exit-operator
-make verify
+podman build -t ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0071 .
+podman login ghcr.io
+podman push ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0071
 ```
 
-## 5. Prepare the namespace and API
+Use credentials with permission to publish to the target GHCR package. The Build 0071 image is not considered published or available merely because the Dockerfile and OLM metadata reference its tag. Verify the image exists and that the cluster can pull it before deployment.
+
+## 5. Install CRDs, RBAC and manager
 
 ```bash
 oc new-project exit-operator-system
 oc apply -f config/crd/bases/
-oc get crd | grep tools.kerketta.org
+oc apply -f config/rbac/
+oc apply -f config/manager/manager.yaml
+oc rollout status deployment/exit-operator-controller-manager -n exit-operator-system
 ```
 
-The API group `tools.kerketta.org` is intentionally preserved as an API compatibility boundary.
+The CRDs preserve API group `tools.kerketta.org`. The Role grants read-only access to TransferSessions and SecurityProfiles, update access only to the TransferSession status subresource, and Lease permissions for leader election. The manager cache is restricted to `exit-operator-system`, matching this namespaced RBAC model.
 
-## 6. OpenShift Virtualization TransferSession fields
+The base NetworkPolicy allows metrics ingress from `openshift-monitoring` and egress to the OpenShift API server and DNS namespaces. On non-OpenShift Kubernetes distributions, adjust the namespace selectors to the actual control-plane and DNS namespaces before applying the policy.
 
-For a migration that includes virtual machines, set both fields:
+## 6. Create a SecurityProfile
+
+The sample is scoped to the runtime namespace and explicitly allowlists that namespace:
+
+```bash
+oc apply -f config/samples/securityprofile-v1.0.0-build-0061.yaml
+oc get securityprofiles -n exit-operator-system
+```
+
+The referenced SecurityProfile must exist in the TransferSession namespace, must declare at least one allowed namespace, and must include the TransferSession namespace in that allowlist. The existing security preflight also requires the dedicated Exit Operator service account, provider Secret references, restricted Pod Security, default-deny network policy, credential redaction and audit controls.
+
+Build 0071 validates the Secret reference declarations but does not read provider Secrets or validate destination credentials.
+
+## 7. Create and inspect a TransferSession
+
+For a Proxmox pathway sample:
+
+```bash
+oc apply -f config/samples/transfersession-v1.0.0-build-0070-proxmox.yaml
+oc get transfersessions -n exit-operator-system
+oc get transfersession <name> -n exit-operator-system -o yaml
+oc logs deployment/exit-operator-controller-manager -n exit-operator-system
+```
+
+For a VM session, include both version fields:
 
 ```yaml
 spec:
@@ -70,40 +100,32 @@ spec:
   sourceVirtualizationVersion: "4.21.24"
 ```
 
-Use the matching 4.22.x values when the source is OCP 4.22.x. If the session is container-only, omit `sourceVirtualizationVersion` and leave `containsVirtualMachines` false.
+Use the matching 4.22.x values for an OCP 4.22 source. Container-only sessions may omit `sourceVirtualizationVersion` and set `containsVirtualMachines: false`.
 
-The CRD validates version syntax. The Go preflight blocks a VM session if the virtualization version is missing, malformed or on a different major.minor line.
+## 8. Interpret reconciled status
 
-## 7. VMware vSphere / vCenter destination
+| Status | Meaning |
+|---|---|
+| `phase: Blocked` | A source, version, destination or SecurityProfile gate failed |
+| `phase: PreflightPassed` | Implemented preflight checks passed; no migration has started |
+| `PreflightReady=True` | Source, destination catalog and SecurityProfile checks passed |
+| `ExecutionReady=False` | Provider adapter and transfer execution are pending |
+| `ActivationReady=False` | Destination readiness and explicit activation are pending |
 
-The destination identifier is `vmware-vsphere`. vCenter is the management endpoint; the destination hypervisor/runtime is VMware vSphere/ESXi.
+Setting `spec.approved: true` does not bypass the execution or activation gates. The controller does not transfer data, create VMs, power on workloads, fence sources or retire workloads.
 
-The API/CRD contract and samples are present, but the VMware provider adapter and live migration path are not yet verified. Before enabling an implementation in a real environment, the adapter must cover endpoint/TLS validation, Secret-backed authentication, inventory discovery, disk conversion and checksums, hardware translation, network mapping, VM registration, readiness, idempotent cleanup and rollback.
+## 9. Destination pathways
 
-Never store vCenter passwords or tokens in Git, CRDs, ConfigMaps, logs or metrics. Use Kubernetes Secrets and validate certificate trust; do not silently disable TLS verification.
+The API/catalog currently defines Proxmox VE, VMware vSphere/vCenter, KVM/libvirt, OpenStack, Hyper-V, Nutanix AHV, AWS, Azure and Google Cloud. The shared multi-disk adapter interface is defined, but no provider adapter or live migration E2E is included in Build 0071.
 
-Applying a VMware TransferSession sample creates only a custom resource; it does not initiate a functioning VMware migration until a controller and adapter are implemented and installed.
-
-## 8. Proxmox VE destination pathway
-
-The destination identifier is `proxmox`. A sample TransferSession is provided at `config/samples/transfersession-v1.0.0-build-0070-proxmox.yaml`.
-
-The intended workflow is: validate the Proxmox VE API endpoint and TLS certificate; authenticate with a scoped API token; discover cluster nodes, storage and content types, bridges/VLANs and VMID availability; transfer and checksum the disk artifact; import it into target storage; map firmware, machine type, CPU, disk controller and network; create or restore the VM; then verify boot and guest/application health before explicit activation approval.
-
-Do not assume that a storage backend or bridge is available on every node. The future adapter must handle asynchronous Proxmox UPID tasks, shared versus node-local storage, idempotent retries, VMID collisions, capacity and rollback. Credentials must be Secret-backed and TLS verification must remain enabled.
-
-**Current status:** Proxmox is included in the CRD enum, destination planning matrix and provider pathway catalog. The REST client, reconciler, disk import implementation and live migration E2E are not yet complete. Applying the sample creates a custom resource only; it does not perform a migration.
-
-Official documentation: [Proxmox VE Administration Guide](https://pve.proxmox.com/pve-docs/pve-admin-guide.pdf).
-
-## 9. Other destination pathways
-
-The provider catalog also defines pathways for VMware vSphere/vCenter, KVM/libvirt, OpenStack, Microsoft Hyper-V, Nutanix AHV, AWS, Azure and Google Cloud. Each pathway records its control plane, target disk/image formats and lifecycle stages. These are implementation contracts, not verified live adapters. See [Destination Provider Pathways](docs/provider-pathways-1.0.0-build-0070.md).
+See [Destination Provider Pathways](docs/provider-pathways-1.0.0-build-0070.md). Proxmox VE is the first planned adapter.
 
 ## 10. Operational safety
 
-Before any migration: inventory workloads, validate storage and network mapping, complete compatibility and security preflight, fence the source, transfer and verify data, validate destination boot, require explicit activation approval, and preserve rollback until source retirement is separately approved.
+Before any future migration implementation is enabled: inventory workloads, validate storage and network mapping, complete compatibility and security preflight, fence the source, transfer and verify data, validate destination boot, require explicit activation approval, and preserve rollback until source retirement is separately approved.
+
+Never store provider passwords, tokens or private keys in Git, CRDs or ConfigMaps. Use Kubernetes Secrets and enforce TLS certificate verification in future provider adapters.
 
 ## 11. Uninstall considerations
 
-Export required custom resources before deleting CRDs. Removing a CRD also removes its custom resources.
+Export required custom resources before deleting CRDs. Removing a CRD also removes its custom resources. Stop the manager deployment before removing the CRDs and namespace.
