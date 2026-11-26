@@ -24,7 +24,8 @@ The parser accepts numeric `major.minor.patch` strings for OCP 4.x.x and 5.x.x. 
 Run these read-only commands on the source cluster:
 
 ```bash
-oc get clusterversion version -o jsonpath='{.status.desired.version}{"\\n"}'
+oc get clusterversion version -o jsonpath='{.status.desired.version}{"\
+"}'
 oc get csv -n openshift-cnv -o custom-columns=NAME:.metadata.name,VERSION:.spec.version,PHASE:.status.phase
 oc get hyperconverged -n openshift-cnv
 oc get kubevirt -n openshift-cnv
@@ -100,8 +101,6 @@ Official documentation: [Proxmox VE Administration Guide](https://pve.proxmox.co
 The provider catalog also defines pathways for VMware vSphere/vCenter, KVM/libvirt, OpenStack, Microsoft Hyper-V, Nutanix AHV, AWS, Azure and Google Cloud. Each pathway records its control plane, target disk/image formats and lifecycle stages. These are implementation contracts, not verified live adapters. See [Destination Provider Pathways](docs/provider-pathways-1.0.0-build-0070.md).
 
 ## 10. Operational safety
-
-## 9. Operational safety
 
 Before any migration: inventory workloads, validate storage and network mapping, complete compatibility and security preflight, fence the source, transfer and verify data, validate destination boot, require explicit activation approval, and preserve rollback until source retirement is separately approved.
 
