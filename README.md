@@ -54,6 +54,25 @@ Build 0069 separates parser coverage from platform compatibility and live-cluste
 
 The CRD source-version pattern is intended to match the Go parser: exact numeric OpenShift 4.x.x and 5.x.x strings. Parser acceptance does not mean every minor release is supported by Red Hat or qualified by Exit Operator.
 
+#### Explicit OpenShift version ranges
+
+Version notation used below: `x` means any numeric value in that component. For the 4.16–4.22 entries, the minor version is fixed and **all numeric patch/z-stream values** are included. `5.x.x` includes every numeric minor and patch version under major version 5.
+
+| OpenShift Container Platform stream | Parser acceptance | Platform qualification in Exit Operator Build 0069 |
+|---|---|---|
+| `4.16.x` | Accepted — all numeric patch values | Not individually cluster-qualified |
+| `4.17.x` | Accepted — all numeric patch values | Not individually cluster-qualified; Red Hat lifecycle lists 4.17 as EOL |
+| `4.18.x` | Accepted — all numeric patch values | Not individually cluster-qualified |
+| `4.19.x` | Accepted — all numeric patch values | Not individually cluster-qualified |
+| `4.20.x` | Accepted — all numeric patch values | Not individually cluster-qualified |
+| `4.21.x` | Accepted — all numeric patch values | Alignment unit tests cover matching OpenShift Virtualization 4.21.x; cluster E2E pending |
+| `4.22.x` | Accepted — all numeric patch values | Alignment unit tests cover matching OpenShift Virtualization 4.22.x; cluster E2E pending |
+| `5.x.x` | Accepted — all numeric minor and patch values | Parser contract only; no OCP 5.x cluster qualification |
+
+**Important:** parser acceptance is not a statement that a release stream is currently in Red Hat Full Support, Maintenance Support or EUS, nor that OpenShift Virtualization is available for every stream. Check the Red Hat lifecycle page and the matching OpenShift Virtualization documentation for the exact release and update channel. Build 0069's positive compatibility tests are specifically for 4.21.x/4.21.x and 4.22.x/4.22.x; the other listed streams are accepted by the generic parser but are not individually tested or certified.
+
+Official lifecycle reference: [Red Hat OpenShift Container Platform life cycle policy](https://access.redhat.com/support/policy/updates/openshift_operators).
+
 #### 2. OCP and OpenShift Virtualization compatibility tests
 
 | OCP source version | OpenShift Virtualization version | Expected gate result | Build 0069 evidence |
