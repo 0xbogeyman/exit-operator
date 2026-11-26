@@ -9,22 +9,22 @@
 | Product name | **Exit Operator** |
 | API group | `tools.kerketta.org` |
 | Release line | `1.0.0` |
-| Current build | `0072` |
+| Current build | `0073` |
 | License | GNU GPLv3 |
 
 Copyright © 2026 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).
 
 
-![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0072-2563eb?style=for-the-badge)
+![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0073-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Source versions](https://img.shields.io/badge/source-OCP%204.16%E2%80%934.22%20%7C%205.x-0f766e?style=for-the-badge)
 ![Cluster E2E](https://img.shields.io/badge/cluster%20E2E-pending-f59e0b?style=for-the-badge)
 
 Exit Operator is a provider-neutral Kubernetes/OpenShift workload migration operator. It is designed to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.
 
-> **Evidence status:** Build 0072 adds a Kubernetes 1.34 envtest integration suite for real API-server/etcd reconciliation, CRD status updates and SecurityProfile watch requeue. The suite is wired into `make test` through pinned controller-runtime v0.22.5 setup-envtest assets. Tests are added but not yet executed: The Build 0072 GitHub Actions attempt ended in `startup_failure` with zero jobs, so no tests executed; GitHub rejected a retry with HTTP 403. The manager remains restricted to OCP 4.21.x; OCP 4.22.x still requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Live OCP 4.21 cluster qualification and OCP 4.22 runtime qualification remain pending.
+> **Evidence status:** Build 0073 adds a Kubernetes 1.34 envtest integration suite for real API-server/etcd reconciliation, CRD status updates and SecurityProfile watch requeue. The suite is wired into `make test` through pinned controller-runtime v0.22.5 setup-envtest assets. Tests are added but not yet executed: The Build 0073 GitHub Actions attempt ended in `startup_failure` with zero jobs, so no tests executed; GitHub rejected a retry with HTTP 403. The manager remains restricted to OCP 4.21.x; OCP 4.22.x still requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Live OCP 4.21 cluster qualification and OCP 4.22 runtime qualification remain pending.
 
-**Release:** `1.0.0` · **Build:** `0072` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
+**Release:** `1.0.0` · **Build:** `0073` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
 
 ![Exit Operator architecture](docs/images/architecture.svg)
 
@@ -87,7 +87,7 @@ Red Hat documents a matching-minor relationship between OpenShift Container Plat
 
 The gate compares **major.minor**, not patch. This permits different patch/z-stream values on an otherwise aligned pair. It is a guardrail, not a substitute for Red Hat entitlement, release-channel guidance, component compatibility, or patch-level support checks.
 
-Build 0072 retains controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. The controller-runtime project tests the v0.22 line against Kubernetes 1.34; OCP 4.21 uses Kubernetes 1.34, so Build 0072's manager runtime is restricted to OCP 4.21.x. OCP 4.22 uses Kubernetes 1.35 and is **not supported by this build**; it requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Build 0072's OCP 4.21 manager E2E remains pending.
+Build 0073 retains controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. The controller-runtime project tests the v0.22 line against Kubernetes 1.34; OCP 4.21 uses Kubernetes 1.34, so Build 0073's manager runtime is restricted to OCP 4.21.x. OCP 4.22 uses Kubernetes 1.35 and is **not supported by this build**; it requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Build 0073's OCP 4.21 manager E2E remains pending.
 
 For VM workloads, populate:
 - `containsVirtualMachines: true`
@@ -103,7 +103,7 @@ Official references:
 
 ## Validation status
 
-Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build 0070's provider catalog, destination planner and shared multi-disk adapter interface tests passed in an isolated Go 1.23.2 harness. Build 0072 adds Kubernetes 1.34 envtest integration coverage; the suite, full repository verification and container build have not yet executed.
+Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build 0070's provider catalog, destination planner and shared multi-disk adapter interface tests passed in an isolated Go 1.23.2 harness. Build 0073 extends Kubernetes 1.34 envtest integration coverage; the suite, full repository verification and container build have not yet executed.
 
 | Validation item | Result | Scope / limitation |
 |---|---|---|
@@ -117,7 +117,7 @@ Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build
 | Controller preflight helper tests | Passed in targeted local harness | Not live-cluster execution |
 | Targeted `go vet` | Passed in targeted local harness | Build 0069 packages only |
 | Build 0070 provider catalog, destination planner and shared adapter interface tests | Passed in isolated Go 1.23.2 harness | Package-level harness; not full repository CI |
-| Build 0071 TransferSession reconciler tests | Added | Historical tests; execution status is documented in the Build 0072 envtest report |
+| Build 0071 TransferSession reconciler tests | Added | Historical tests; execution status is documented in the Build 0073 envtest report |
 | Full `make verify` / repository-wide tests, vet and build | Pending | No successful full-repository run recorded |
 | CRD/OLM bundle validation | Pending | Must be run before release sign-off |
 | Live OCP 4.21 + Virtualization 4.21 E2E | Not run | Cluster qualification outstanding |
@@ -125,7 +125,7 @@ Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build
 | OCP 5.x cluster E2E | Not run | Parser acceptance only |
 | Proxmox, VMware and other destination migration E2E | Not run | Provider qualification outstanding |
 
-The Build 0069 targeted local harness used Go 1.23.2 and exercised `pkg/ocp`, `pkg/migration`, `controllers` and `pkg/release`. Build 0070's `pkg/providers`, expanded `pkg/e2e` and `pkg/release` package tests passed in an isolated Go 1.23.2 harness. The complete repository `make verify` has not been run successfully. Build 0072's envtest suite and Docker image build remain pending execution. GitHub Actions run [45860685422](https://github.com/0xbogeyman/exit-operator/actions/runs/45860685422) ended in `startup_failure` with zero jobs; workflow steps did not execute. This is neither a passing CI result nor a test failure. Full CI remains unverified.
+The Build 0069 targeted local harness used Go 1.23.2 and exercised `pkg/ocp`, `pkg/migration`, `controllers` and `pkg/release`. Build 0070's `pkg/providers`, expanded `pkg/e2e` and `pkg/release` package tests passed in an isolated Go 1.23.2 harness. The complete repository `make verify` has not been run successfully. Build 0073's envtest suite and Docker image build remain pending execution. GitHub Actions run [45860685422](https://github.com/0xbogeyman/exit-operator/actions/runs/45860685422) ended in `startup_failure` with zero jobs; workflow steps did not execute. This is neither a passing CI result nor a test failure. Full CI remains unverified.
 
 Detailed evidence:
 - [Build 0069 test status](docs/test-status-1.0.0-build-0069.md)
@@ -164,7 +164,7 @@ The manager uses Kubernetes Lease leader election, restricts its cache to `exit-
 - Added provider catalog, destination planner and release-manifest tests; isolated package-level harness passed, full repository CI pending.
 - Preserved the Build 0069 OCP/OpenShift Virtualization alignment guard, API group `tools.kerketta.org`, release line `1.0.0` and GNU GPLv3.
 
-## Build 0072 changes
+## Build 0073 changes
 
 - Added Kubernetes 1.34 envtest integration coverage for CRD-backed reconciliation, status updates, aligned/cross-minor VM preflight and SecurityProfile watch requeue.
 - Added pinned setup-envtest v0.22.5 and Kubernetes 1.34 assets to `make test`; CI runs the suite through `make verify`.
@@ -189,7 +189,7 @@ Requires Go 1.27.4 or later for the CI toolchain. The first `make test` run down
 make verify
 ```
 
-The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and runs `go test ./...`; `make verify` also runs `go vet ./...`, builds `./cmd/exit-operator` and checks release manifests. CI additionally builds the manager container image. A successful execution must be recorded before treating Build 0072 as verified. Envtest does not replace OLM validation, live OCP qualification or migration E2E.
+The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and runs `go test ./...`; `make verify` also runs `go vet ./...`, builds `./cmd/exit-operator` and checks release manifests. CI additionally builds the manager container image. A successful execution must be recorded before treating Build 0073 as verified. Envtest does not replace OLM validation, live OCP qualification or migration E2E.
 
 ## Installation and project documentation
 
@@ -198,10 +198,10 @@ The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and
 - [Changelog](CHANGELOG.md)
 - [About Exit Operator](ui/about.html)
 - [Build 0070 provider pathways](docs/provider-pathways-1.0.0-build-0070.md)
-- [Build 0072 envtest integration](docs/envtest-1.0.0-build-0072.md)
-- [Build 0072 test status](docs/test-status-1.0.0-build-0072.md)
-- [Build 0072 release manifest](docs/release-manifest-1.0.0-build-0072.md)
-- [Build 0072 release validation checklist](release/validation-checklist-1.0.0-build-0072.md)
+- [Build 0073 envtest integration](docs/envtest-1.0.0-build-0073.md)
+- [Build 0073 test status](docs/test-status-1.0.0-build-0073.md)
+- [Build 0073 release manifest](docs/release-manifest-1.0.0-build-0073.md)
+- [Build 0073 release validation checklist](release/validation-checklist-1.0.0-build-0073.md)
 - [Build 0071 controller-runtime implementation](docs/controller-runtime-1.0.0-build-0071.md)
 - [Build 0071 release manifest](docs/release-manifest-1.0.0-build-0071.md)
 - [Build 0071 test status](docs/test-status-1.0.0-build-0071.md)

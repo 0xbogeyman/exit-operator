@@ -5,14 +5,14 @@ import (
 	"testing"
 )
 
-func TestDefaultBuild0072Manifest(t *testing.T) {
-	if err := Validate(DefaultBuild0072()); err != nil {
+func TestDefaultBuild0073Manifest(t *testing.T) {
+	if err := Validate(DefaultBuild0073()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestManifestRequiresProxmoxDestination(t *testing.T) {
-	manifest := DefaultBuild0072()
+	manifest := DefaultBuild0073()
 	for i, destination := range manifest.Destinations {
 		if destination == "proxmox" {
 			manifest.Destinations = append(manifest.Destinations[:i], manifest.Destinations[i+1:]...)
@@ -26,7 +26,7 @@ func TestManifestRequiresProxmoxDestination(t *testing.T) {
 }
 
 func TestManifestRequiresVMwareDestination(t *testing.T) {
-	manifest := DefaultBuild0072()
+	manifest := DefaultBuild0073()
 	for i, destination := range manifest.Destinations {
 		if destination == "vmware-vsphere" {
 			manifest.Destinations = append(manifest.Destinations[:i], manifest.Destinations[i+1:]...)
@@ -40,7 +40,7 @@ func TestManifestRequiresVMwareDestination(t *testing.T) {
 }
 
 func TestManifestRejectsWrongReleaseBoundary(t *testing.T) {
-	manifest := DefaultBuild0072()
+	manifest := DefaultBuild0073()
 	manifest.Release = "v1.0.0-build-0070"
 	err := Validate(manifest)
 	if err == nil || !strings.Contains(err.Error(), CurrentRelease) {
@@ -49,7 +49,7 @@ func TestManifestRejectsWrongReleaseBoundary(t *testing.T) {
 }
 
 func TestManifestRejectsMissingDestination(t *testing.T) {
-	manifest := DefaultBuild0072()
+	manifest := DefaultBuild0073()
 	manifest.Destinations = manifest.Destinations[:len(manifest.Destinations)-1]
 	err := Validate(manifest)
 	if err == nil || !strings.Contains(err.Error(), "missing destinations") {

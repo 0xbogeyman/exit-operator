@@ -120,6 +120,22 @@ func TestTransferSessionControllerEnvtest(t *testing.T) {
 	assertCondition(t, observed, conditionExecutionReady, "False", "ProviderAdapterPending")
 	assertCondition(t, observed, conditionActivationReady, "False", "ExecutionNotImplemented")
 
+	// This validates the 4.22 source-pair contract only; the manager runtime is Kubernetes 1.34.
+	aligned422 := testTransferSession("4.22.9", "4.22.12")
+	aligned422.SetName("aligned-422-vm")
+	if err := apiClient.Create(ctx, aligned422); err != nil {
+		t.Fatalf("create aligned OCP 4.22 TransferSession: %v", err)
+	}
+	observed, err = waitForEnvtestTransferStatus(ctx, apiClient,
+		types.NamespacedName{Namespace: aligned422.GetNamespace(), Name: aligned422.GetName()},
+		"PreflightPassed", conditionPreflightReady, "ChecksPassed")
+	if err != nil {
+		t.Fatalf("wait for aligned OCP 4.22 preflight: %v", err)
+	}
+	assertCondition(t, observed, conditionPreflightReady, "True", "ChecksPassed")
+	assertCondition(t, observed, conditionExecutionReady, "False", "ProviderAdapterPending")
+	assertCondition(t, observed, conditionActivationReady, "False", "ExecutionNotImplemented")
+
 	crossMinor := testTransferSession("4.21.24", "4.22.9")
 	crossMinor.SetName("cross-minor-vm")
 	if err := apiClient.Create(ctx, crossMinor); err != nil {
@@ -130,6 +146,19 @@ func TestTransferSessionControllerEnvtest(t *testing.T) {
 		"Blocked", conditionPreflightReady, "VirtualizationVersionMismatch")
 	if err != nil {
 		t.Fatalf("wait for cross-minor rejection: %v", err)
+	}
+	assertCondition(t, observed, conditionPreflightReady, "False", "VirtualizationVersionMismatch")
+
+	crossMinorReverse := testTransferSession("4.22.9", "4.21.24")
+	crossMinorReverse.SetName("cross-minor-reverse-vm")
+	if err := apiClient.Create(ctx, crossMinorReverse); err != nil {
+		t.Fatalf("create reverse cross-minor TransferSession: %v", err)
+	}
+	observed, err = waitForEnvtestTransferStatus(ctx, apiClient,
+		types.NamespacedName{Namespace: crossMinorReverse.GetNamespace(), Name: crossMinorReverse.GetName()},
+		"Blocked", conditionPreflightReady, "VirtualizationVersionMismatch")
+	if err != nil {
+		t.Fatalf("wait for reverse cross-minor rejection: %v", err)
 	}
 	assertCondition(t, observed, conditionPreflightReady, "False", "VirtualizationVersionMismatch")
 

@@ -38,8 +38,8 @@ manifests:
 	grep -q "TransferSessionReconciler" controllers/transfer_session_reconciler.go
 	grep -q "LeaderElectionID" cmd/exit-operator/main.go
 	grep -q "validateKubernetesServerVersion" cmd/exit-operator/main.go
-	grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0072.clusterserviceversion.yaml
-	grep -q "customresourcedefinitions" bundle/manifests/exit-operator.v1.0.0-build-0072.clusterserviceversion.yaml
+	grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml
+	grep -q "customresourcedefinitions" bundle/manifests/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml
 	grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
 	grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml
 	cmp -s config/crd/bases/tools.kerketta.org_transfersessions.yaml bundle/manifests/tools.kerketta.org_transfersessions.yaml
@@ -52,16 +52,16 @@ manifests:
 	test -f bundle/manifests/tools.kerketta.org_transfersessions.yaml
 	test -f bundle/manifests/tools.kerketta.org_securityprofiles.yaml
 	test -f docs/controller-runtime-1.0.0-build-0071.md
-	test -f docs/envtest-1.0.0-build-0072.md
-	test -f docs/test-status-1.0.0-build-0072.md
-	test -f docs/release-manifest-1.0.0-build-0072.md
-	grep -q "DefaultBuild0072" pkg/release/manifest.go
+	test -f docs/envtest-1.0.0-build-0073.md
+	test -f docs/test-status-1.0.0-build-0073.md
+	test -f docs/release-manifest-1.0.0-build-0073.md
+	grep -q "DefaultBuild0073" pkg/release/manifest.go
 	test -f docs/images/controller-runtime-architecture.svg
 	test -f docs/images/envtest-validation.svg
-	test -f release/validation-checklist-1.0.0-build-0072.md
+	test -f release/validation-checklist-1.0.0-build-0073.md
 	test -f release/history/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
 	test -d release/history
 	test "$$(find bundle/manifests -maxdepth 1 -name '*.clusterserviceversion.yaml' | wc -l)" -eq 1
-	test "$$(cat BUILD_NUMBER)" = "0072"
+	test "$$(cat BUILD_NUMBER)" = "0073"
 
 verify: test vet build manifests

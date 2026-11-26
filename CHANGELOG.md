@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.0-build-0073 — Expanded OpenShift Virtualization envtest coverage
+
+- Added aligned OCP 4.22.x / OpenShift Virtualization 4.22.x preflight coverage to the Kubernetes 1.34 envtest suite.
+- Added reverse cross-minor rejection coverage for OCP 4.22.x / Virtualization 4.21.x.
+- Asserted successful 4.22 preflight does not enable execution or activation.
+- Added manual workflow_dispatch support and synchronized active Build 0073 release, CI, OLM, image and documentation metadata.
+- Test cases are committed but execution remains pending successful Actions startup.
+- The 4.22 envtest case is a source-pair contract test, not OCP 4.22 manager-runtime evidence. The manager remains restricted to OCP 4.21.x / Kubernetes 1.34.
+
 ## v1.0.0-build-0072 — Kubernetes 1.34 envtest integration coverage
 
 - Added an envtest integration test using the real Kubernetes API server and etcd with canonical Exit Operator CRDs.

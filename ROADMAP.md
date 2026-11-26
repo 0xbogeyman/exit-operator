@@ -1,6 +1,6 @@
 # Exit Operator Roadmap
 
-**Current release:** v1.0.0-build-0072  
+**Current release:** v1.0.0-build-0073  
 **API group:** `tools.kerketta.org`
 
 ## OpenShift source and OpenShift Virtualization compatibility
@@ -51,19 +51,19 @@ Build 0069 compares only major.minor for OCP/OpenShift Virtualization alignment.
 | 0069 | OCP/OpenShift Virtualization major.minor alignment gate | Unit tests and controller-helper tests added; cluster E2E pending |
 | 0070 | Proxmox VE and multi-platform pathway catalog | CRD, provider catalog, samples and documentation added; adapter/E2E pending |
 | 0071 | Controller-runtime manager and TransferSession preflight reconciler | Manager, status conditions, profile watches and RBAC added; CI and cluster E2E pending |
-| 0072 | Kubernetes 1.34 envtest integration coverage | API-server/etcd test and watch assertions added; execution pending |
+| 0073 | Kubernetes 1.34 envtest integration coverage | API-server/etcd test and watch assertions added; execution pending |
 
 ## Build 0071 runtime compatibility boundary
 
 Build 0071 uses controller-runtime v0.22.5 with Kubernetes API/client libraries v0.34.3 and a Go 1.24 module minimum. The controller-runtime project tests each minor against one matching client-go/Kubernetes minor and explicitly warns that other minors are neither supported nor tested. OCP 4.21 uses Kubernetes 1.34, so Build 0071's manager is restricted to OCP 4.21.x and performs a startup server-version guard. OCP 4.22 uses Kubernetes 1.35; its manager runtime is not supported by Build 0071 and requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. The CSV advertises OCP 4.21 as its maximum compatible minor. OCP 4.22's source/Virtualization alignment unit tests remain valid but are not manager compatibility evidence.
 
-## Build 0072 envtest coverage
+## Build 0073 envtest coverage
 
-Build 0072 adds an integration test against upstream Kubernetes 1.34 API-server/etcd binaries and canonical CRDs. It verifies matching OCP/OpenShift Virtualization preflight, cross-minor rejection, status-subresource writes and requeue after a SecurityProfile change. The test is provisioned by `make test` using setup-envtest v0.22.5. It is committed but not yet executed because GitHub Actions has repeatedly failed before job startup. Envtest does not include OpenShift operators, HCO/KubeVirt, kubelet, CSI/ODF, NetworkPolicy enforcement or a live OpenShift cluster.
+Build 0073 adds an integration test against upstream Kubernetes 1.34 API-server/etcd binaries and canonical CRDs. It verifies matching OCP/OpenShift Virtualization preflight, cross-minor rejection, status-subresource writes and requeue after a SecurityProfile change. The test is provisioned by `make test` using setup-envtest v0.22.5. It is committed but not yet executed because GitHub Actions has repeatedly failed before job startup. Envtest does not include OpenShift operators, HCO/KubeVirt, kubelet, CSI/ODF, NetworkPolicy enforcement or a live OpenShift cluster.
 
 ## Next engineering milestones
 
-1. Execute the Build 0072 Kubernetes 1.34 envtest suite in CI, then complete live OCP 4.21.x qualification for leader election, probes, NetworkPolicy paths and OpenShift-specific API behavior.
+1. Execute the Build 0073 Kubernetes 1.34 envtest suite in CI, then complete live OCP 4.21.x qualification for leader election, probes, NetworkPolicy paths and OpenShift-specific API behavior.
 2. Add a separate OCP 4.22.x runtime build using controller-runtime v0.23.x and Kubernetes 0.35.x, with an explicit OLM upgrade channel and image/bundle qualification.
 3. Implement read-only source discovery for ClusterVersion, OpenShift Virtualization CSV, HyperConverged health, KubeVirt version and served API resources.
 4. Establish an evidence-backed OCP minor × OpenShift Virtualization × KubeVirt compatibility matrix, including component health and served API discovery.
@@ -74,3 +74,16 @@ Build 0072 adds an integration test against upstream Kubernetes 1.34 API-server/
 9. Complete destination-specific integration/E2E, OLM validation, image signing/scanning/publication and catalog testing.
 
 Release evidence must distinguish parser unit tests, compatibility unit tests, manifest validation, cluster integration tests, provider E2E and production acceptance.
+
+
+## Build 0073 — Expanded envtest qualification coverage
+
+- [x] Add an aligned OCP 4.22.x / OpenShift Virtualization 4.22.x source-preflight case to Kubernetes 1.34 envtest.
+- [x] Add reverse cross-minor rejection (OCP 4.22.x / Virtualization 4.21.x).
+- [x] Assert successful 4.22 source-pair preflight does not enable execution or activation.
+- [x] Add manual GitHub Actions workflow_dispatch trigger.
+- [ ] Execute envtest and repository verification in GitHub Actions.
+- [ ] Complete live OCP 4.21.x manager E2E.
+- [ ] Build and qualify a separate controller-runtime v0.23.x / Kubernetes 0.35.x manager for OCP 4.22.x.
+
+The 4.22 envtest case validates only the source/virtualization major.minor preflight contract. It does not validate the Build 0073 manager on Kubernetes 1.35; this manager remains restricted to Kubernetes 1.34 / OCP 4.21.x.
