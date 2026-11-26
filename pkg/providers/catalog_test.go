@@ -39,3 +39,18 @@ func TestLookupRejectsUnknownProvider(t *testing.T) {
 		t.Fatal("expected unknown provider to be rejected")
 	}
 }
+
+func TestAllReturnsDefensiveCopy(t *testing.T) {
+	all := All()
+	if len(all) == 0 {
+		t.Fatal("expected provider catalog entries")
+	}
+	all[0].Stages[0] = "mutated"
+	again, err := Lookup(all[0].ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.Stages[0] == "mutated" {
+		t.Fatal("provider registry was mutated through returned catalog")
+	}
+}
