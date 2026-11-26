@@ -1,6 +1,6 @@
 # Exit Operator — Installation and Guidance
 
-**Release:** v1.0.0-build-0067  
+**Release:** v1.0.0-build-0068  
 **API group:** `tools.kerketta.org`  
 **Runtime namespace:** `exit-operator-system`  
 **License:** GNU GPLv3
@@ -11,13 +11,13 @@ This guide covers repository-level installation assets and validation. A success
 
 ## 2. Prerequisites
 
-- OpenShift Container Platform 4.21.x or 4.22.x as the intended source platform.
+- OpenShift Container Platform 4.x.x or 5.x.x as the intended source platform.
 - Cluster-admin access for initial CRD and namespace preparation.
 - `oc`, `kubectl`, Go 1.22+, and Git.
 - Destination API endpoint, credentials and network routes configured separately.
 - Tested backup and recovery plan before production migration.
 
-OpenShift Virtualization/KubeVirt integration must be validated against the exact installed OCP and OpenShift Virtualization versions. This build has source-version unit coverage only.
+The version parser accepts numeric `major.minor.patch` strings for major versions 4 and 5. Before deployment, confirm that the exact OCP minor release is supported by the corresponding OpenShift Virtualization operator and KubeVirt versions. Build 0068 does not claim E2E qualification for every release in either major family.
 
 ## 3. Validate the source checkout
 
@@ -41,20 +41,11 @@ The API group `tools.kerketta.org` is intentionally preserved as an API compatib
 
 The destination identifier is `vmware-vsphere`. vCenter is the management endpoint; the destination hypervisor/runtime is VMware vSphere/ESXi.
 
-The API/CRD contract and sample are present, but the VMware provider adapter and live migration path are not yet verified. Before enabling an implementation in a real environment, the adapter must cover:
-
-1. vCenter endpoint validation and TLS trust configuration.
-2. Secret-backed authentication with least privilege and credential redaction.
-3. Datacenter, cluster, host, datastore, folder and network inventory.
-4. Source disk format handling and VMDK conversion/transfer with checksums.
-5. VM hardware/firmware/controller translation and unsupported-device reporting.
-6. Port-group/network mapping and IP/DNS planning.
-7. VM registration, power-on, guest readiness and application health checks.
-8. Idempotent task polling, retry boundaries, cleanup and rollback.
+The API/CRD contract and sample are present, but the VMware provider adapter and live migration path are not yet verified. Before enabling an implementation in a real environment, the adapter must cover endpoint/TLS validation, Secret-backed authentication, inventory discovery, disk conversion and checksums, hardware translation, network mapping, VM registration, readiness, idempotent cleanup and rollback.
 
 Never store vCenter passwords or tokens in Git, CRDs, ConfigMaps, logs or metrics. Use Kubernetes Secrets and validate certificate trust; do not silently disable TLS verification.
 
-A VMware TransferSession API example is available at `config/samples/transfersession-v1.0.0-build-0067-vmware.yaml`. Applying the sample creates only a custom resource; it does not initiate a functioning VMware migration until a controller and adapter are implemented and installed.
+Applying the VMware TransferSession sample creates only a custom resource; it does not initiate a functioning VMware migration until a controller and adapter are implemented and installed.
 
 ## 6. Other destination contracts
 
@@ -62,7 +53,7 @@ The current destination enum also includes KVM/libvirt, OpenStack, Hyper-V, Nuta
 
 ## 7. Source compatibility and operational safety
 
-The source-version validator accepts OpenShift `4.21.patch` and `4.22.patch`. This is not certification of OpenShift Virtualization compatibility.
+Version parser support for OpenShift 4.x.x and 5.x.x is not equivalent to tested cluster compatibility. Qualify the exact OCP minor, OpenShift Virtualization operator, KubeVirt, storage and networking combination.
 
 Before any migration: inventory workloads, validate storage and network mapping, complete security preflight, fence the source, transfer and verify data, validate destination boot, require explicit activation approval, and preserve rollback until source retirement is separately approved.
 

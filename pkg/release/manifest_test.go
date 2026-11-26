@@ -5,12 +5,12 @@ import (
 	"testing"
 )
 
-func TestDefaultBuild0067Manifest(t *testing.T) {
-	if err := Validate(DefaultBuild0067()); err != nil { t.Fatal(err) }
+func TestDefaultBuild0068Manifest(t *testing.T) {
+	if err := Validate(DefaultBuild0068()); err != nil { t.Fatal(err) }
 }
 
 func TestManifestRequiresVMwareVCenterDestination(t *testing.T) {
-	manifest := DefaultBuild0067()
+	manifest := DefaultBuild0068()
 	for i, destination := range manifest.Destinations {
 		if destination == "vmware-vsphere" {
 			manifest.Destinations = append(manifest.Destinations[:i], manifest.Destinations[i+1:]...)
@@ -24,8 +24,8 @@ func TestManifestRequiresVMwareVCenterDestination(t *testing.T) {
 }
 
 func TestManifestRejectsWrongReleaseBoundary(t *testing.T) {
-	manifest := DefaultBuild0067()
-	manifest.Release = "v1.0.0-build-0066"
+	manifest := DefaultBuild0068()
+	manifest.Release = "v1.0.0-build-0067"
 	err := Validate(manifest)
 	if err == nil || !strings.Contains(err.Error(), CurrentRelease) {
 		t.Fatalf("expected release identifier error, got %v", err)
@@ -33,7 +33,7 @@ func TestManifestRejectsWrongReleaseBoundary(t *testing.T) {
 }
 
 func TestManifestRejectsMissingDestination(t *testing.T) {
-	manifest := DefaultBuild0067()
+	manifest := DefaultBuild0068()
 	manifest.Destinations = manifest.Destinations[:len(manifest.Destinations)-1]
 	err := Validate(manifest)
 	if err == nil || !strings.Contains(err.Error(), "missing destinations") {

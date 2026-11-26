@@ -7,8 +7,8 @@ import (
 )
 
 const (
-	CurrentBuildNumber = 67
-	CurrentRelease     = "v1.0.0-build-0067"
+	CurrentBuildNumber = 68
+	CurrentRelease     = "v1.0.0-build-0068"
 	RequiredSource     = "openshift-kubernetes"
 )
 
@@ -30,7 +30,7 @@ type Manifest struct {
 	Paths []string
 }
 
-func DefaultBuild0067() Manifest {
+func DefaultBuild0068() Manifest {
 	return Manifest{Release: CurrentRelease, Source: RequiredSource,
 		Destinations: append([]string(nil), RequiredDestinations...),
 		Paths: append([]string(nil), RequiredPaths...)}
@@ -45,7 +45,7 @@ func Validate(manifest Manifest) error {
 }
 
 func missing(required, actual []string) []string {
-	found:=map[string]bool{}; for _,v:=range actual { found[v]=true }
-	var result []string; for _,v:=range required { if !found[v] { result=append(result,v) } }
+	found:=map[string]bool{}; for _,v := range actual { found[v]=true }
+	var result []string; for _,v := range required { if !found[v] { result=append(result,v) } }
 	sort.Strings(result); return result
 }

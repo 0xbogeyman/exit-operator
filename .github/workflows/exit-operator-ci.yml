@@ -23,12 +23,13 @@ jobs:
           cache: true
       - run: go mod verify
       - run: make verify
-      - name: Validate product identity and destinations
+      - name: Validate product identity, source versions and destinations
         shell: bash
         run: |
-          test "$(cat BUILD_NUMBER)" = "0067"
+          test "$(cat BUILD_NUMBER)" = "0068"
           grep -R "tools.kerketta.org" config/crd config/samples bundle
           grep -q "Exit Operator" README.md
           grep -q "vmware-vsphere" config/crd/bases/tools.kerketta.org_transfersessions.yaml
           grep -q "vmware-vsphere" pkg/release/manifest.go
+          grep -Fq '^[45]\.' pkg/ocp/version.go
           ! grep -R -n -E 'UVEO|uveo-system|uveo-operator|github.com/kerketta/uveo' --exclude-dir=.git --exclude=LICENSE .
