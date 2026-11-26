@@ -7,6 +7,7 @@
 - Added SecurityProfile watches, namespace-scoped cache and explicit status conditions; successful preflight does not start a migration.
 - Added status subresource schema, health/readiness probes, manager Deployment, Dockerfile and least-privilege RBAC.
 - Added a Kubernetes 1.34 startup guard for the OCP 4.21.x runtime target; OCP 4.22.x requires a separate controller-runtime v0.23.x build.
+- Corrected OLM bundle manifest/metadata relative paths and synchronized bundled CRD copies with the canonical CRD bases.
 - Kept provider execution, destination readiness, activation, rollback and live cluster qualification explicitly pending.
 
 All notable **Exit Operator** changes are documented here. The API group remains `tools.kerketta.org`; the project is licensed under GNU GPLv3.

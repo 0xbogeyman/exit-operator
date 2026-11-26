@@ -39,6 +39,10 @@ jobs:
           grep -q "LeaderElectionID" cmd/exit-operator/main.go
           grep -q "validateKubernetesServerVersion" cmd/exit-operator/main.go
           grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
+          grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
+          grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml
+          cmp -s config/crd/bases/tools.kerketta.org_transfersessions.yaml bundle/manifests/tools.kerketta.org_transfersessions.yaml
+          cmp -s config/crd/bases/tools.kerketta.org_securityprofiles.yaml bundle/manifests/tools.kerketta.org_securityprofiles.yaml
           ! grep -n -E 'UVEO|uveo-system|uveo-operator|github.com/kerketta/uveo' README.md INSTALLATION_AND_GUIDANCE.md ROADMAP.md CHANGELOG.md ui/about.html bundle/README.md release/README.md
       - name: Check patch whitespace
         run: git diff --check

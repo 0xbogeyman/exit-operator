@@ -26,6 +26,10 @@ manifests:
 	grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
 	test -f cmd/exit-operator/main_test.go
 	grep -q "customresourcedefinitions" bundle/manifests/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
+	grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
+	grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml
+	cmp -s config/crd/bases/tools.kerketta.org_transfersessions.yaml bundle/manifests/tools.kerketta.org_transfersessions.yaml
+	cmp -s config/crd/bases/tools.kerketta.org_securityprofiles.yaml bundle/manifests/tools.kerketta.org_securityprofiles.yaml
 	test -f config/manager/manager.yaml
 	test -f Dockerfile
 	test -f pkg/providers/adapter.go

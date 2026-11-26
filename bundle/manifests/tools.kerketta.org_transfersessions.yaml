@@ -35,13 +35,15 @@ spec:
                 containsVirtualMachines:
                   type: boolean
                   default: false
+                  description: Set true when the source TransferSession includes OpenShift Virtualization virtual machines.
                 sourceVirtualizationVersion:
                   type: string
                   pattern: '^[45]\.[0-9]+\.[0-9]+$'
-                  description: OpenShift Virtualization operator version; major.minor must match sourceVersion when VM workloads are included.
+                  description: OpenShift Virtualization operator version. Required by preflight when containsVirtualMachines is true; its major.minor must match sourceVersion.
                 destinationProvider:
                   type: string
                   enum: [aws, azure, gcp, hyperv, kvm-libvirt, nutanix, openstack, proxmox, vmware-vsphere]
+                  description: Destination provider pathway identifier. Provider API contracts and pathway stages do not imply a production-ready adapter or migration E2E.
                 securityProfile:
                   type: string
                   minLength: 1
