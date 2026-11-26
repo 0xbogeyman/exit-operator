@@ -7,7 +7,7 @@
 
 ## 1. Scope and deployment boundary
 
-Build 0072 introduces a controller-runtime manager and a TransferSession preflight reconciler. The manager validates source/version contracts, OpenShift Virtualization minor alignment, destination catalog identifiers and SecurityProfile policy, then writes status conditions.
+Build 0072 retains the Build 0071 controller-runtime manager and TransferSession preflight reconciler, and adds Kubernetes 1.34 envtest integration coverage. The manager validates source/version contracts, OpenShift Virtualization minor alignment, destination catalog identifiers and SecurityProfile policy, then writes status conditions.
 
 A successful preflight is reported as `status.phase: PreflightPassed`. It does **not** mean a migration is ready or has started. `ExecutionReady` and `ActivationReady` remain false because provider clients, disk transfer, destination provisioning, readiness and activation are not implemented.
 
