@@ -86,7 +86,7 @@ Official references:
 
 ## Validation status
 
-Build 0069's OCP/version validation evidence is unchanged. Build 0070 adds provider catalog and destination-planning tests, but those new tests have not yet been executed in this environment.
+Build 0069's OCP/version validation evidence is unchanged. Build 0070 adds provider catalog and destination-planning tests. The new provider, E2E-planner and release-manifest package tests passed in an isolated Go 1.23.2 harness; full repository CI remains unverified.
 
 | Validation item | Result | Scope / limitation |
 |---|---|---|
@@ -98,7 +98,7 @@ Build 0069's OCP/version validation evidence is unchanged. Build 0070 adds provi
 | Patch-version variation on aligned minor | Passed in targeted local harness | Major.minor comparison behavior |
 | Missing/malformed virtualization version for VM session | Passed in targeted local harness | Preflight negative tests |
 | Controller preflight helper tests | Passed in targeted local harness | Not live-cluster execution |
-| Targeted `go vet` | Passed in targeted local harness | Packages listed below |
+| Targeted `go vet` | Passed in targeted local harness | Build 0069 packages only |\n| Build 0070 provider catalog, destination planner and release-manifest tests | Passed in isolated Go 1.23.2 harness | Reconstructed package-level harness; not full repository CI |
 | Full `make verify` / repository-wide tests, vet and build | Pending | No successful full-repository run recorded |
 | CRD/OLM bundle validation | Pending | Must be run before release sign-off |
 | Live OCP 4.21 + Virtualization 4.21 E2E | Not run | Cluster qualification outstanding |
@@ -106,7 +106,7 @@ Build 0069's OCP/version validation evidence is unchanged. Build 0070 adds provi
 | OCP 5.x cluster E2E | Not run | Parser acceptance only |
 | Proxmox, VMware and other destination migration E2E | Not run | Provider qualification outstanding |
 
-The Build 0069 targeted local harness used Go 1.23.2 and exercised `pkg/ocp`, `pkg/migration`, `controllers` and `pkg/release`. Build 0070's new `pkg/providers` and expanded `pkg/e2e` tests are awaiting execution. GitHub Actions run [45860685422](https://github.com/0xbogeyman/exit-operator/actions/runs/45860685422) ended in `startup_failure` with zero jobs; workflow steps did not execute. This is neither a passing CI result nor a test failure. Full CI remains unverified.
+The Build 0069 targeted local harness used Go 1.23.2 and exercised `pkg/ocp`, `pkg/migration`, `controllers` and `pkg/release`. Build 0070's `pkg/providers`, expanded `pkg/e2e` and `pkg/release` package tests passed in an isolated Go 1.23.2 harness. The complete repository `make verify` has not been run successfully. GitHub Actions run [45860685422](https://github.com/0xbogeyman/exit-operator/actions/runs/45860685422) ended in `startup_failure` with zero jobs; workflow steps did not execute. This is neither a passing CI result nor a test failure. Full CI remains unverified.
 
 Detailed evidence:
 - [Build 0069 test status](docs/test-status-1.0.0-build-0069.md)
@@ -125,10 +125,10 @@ Detailed evidence:
 
 ## Build 0070 changes
 
-- Added a provider pathway catalog for Proxmox VE, VMware, KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure and GCP.
+- Added a provider pathway catalog and shared adapter lifecycle interface for Proxmox VE, VMware, KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure and GCP.
 - Added Proxmox VE as a TransferSession destination and deterministic acceptance-matrix pathway.
 - Added a Proxmox TransferSession example and provider integration design.
-- Added unit tests for the provider catalog; execution remains pending.
+- Added provider catalog, destination planner and release-manifest tests; isolated package-level harness passed, full repository CI pending.
 - Preserved the Build 0069 OCP/OpenShift Virtualization alignment guard, API group `tools.kerketta.org`, release line `1.0.0` and GNU GPLv3.
 
 ## Quick validation
