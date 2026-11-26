@@ -1,6 +1,6 @@
 # Exit Operator — Installation and Guidance
 
-**Release:** v1.0.0-build-0069  
+**Release:** v1.0.0-build-0070  
 **API group:** `tools.kerketta.org`  
 **Runtime namespace:** `exit-operator-system`  
 **License:** GNU GPLv3
@@ -83,14 +83,28 @@ Never store vCenter passwords or tokens in Git, CRDs, ConfigMaps, logs or metric
 
 Applying a VMware TransferSession sample creates only a custom resource; it does not initiate a functioning VMware migration until a controller and adapter are implemented and installed.
 
-## 8. Other destination contracts
+## 8. Proxmox VE destination pathway
 
-The current destination enum also includes KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure and GCP. Treat these as declared provider contracts, not verified live adapters.
+The destination identifier is `proxmox`. A sample TransferSession is provided at `config/samples/transfersession-v1.0.0-build-0070-proxmox.yaml`.
+
+The intended workflow is: validate the Proxmox VE API endpoint and TLS certificate; authenticate with a scoped API token; discover cluster nodes, storage and content types, bridges/VLANs and VMID availability; transfer and checksum the disk artifact; import it into target storage; map firmware, machine type, CPU, disk controller and network; create or restore the VM; then verify boot and guest/application health before explicit activation approval.
+
+Do not assume that a storage backend or bridge is available on every node. The future adapter must handle asynchronous Proxmox UPID tasks, shared versus node-local storage, idempotent retries, VMID collisions, capacity and rollback. Credentials must be Secret-backed and TLS verification must remain enabled.
+
+**Current status:** Proxmox is included in the CRD enum, destination planning matrix and provider pathway catalog. The REST client, reconciler, disk import implementation and live migration E2E are not yet complete. Applying the sample creates a custom resource only; it does not perform a migration.
+
+Official documentation: [Proxmox VE Administration Guide](https://pve.proxmox.com/pve-docs/pve-admin-guide.pdf).
+
+## 9. Other destination pathways
+
+The provider catalog also defines pathways for VMware vSphere/vCenter, KVM/libvirt, OpenStack, Microsoft Hyper-V, Nutanix AHV, AWS, Azure and Google Cloud. Each pathway records its control plane, target disk/image formats and lifecycle stages. These are implementation contracts, not verified live adapters. See [Destination Provider Pathways](docs/provider-pathways-1.0.0-build-0070.md).
+
+## 10. Operational safety
 
 ## 9. Operational safety
 
 Before any migration: inventory workloads, validate storage and network mapping, complete compatibility and security preflight, fence the source, transfer and verify data, validate destination boot, require explicit activation approval, and preserve rollback until source retirement is separately approved.
 
-## 10. Uninstall considerations
+## 11. Uninstall considerations
 
 Export required custom resources before deleting CRDs. Removing a CRD also removes its custom resources.
