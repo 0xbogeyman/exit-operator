@@ -2,16 +2,16 @@
 
 ## Controlled migration exits from Red Hat OpenShift and Kubernetes
 
-![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0069-2563eb?style=for-the-badge)
+![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0070-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Source versions](https://img.shields.io/badge/source-OCP%204.16%E2%80%934.22%20%7C%205.x-0f766e?style=for-the-badge)
 ![Cluster E2E](https://img.shields.io/badge/cluster%20E2E-pending-f59e0b?style=for-the-badge)
 
 Exit Operator is a provider-neutral Kubernetes/OpenShift workload migration operator. It is designed to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.
 
-> **Evidence status:** Build 0069 has targeted local unit-test evidence for version parsing and OpenShift Virtualization minor-version alignment. Full repository CI and live-cluster/provider migration E2E are not yet verified. Do not interpret parser acceptance or API contracts as production certification.
+> **Evidence status:** Build 0070 has targeted local unit-test evidence for version parsing and OpenShift Virtualization minor-version alignment. Full repository CI and live-cluster/provider migration E2E are not yet verified. Do not interpret parser acceptance or API contracts as production certification.
 
-**Release:** `1.0.0` · **Build:** `0069` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
+**Release:** `1.0.0` · **Build:** `0070` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
 
 ![Exit Operator architecture](docs/images/architecture.svg)
 
@@ -19,26 +19,27 @@ Exit Operator is a provider-neutral Kubernetes/OpenShift workload migration oper
 
 ![Exit Operator migration workflow](docs/images/migration-workflow.svg)
 
-The source contract is OpenShift/Kubernetes, including OpenShift Virtualization/KubeVirt workloads. Destination identifiers currently defined by the API include:
+The source contract is OpenShift/Kubernetes, including OpenShift Virtualization/KubeVirt workloads. Build 0070 adds a provider-pathway catalog and the Proxmox VE destination identifier. These are integration contracts and ordered implementation pathways, not completed provider adapters:
 
 | Destination | API identifier | Evidence boundary |
 |---|---|---|
-| VMware vSphere / vCenter | `vmware-vsphere` | Contract and samples; live migration E2E not verified |
-| KVM / libvirt | `kvm-libvirt` | Contract; live migration E2E not verified |
-| OpenStack | `openstack` | Contract; live migration E2E not verified |
-| Microsoft Hyper-V | `hyperv` | Contract; live migration E2E not verified |
-| Nutanix | `nutanix` | Contract; live migration E2E not verified |
-| AWS | `aws` | Contract; live migration E2E not verified |
-| Microsoft Azure | `azure` | Contract; live migration E2E not verified |
-| Google Cloud | `gcp` | Contract; live migration E2E not verified |
+| Proxmox VE | `proxmox` | Provider pathway catalog, CRD enum and sample; REST adapter/E2E pending |
+| VMware vSphere / vCenter | `vmware-vsphere` | Provider pathway catalog and samples; adapter/E2E pending |
+| KVM / libvirt | `kvm-libvirt` | Provider pathway catalog; adapter/E2E pending |
+| OpenStack | `openstack` | Provider pathway catalog; adapter/E2E pending |
+| Microsoft Hyper-V | `hyperv` | Provider pathway catalog; adapter/E2E pending |
+| Nutanix AHV | `nutanix` | Provider pathway catalog; adapter/E2E pending |
+| AWS | `aws` | Provider pathway catalog; adapter/E2E pending |
+| Microsoft Azure | `azure` | Provider pathway catalog; adapter/E2E pending |
+| Google Cloud | `gcp` | Provider pathway catalog; adapter/E2E pending |
 
-A provider appearing in the API is not evidence that its adapter can complete disk conversion, network mapping, guest readiness, cutover or rollback in a live environment. These capabilities require provider-specific implementation and E2E validation.
+A provider appearing in the API or pathway catalog is not evidence that its adapter can complete disk conversion, network mapping, guest readiness, cutover or rollback in a live environment. See [destination provider pathways](docs/provider-pathways-1.0.0-build-0070.md) for Proxmox stages, disk formats, integration boundaries and implementation order. All live provider adapters and migration E2E remain pending.
 
 ## OpenShift version acceptance
 
 The source-version parser and TransferSession CRD schema accept exact numeric OpenShift version strings in these ranges:
 
-| OCP version stream | Accepted input range | Build 0069 platform qualification |
+| OCP version stream | Accepted input range | Build 0070 platform qualification |
 |---|---|---|
 | `4.16.x` | Any numeric patch/z-stream for minor 4.16 | Parser contract only; cluster E2E not run |
 | `4.17.x` | Any numeric patch/z-stream for minor 4.17 | Parser contract only; cluster E2E not run; Red Hat lifecycle lists 4.17 as EOL |
@@ -56,11 +57,11 @@ The source-version parser and TransferSession CRD schema accept exact numeric Op
 
 ## OpenShift Virtualization compatibility
 
-Red Hat documents a matching-minor relationship between OpenShift Container Platform and OpenShift Virtualization. Build 0069 implements a major.minor alignment guard for TransferSessions that include virtual machines.
+Red Hat documents a matching-minor relationship between OpenShift Container Platform and OpenShift Virtualization. Build 0070 implements a major.minor alignment guard for TransferSessions that include virtual machines.
 
 ![OpenShift Virtualization compatibility matrix](docs/images/compatibility-matrix.svg)
 
-| OCP source | OpenShift Virtualization | Expected alignment result | Build 0069 evidence |
+| OCP source | OpenShift Virtualization | Expected alignment result | Build 0070 evidence |
 |---|---|---|---|
 | 4.21.x | 4.21.x | Pass | Targeted alignment unit tests passed |
 | 4.22.x | 4.22.x | Pass | Targeted alignment unit tests passed |
@@ -83,9 +84,9 @@ Official references:
 - [OCP 4.22 — Supported cluster versions for OpenShift Virtualization](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/virtualization/about#virt-about-supported-cluster-versions)
 - [OCP 4.22 — OpenShift Virtualization update guidance](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/observability/virtualization/support)
 
-## Build 0069 validation report
+## Build 0070 validation report
 
-This section reports the evidence currently recorded for Build 0069. “Passed” below refers to targeted local execution, not a successful full CI pipeline.
+This section reports the evidence currently recorded for Build 0070. “Passed” below refers to targeted local execution, not a successful full CI pipeline.
 
 | Validation item | Result | Scope / limitation |
 |---|---|---|
@@ -108,9 +109,9 @@ This section reports the evidence currently recorded for Build 0069. “Passed�
 The targeted local harness used Go 1.23.2 and exercised `pkg/ocp`, `pkg/migration`, `controllers` and `pkg/release`. GitHub Actions run [45860685422](https://github.com/0xbogeyman/exit-operator/actions/runs/45860685422) ended in `startup_failure` with zero jobs; workflow steps did not execute. This is neither a passing CI result nor a test failure. Full CI remains unverified.
 
 Detailed evidence:
-- [Build 0069 test status](docs/test-status-1.0.0-build-0069.md)
-- [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md)
-- [Build 0069 release validation checklist](release/validation-checklist-1.0.0-build-0069.md)
+- [Build 0070 test status](docs/test-status-1.0.0-build-0070.md)
+- [Build 0070 compatibility evidence](docs/compatibility-1.0.0-build-0070.md)
+- [Build 0070 release validation checklist](release/validation-checklist-1.0.0-build-0070.md)
 
 ## Safety model
 
@@ -122,9 +123,9 @@ Detailed evidence:
 - Source retirement is a separate irreversible decision; rollback eligibility must be checked independently.
 - Metrics and logs must not expose credentials, Secret values, tokens or workload payloads.
 
-## Build 0069 changes
+## Build 0070 changes
 
-- Added OpenShift Virtualization major.minor alignment validation for VM TransferSessions.
+- Added a provider pathway catalog for Proxmox VE, VMware, KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure and GCP.\n- Added Proxmox VE as a TransferSession destination and acceptance-matrix pathway.\n- Added a Proxmox TransferSession example and provider integration design.\n- Retained OpenShift Virtualization major.minor alignment validation for VM TransferSessions.
 - Added aligned 4.21.x and 4.22.x unit-test cases, cross-minor negative tests and patch-version variation tests.
 - Added blocking behavior for missing or malformed virtualization version on VM sessions.
 - Updated the TransferSession CRD version pattern to accept the numeric OCP 4.x.x and 5.x.x parser contract.
@@ -147,10 +148,10 @@ The repository target is intended to run `go test ./...`, `go vet ./...` and bui
 - [Roadmap and support matrix](ROADMAP.md)
 - [Changelog](CHANGELOG.md)
 - [About Exit Operator](ui/about.html)
-- [Build 0069 release manifest](docs/release-manifest-1.0.0-build-0069.md)
-- [Build 0069 test status](docs/test-status-1.0.0-build-0069.md)
-- [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md)
-- [Build 0069 release validation checklist](release/validation-checklist-1.0.0-build-0069.md)
+- [Build 0070 provider pathways](docs/provider-pathways-1.0.0-build-0070.md)\n- [Build 0070 release manifest](docs/release-manifest-1.0.0-build-0070.md)
+- [Build 0070 test status](docs/test-status-1.0.0-build-0070.md)
+- [Build 0070 compatibility evidence](docs/compatibility-1.0.0-build-0070.md)
+- [Build 0070 release validation checklist](release/validation-checklist-1.0.0-build-0070.md)
 
 ## Project contract
 
@@ -159,7 +160,7 @@ The repository target is intended to run `go test ./...`, `go vet ./...` and bui
 | Product name | **Exit Operator** |
 | API group | `tools.kerketta.org` |
 | Release line | `1.0.0` |
-| Current build | `0069` |
+| Current build | `0070` |
 | License | GNU GPLv3 |
 
 Copyright © 2026 Ashish K / 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).
