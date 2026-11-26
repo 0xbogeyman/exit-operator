@@ -6,7 +6,7 @@
 
 ## Scope and implementation status
 
-Build 0070 adds a provider pathway catalog and exposes Proxmox VE as a valid TransferSession destination. The catalog describes the integration sequence each adapter must implement. It is not a claim that any listed destination adapter is production-ready.
+Build 0070 adds a provider pathway catalog and exposes Proxmox VE as a valid TransferSession destination. The catalog describes the integration sequence each adapter must implement. Its disk-format entries are interchange/conversion formats for the adapter pipeline, not a promise that each provider API natively accepts every format. It is not a claim that any listed destination adapter is production-ready.
 
 The current repository has destination identifiers, a deterministic acceptance-plan helper and provider pathway metadata. It does **not** yet contain end-to-end provider clients for the destinations below. Every live migration path remains an implementation and qualification task.
 
@@ -53,7 +53,7 @@ Official documentation:
 
 ## Shared adapter contract
 
-The common Go interface is defined in `pkg/providers/adapter.go`. Each future provider adapter should implement the same lifecycle boundaries:
+The common Go interface is defined in `pkg/providers/adapter.go`. It stages and provisions a list of disk artifacts so multi-disk VMs are represented explicitly. Each future provider adapter should implement the same lifecycle boundaries:
 
 | Stage | Adapter responsibility | Required safety evidence |
 |---|---|---|
