@@ -40,6 +40,8 @@ jobs:
           grep -q "validateKubernetesServerVersion" cmd/exit-operator/main.go
           grep -q "KUBEBUILDER_ASSETS" Makefile
           grep -q "1.34" controllers/transfer_session_envtest_test.go
+          grep -q "DefaultBuild0072" pkg/release/manifest.go
+          test -f docs/release-manifest-1.0.0-build-0072.md
           grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0072.clusterserviceversion.yaml
           grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
           grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml
