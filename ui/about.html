@@ -27,30 +27,12 @@
     </div>
   </header>
   <section class="grid">
-    <article class="panel">
-      <h2>Purpose</h2>
-      <p>Exit Operator is a provider-neutral operator intended to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.</p>
-    </article>
-    <article class="panel">
-      <h2>Controller runtime · Build 0071</h2>
-      <p>TransferSessions are reconciled against source version, OpenShift Virtualization minor alignment, destination catalog and SecurityProfile policy. Preflight success is reported as PreflightPassed only; execution and activation remain disabled until provider adapters and readiness gates exist.</p>
-    </article>
-    <article class="panel">
-      <h2>Provider pathways</h2>
-      <p>The shared adapter lifecycle contract supports multi-disk artifact staging. Proxmox VE is the first planned implementation, followed by KVM/libvirt and VMware vSphere. Other catalog entries remain planned integration pathways.</p>
-    </article>
-    <article class="panel">
-      <h2>Platform qualification</h2>
-      <p>OCP/OpenShift Virtualization 4.21.x and 4.22.x matching-minor alignment has targeted unit-test evidence. Build 0071 manager installation and reconciliation E2E on both streams remain pending. Parser acceptance is not platform certification.</p>
-    </article>
-    <article class="panel">
-      <h2>Execution boundary</h2>
-      <p>Build 0071 does not transfer disks, create destination VMs, power on workloads, fence sources or retire workloads. ExecutionReady and ActivationReady remain false by design.</p>
-    </article>
-    <article class="panel">
-      <h2>Project resources</h2>
-      <p><a href="https://github.com/0xbogeyman/exit-operator">Source repository</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/README.md">README</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/ROADMAP.md">Roadmap</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/INSTALLATION_AND_GUIDANCE.md">Installation guide</a></p>
-    </article>
+    <article class="panel"><h2>Purpose</h2><p>Exit Operator is a provider-neutral operator intended to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.</p></article>
+    <article class="panel"><h2>Controller runtime · Build 0071</h2><p>TransferSessions are reconciled against source version, OpenShift Virtualization minor alignment, destination catalog and SecurityProfile policy. Preflight success is reported as PreflightPassed only; execution and activation remain disabled until provider adapters and readiness gates exist.</p></article>
+    <article class="panel"><h2>Runtime compatibility</h2><p>Build 0071 uses Kubernetes 1.34 libraries and is restricted to OCP 4.21.x. OCP 4.22.x uses Kubernetes 1.35 and requires a separate controller-runtime v0.23.x build. The OCP 4.21 manager E2E test is pending.</p></article>
+    <article class="panel"><h2>Provider pathways</h2><p>The shared adapter lifecycle contract supports multi-disk artifact staging. Proxmox VE is the first planned implementation, followed by KVM/libvirt and VMware vSphere. Other catalog entries remain planned integration pathways.</p></article>
+    <article class="panel"><h2>Execution boundary</h2><p>Build 0071 does not transfer disks, create destination VMs, power on workloads, fence sources or retire workloads. ExecutionReady and ActivationReady remain false by design.</p></article>
+    <article class="panel"><h2>Project resources</h2><p><a href="https://github.com/0xbogeyman/exit-operator">Source repository</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/README.md">README</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/ROADMAP.md">Roadmap</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/INSTALLATION_AND_GUIDANCE.md">Installation guide</a></p></article>
   </section>
 </main>
 </body>

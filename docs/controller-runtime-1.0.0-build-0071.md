@@ -16,6 +16,7 @@ Build 0071 replaces the contract-only executable with a controller-runtime manag
 - Exposes liveness and readiness endpoints at `/healthz` and `/readyz`.
 - Validates source provider/version, OpenShift Virtualization major.minor alignment, destination pathway identifier, SecurityProfile policy and namespace allowlist.
 - Writes a status subresource with `phase`, `observedGeneration` and Kubernetes-style conditions.
+- Checks the Kubernetes API server minor before manager startup and exits unless it is Kubernetes 1.34.
 - Adds a non-root, read-only-root-filesystem manager deployment and a multi-stage container build.
 
 ## Reconciliation contract
@@ -43,56 +44,32 @@ The base NetworkPolicy keeps ingress denied except for the metrics endpoint from
 - Go module minimum: 1.24.0.
 - CI/container build toolchain: Go 1.27.4.
 
-The controller-runtime v0.22 line targets Kubernetes 1.34. OCP 4.21 is based on Kubernetes 1.34; OCP 4.22 is based on Kubernetes 1.35. This is a conservative candidate baseline for the requested 4.21/4.22 streams, not a certification or a claim of completed cluster compatibility. Build 0071 manager install/reconcile E2E is still pending on both streams.
+The controller-runtime project tests each minor version with one matching Kubernetes/client-go minor. Its compatibility guidance explicitly says other client-go minor versions may work by chance but are neither supported nor tested. The v0.22 line maps to Kubernetes 1.34 and Go 1.24. OCP 4.21 uses Kubernetes 1.34, so Build 0071 targets OCP 4.21.x only. OCP 4.22 uses Kubernetes 1.35 and is not supported by this manager build; a separate controller-runtime v0.23.x / Kubernetes 0.35.x build is required.
+
+The CSV advertises OCP 4.21 as its maximum compatible minor using `olm.maxOpenShiftVersion`. The manager also performs a startup version guard and exits on Kubernetes 1.35. This is a deliberate fail-closed boundary, not a claim that the OCP 4.21 manager has passed live-cluster qualification.
 
 Official references:
+- [controller-runtime version compatibility](https://github.com/kubernetes-sigs/controller-runtime#compatibility)
 - [controller-runtime v0.22.5 release](https://github.com/kubernetes-sigs/controller-runtime/releases/tag/v0.22.5)
 - [controller-runtime v0.22.5 module requirements](https://github.com/kubernetes-sigs/controller-runtime/blob/v0.22.5/go.mod)
-- [OpenShift Container Platform 4.21 release notes](https://docs.redhat.com/en/documentation/openshift_container_platform/4.21/html/release_notes/ocp-4-21-release-notes)
-- [OpenShift Container Platform 4.22 release notes](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/release_notes/ocp-4-22-release-notes)
+- [OpenShift Container Platform 4.21 release notes — Kubernetes 1.34](https://docs.redhat.com/en/documentation/openshift_container_platform/4.21/html/release_notes/ocp-4-21-release-notes)
+- [OpenShift Container Platform 4.22 release notes — Kubernetes 1.35](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/release_notes/ocp-4-22-release-notes)
 - [Kubernetes version skew policy](https://kubernetes.io/releases/version-skew-policy/)
-
-## Build and deployment
-
-Build the manager image from the repository root:
-
-```bash
-podman build -t ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0071 .
-podman push ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0071
-```
-
-After the image is published to a registry accessible by the cluster:
-
-```bash
-oc new-project exit-operator-system
-oc apply -f config/crd/bases/
-oc apply -f config/rbac/
-oc apply -f config/manager/manager.yaml
-oc apply -f config/samples/securityprofile-v1.0.0-build-0061.yaml
-oc rollout status deployment/exit-operator-controller-manager -n exit-operator-system
-```
-
-Apply a TransferSession sample only after confirming its SecurityProfile allows the target namespace. Inspect reconciliation output with:
-
-```bash
-oc get transfersessions -n exit-operator-system
-oc get transfersession <name> -n exit-operator-system -o yaml
-oc logs deployment/exit-operator-controller-manager -n exit-operator-system
-```
+- [Red Hat OLM maximum OpenShift version property](https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/extensions/olm-v1)
 
 ## Test and platform evidence
 
-Build 0071 adds fake-client reconciler tests for successful preflight reporting, cross-minor OCP/OpenShift Virtualization rejection and missing SecurityProfile handling. These tests have not been executed in this run: the available local Go toolchain is 1.23.2, below the module's 1.24 minimum, and outbound network access is unavailable for retrieving dependencies. GitHub Actions runs observed on the preceding Build 0070 commits ended in `startup_failure` before jobs started.
+Build 0071 adds fake-client reconciler tests and a startup-version guard test for Kubernetes 1.34 acceptance / 1.35 rejection. These tests have not been executed in this run: the available local Go toolchain is 1.23.2, below the module's 1.24 minimum, and outbound network access is unavailable for retrieving dependencies. GitHub Actions on the Build 0071 commit ended in `startup_failure` before jobs started.
 
-Build 0069 previously recorded targeted local unit-test evidence for matching OCP/OpenShift Virtualization 4.21.x and 4.22.x pairs and cross-minor rejection. That evidence is not a live-cluster test and does not qualify the new controller-runtime manager.
+Build 0069 previously recorded targeted local unit-test evidence for matching OCP/OpenShift Virtualization 4.21.x and 4.22.x pairs and cross-minor rejection. That evidence does not qualify the Build 0071 manager runtime.
 
-| Platform stream | Existing evidence | Build 0071 manager qualification |
-|---|---|---|
-| OCP 4.21.x + OpenShift Virtualization 4.21.x | Prior targeted alignment unit tests reported | Planned; cluster install/reconcile E2E not run |
-| OCP 4.22.x + OpenShift Virtualization 4.22.x | Prior targeted alignment unit tests reported | Planned; cluster install/reconcile E2E not run |
-| OCP 4.16.x–4.20.x | Parser contract only | Planned; no manager cluster tests |
-| OCP 5.x.x | Parser contract only | Planned; no OCP 5.x qualification |
+| Platform stream | Build 0071 status |
+|---|---|
+| OCP 4.21.x + OpenShift Virtualization 4.21.x | Runtime dependency minor matches; manager install/reconcile E2E pending |
+| OCP 4.22.x + OpenShift Virtualization 4.22.x | Source/Virtualization alignment unit tests exist; manager runtime is not supported by Build 0071; separate v0.23.x build planned |
+| OCP 4.16.x–4.20.x | Parser contract only; no manager runtime qualification |
+| OCP 5.x.x | Parser contract only; no manager runtime qualification |
 
 ## Next engineering gate
 
-Implement read-only source discovery (ClusterVersion, OpenShift Virtualization CSV, HyperConverged and KubeVirt health), then add envtest and live-cluster coverage. Provider adapters remain separate milestones; Proxmox is still the first planned destination adapter.
+Complete envtest and live OCP 4.21 cluster validation, then add the separate OCP 4.22 build flavor before implementing read-only source discovery and destination adapters.

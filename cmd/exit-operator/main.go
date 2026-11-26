@@ -4,11 +4,14 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strconv"
+	"strings"
 
 	"github.com/0xbogeyman/exit-operator/api/v1alpha1"
 	"github.com/0xbogeyman/exit-operator/controllers"
 	"github.com/0xbogeyman/exit-operator/pkg/security"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/client-go/discovery"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/cache"
@@ -36,6 +39,19 @@ func run() error {
 
 	ctrl.SetLogger(zap.New(zap.UseDevMode(true)))
 
+	config := ctrl.GetConfigOrDie()
+	discoveryClient, err := discovery.NewDiscoveryClientForConfig(config)
+	if err != nil {
+		return fmt.Errorf("create Kubernetes discovery client: %w", err)
+	}
+	serverVersion, err := discoveryClient.ServerVersion()
+	if err != nil {
+		return fmt.Errorf("read Kubernetes server version: %w", err)
+	}
+	if err := validateKubernetesServerVersion(serverVersion.Major, serverVersion.Minor); err != nil {
+		return err
+	}
+
 	scheme := runtime.NewScheme()
 	if err := clientgoscheme.AddToScheme(scheme); err != nil {
 		return fmt.Errorf("register Kubernetes API scheme: %w", err)
@@ -49,7 +65,7 @@ func run() error {
 		namespace = security.RuntimeNamespace
 	}
 
-	manager, err := ctrl.NewManager(ctrl.GetConfigOrDie(), ctrl.Options{
+	manager, err := ctrl.NewManager(config, ctrl.Options{
 		Scheme: scheme,
 		Cache: cache.Options{
 			DefaultNamespaces: map[string]cache.Config{namespace: {}},
@@ -77,4 +93,18 @@ func run() error {
 	}
 
 	return manager.Start(ctrl.SetupSignalHandler())
+}
+
+func validateKubernetesServerVersion(major, minor string) error {
+	if major != "1" {
+		return fmt.Errorf("Build 0071 requires Kubernetes 1.34.x for its OCP 4.21.x runtime target; cluster reports major version %q", major)
+	}
+	minorNumber, err := strconv.Atoi(strings.TrimSuffix(minor, "+"))
+	if err != nil {
+		return fmt.Errorf("cannot parse Kubernetes server minor version %q: %w", minor, err)
+	}
+	if minorNumber != 34 {
+		return fmt.Errorf("Build 0071 supports Kubernetes 1.34.x (OCP 4.21.x) only; cluster reports 1.%s. OCP 4.22.x uses Kubernetes 1.35 and requires the separate controller-runtime v0.23.x build", minor)
+	}
+	return nil
 }

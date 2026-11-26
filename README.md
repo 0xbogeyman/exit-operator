@@ -9,7 +9,7 @@
 
 Exit Operator is a provider-neutral Kubernetes/OpenShift workload migration operator. It is designed to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.
 
-> **Evidence status:** Build 0071 adds a controller-runtime manager, namespaced Lease-based leader election, health/readiness probes and a TransferSession preflight reconciler. New reconciler tests and the container build are committed but have not yet executed. The reconciler reports `PreflightPassed` only; `ExecutionReady` and `ActivationReady` remain false because provider execution is not implemented. Build 0069 recorded targeted OCP/OpenShift Virtualization 4.21/4.22 alignment unit-test evidence, but Build 0071 manager cluster E2E remains pending. Do not interpret parser acceptance, unit tests or API contracts as production certification.
+> **Evidence status:** Build 0071 adds a controller-runtime manager, namespaced Lease-based leader election, health/readiness probes and a TransferSession preflight reconciler. The manager is pinned to Kubernetes 1.34 libraries and is restricted to OCP 4.21.x; OCP 4.22.x runtime support is planned for a separate dependency/build line. New reconciler and version-guard tests plus the container build are committed but have not yet executed. The reconciler reports `PreflightPassed` only; `ExecutionReady` and `ActivationReady` remain false because provider execution is not implemented. Build 0069's OCP/OpenShift Virtualization 4.21/4.22 alignment unit-test evidence is separate from manager runtime compatibility. Do not interpret parser acceptance or alignment tests as runtime certification.
 
 **Release:** `1.0.0` · **Build:** `0071` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
 
@@ -72,7 +72,7 @@ Red Hat documents a matching-minor relationship between OpenShift Container Plat
 
 The gate compares **major.minor**, not patch. This permits different patch/z-stream values on an otherwise aligned pair. It is a guardrail, not a substitute for Red Hat entitlement, release-channel guidance, component compatibility, or patch-level support checks.
 
-Build 0071 selects controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. This matches the Kubernetes 1.34 baseline of OCP 4.21 and is one minor behind OCP 4.22's Kubernetes 1.35. This is a candidate dependency baseline only; manager installation/reconciliation E2E on both streams remains pending.
+Build 0071 pins controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. The controller-runtime project tests the v0.22 line against Kubernetes 1.34; OCP 4.21 uses Kubernetes 1.34, so Build 0071's manager runtime is restricted to OCP 4.21.x. OCP 4.22 uses Kubernetes 1.35 and is **not supported by this build**; it requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Build 0071's OCP 4.21 manager E2E remains pending.
 
 For VM workloads, populate:
 - `containsVirtualMachines: true`
@@ -151,7 +151,7 @@ The manager uses Kubernetes Lease leader election, restricts its cache to `exit-
 
 ## Build 0071 changes
 
-- Added a controller-runtime manager with namespaced cache, Lease leader election, liveness/readiness probes and scheme registration.
+- Added a controller-runtime manager with namespaced cache, Lease leader election, liveness/readiness probes, scheme registration and a Kubernetes 1.34 server-version guard for the OCP 4.21 runtime target.
 - Added a TransferSession reconciler that validates source provider/version, OpenShift Virtualization minor alignment, destination catalog membership and SecurityProfile policy.
 - Added SecurityProfile watches so profile changes requeue dependent TransferSessions.
 - Added a status subresource with `PreflightReady`, `ExecutionReady` and `ActivationReady` conditions; preflight success does not start a migration.

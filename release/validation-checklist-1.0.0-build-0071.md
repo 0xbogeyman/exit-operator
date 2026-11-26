@@ -3,6 +3,7 @@
 ## Controller-runtime foundation
 
 - [x] Add controller-runtime manager entrypoint and scheme registration.
+- [x] Add Kubernetes 1.34 startup version guard and unit tests for 1.34 acceptance / 1.35 rejection.
 - [x] Add TransferSession reconciler with source, version, destination and SecurityProfile preflight checks.
 - [x] Requeue TransferSessions when their referenced SecurityProfile changes.
 - [x] Add explicit PreflightReady, ExecutionReady and ActivationReady conditions.
@@ -13,6 +14,7 @@
 - [x] Add manager Deployment, restricted container security context and Dockerfile.
 - [x] Fix provider catalog ID allocation and preserve the shared multi-disk adapter contract.
 - [x] Package one active OLM CSV with its owned CRDs; archive historical CSVs under release/history.
+- [x] Advertise OCP 4.21 as the maximum compatible minor for this runtime build.
 - [x] Synchronize README, installation guide, changelog, roadmap, About page, OLM CSV and release metadata.
 - [ ] Execute `go test ./...` in CI.
 - [ ] Execute `go vet ./...` in CI.
@@ -23,10 +25,9 @@
 
 ## Platform validation
 
-- [ ] Install on OCP 4.21.x with OpenShift Virtualization 4.21.x.
-- [ ] Install on OCP 4.22.x with OpenShift Virtualization 4.22.x.
-- [ ] Verify status updates, profile-change watches, leader election and probes on both streams.
-- [ ] Validate NetworkPolicy API-server and DNS egress on both streams.
+- [ ] Install and test on OCP 4.21.x with OpenShift Virtualization 4.21.x.
+- [ ] Build a separate controller-runtime v0.23.x / Kubernetes 0.35.x release for OCP 4.22.x.
+- [ ] Install and test the OCP 4.22 build on OCP 4.22.x with OpenShift Virtualization 4.22.x.
 - [ ] Validate OCP 4.16.x–4.20.x runtime compatibility.
 - [ ] Validate OCP 5.x.x runtime compatibility.
 
@@ -40,4 +41,4 @@
 
 ## Release decision
 
-Build 0071 is a controller-runtime preflight foundation. Do not mark it production-qualified until CI, bundle validation and OCP 4.21/4.22 cluster tests pass. Do not describe any destination pathway as an implemented migration adapter.
+Build 0071 is an OCP 4.21 Kubernetes 1.34 preflight foundation. Do not install this manager build on OCP 4.22 or mark it production-qualified until CI, bundle validation and OCP 4.21 cluster tests pass. OCP 4.22 requires the separate controller-runtime v0.23.x build. Do not describe any destination pathway as an implemented migration adapter.

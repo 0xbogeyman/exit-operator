@@ -13,16 +13,32 @@ A successful preflight is reported as `status.phase: PreflightPassed`. It does *
 
 ## 2. Prerequisites
 
-- OpenShift Container Platform or Kubernetes cluster with CRD and namespaced RBAC support.
+- OpenShift Container Platform 4.21.x for the Build 0071 manager runtime.
 - Cluster-admin access for initial CRD and namespace preparation.
 - `oc`, `kubectl`, Podman or Docker, and Git.
 - Registry access to publish and pull the manager image.
 - Go 1.27.4 for local `make verify`; the module declares a Go 1.24 minimum.
 - A tested backup and recovery plan before any future migration work.
 
-The parser accepts numeric OCP `4.x.x` and `5.x.x` strings. The repository records targeted alignment unit-test evidence for OCP/OpenShift Virtualization 4.21.x and 4.22.x. It does not yet have Build 0071 manager E2E qualification on either stream. Check Red Hat's [OpenShift Operator life cycle policy](https://access.redhat.com/support/policy/updates/openshift_operators) for the exact OCP minor and update channel.
+The parser accepts numeric OCP `4.x.x` and `5.x.x` strings. Build 0069 has targeted source/OpenShift Virtualization major.minor alignment unit-test evidence for 4.21.x and 4.22.x. That does not make the Build 0071 manager runtime compatible with both streams.
 
-## 3. Verify OCP and OpenShift Virtualization versions
+## 3. Runtime compatibility boundary
+
+Build 0071 pins controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. The controller-runtime project tests each minor against a specific client-go/Kubernetes minor and warns that other minors are neither supported nor tested.
+
+- **OCP 4.21.x:** Kubernetes 1.34; this is the Build 0071 manager runtime target. Manager E2E is still pending.
+- **OCP 4.22.x:** Kubernetes 1.35; Build 0071 is not a supported manager runtime. A separate controller-runtime v0.23.x / Kubernetes 0.35.x build is planned.
+- **OCP 4.16.x–4.20.x and 5.x.x:** parser acceptance only; no manager runtime qualification.
+
+The manager performs a Kubernetes server-version check and exits unless the cluster reports Kubernetes 1.34. The CSV advertises OCP 4.21 as its maximum compatible minor through `olm.maxOpenShiftVersion`. This property is an OLM cluster-upgrade guard; it is not a substitute for verifying the target cluster before installation.
+
+Official references:
+- [OCP 4.21 release notes — Kubernetes 1.34](https://docs.redhat.com/en/documentation/openshift_container_platform/4.21/html/release_notes/ocp-4-21-release-notes)
+- [OCP 4.22 release notes — Kubernetes 1.35](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/release_notes/ocp-4-22-release-notes)
+- [controller-runtime version compatibility](https://github.com/kubernetes-sigs/controller-runtime#compatibility)
+- [Red Hat OLM maximum OpenShift version property](https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/extensions/olm-v1)
+
+## 4. Verify OCP and OpenShift Virtualization versions
 
 Run these read-only commands on the source cluster:
 
@@ -41,7 +57,7 @@ For VM workloads, the implemented preflight requires the OpenShift Virtualizatio
 
 The gate compares major.minor only. It does not validate KubeVirt component health, HCO conditions, storage/network prerequisites, patch-level eligibility or migration behavior. See [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md).
 
-## 4. Build and publish the manager image
+## 5. Build and publish the manager image
 
 ```bash
 git clone https://github.com/0xbogeyman/exit-operator.git
@@ -53,7 +69,7 @@ podman push ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0071
 
 Use credentials with permission to publish to the target GHCR package. The Build 0071 image is not considered published or available merely because the Dockerfile and OLM metadata reference its tag. Verify the image exists and that the cluster can pull it before deployment.
 
-## 5. Install CRDs, RBAC and manager
+## 6. Install CRDs, RBAC and manager
 
 ```bash
 oc new-project exit-operator-system
@@ -67,7 +83,7 @@ The CRDs preserve API group `tools.kerketta.org`. The Role grants read-only acce
 
 The base NetworkPolicy allows metrics ingress from `openshift-monitoring` and egress to the OpenShift API server and DNS namespaces. On non-OpenShift Kubernetes distributions, adjust the namespace selectors to the actual control-plane and DNS namespaces before applying the policy.
 
-## 6. Create a SecurityProfile
+## 7. Create a SecurityProfile
 
 The sample is scoped to the runtime namespace and explicitly allowlists that namespace:
 
@@ -80,7 +96,7 @@ The referenced SecurityProfile must exist in the TransferSession namespace, must
 
 Build 0071 validates the Secret reference declarations but does not read provider Secrets or validate destination credentials.
 
-## 7. Create and inspect a TransferSession
+## 8. Create and inspect a TransferSession
 
 For a Proxmox pathway sample:
 
@@ -100,9 +116,9 @@ spec:
   sourceVirtualizationVersion: "4.21.24"
 ```
 
-Use the matching 4.22.x values for an OCP 4.22 source. Container-only sessions may omit `sourceVirtualizationVersion` and set `containsVirtualMachines: false`.
+Use matching 4.22.x values for source/Virtualization alignment tests, but do not run the Build 0071 manager on an OCP 4.22 cluster. Container-only sessions may omit `sourceVirtualizationVersion` and set `containsVirtualMachines: false`.
 
-## 8. Interpret reconciled status
+## 9. Interpret reconciled status
 
 | Status | Meaning |
 |---|---|
@@ -114,18 +130,18 @@ Use the matching 4.22.x values for an OCP 4.22 source. Container-only sessions m
 
 Setting `spec.approved: true` does not bypass the execution or activation gates. The controller does not transfer data, create VMs, power on workloads, fence sources or retire workloads.
 
-## 9. Destination pathways
+## 10. Destination pathways
 
 The API/catalog currently defines Proxmox VE, VMware vSphere/vCenter, KVM/libvirt, OpenStack, Hyper-V, Nutanix AHV, AWS, Azure and Google Cloud. The shared multi-disk adapter interface is defined, but no provider adapter or live migration E2E is included in Build 0071.
 
 See [Destination Provider Pathways](docs/provider-pathways-1.0.0-build-0070.md). Proxmox VE is the first planned adapter.
 
-## 10. Operational safety
+## 11. Operational safety
 
 Before any future migration implementation is enabled: inventory workloads, validate storage and network mapping, complete compatibility and security preflight, fence the source, transfer and verify data, validate destination boot, require explicit activation approval, and preserve rollback until source retirement is separately approved.
 
 Never store provider passwords, tokens or private keys in Git, CRDs or ConfigMaps. Use Kubernetes Secrets and enforce TLS certificate verification in future provider adapters.
 
-## 11. Uninstall considerations
+## 12. Uninstall considerations
 
 Export required custom resources before deleting CRDs. Removing a CRD also removes its custom resources. Stop the manager deployment before removing the CRDs and namespace.
