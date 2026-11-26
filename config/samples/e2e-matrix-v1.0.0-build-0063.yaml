@@ -7,6 +7,6 @@ metadata:
     app.kubernetes.io/name: exit-operator-controller-manager
 data:
   source: "openshift-kubernetes"
-  destinations: "kvm-libvirt,openstack,hyperv,nutanix,aws,azure,gcp"
+  destinations: "proxmox,vmware-vsphere,kvm-libvirt,openstack,hyperv,nutanix,aws,azure,gcp"
   required-gates: "inventory,security,storage,network,transfer,handoff,readiness,approved-activation"
-  execution-note: "This is an acceptance-plan contract; it does not execute or certify live migrations."
+  execution-note: "Build 0070 pathway catalog and acceptance-plan contract only; this does not execute or certify live migrations."
