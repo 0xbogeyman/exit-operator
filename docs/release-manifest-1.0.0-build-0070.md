@@ -13,7 +13,8 @@
 
 ## Build contents
 
-- Added `pkg/providers` catalog describing control planes, disk formats and ordered lifecycle stages for nine destination pathways.\n- Added a shared `providers.Adapter` lifecycle interface for connection validation, discovery, planning, staging, provisioning, readiness verification and rollback.
+- Added `pkg/providers` catalog describing control planes, disk formats and ordered lifecycle stages for nine destination pathways.
+- Added a shared `providers.Adapter` lifecycle interface for connection validation, discovery, planning, staging, provisioning, readiness verification and rollback.
 - Added Proxmox VE to the TransferSession CRD destination enum.
 - Added Proxmox VE to the deterministic destination acceptance plan.
 - Added a Proxmox TransferSession sample.
