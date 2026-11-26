@@ -4,13 +4,14 @@ package e2e
 import (
 	"fmt"
 	"sort"
+
+	"github.com/0xbogeyman/exit-operator/pkg/providers"
 )
 
 const RequiredSource = "openshift-kubernetes"
 
-var SupportedDestinations = []string{
-	"aws", "azure", "gcp", "hyperv", "kvm-libvirt", "nutanix", "openstack", "proxmox", "vmware-vsphere",
-}
+// SupportedDestinations is derived from the provider catalog to prevent registry drift.
+var SupportedDestinations = providers.IDs()
 
 type Scenario struct {
 	Source      string
@@ -44,10 +45,14 @@ func Plan(source string, destinations []string) ([]Scenario, error) {
 
 func MissingDestinations(plan []Scenario) []string {
 	seen := map[string]bool{}
-	for _, scenario := range plan { seen[scenario.Destination] = true }
+	for _, scenario := range plan {
+		seen[scenario.Destination] = true
+	}
 	var missing []string
 	for _, destination := range SupportedDestinations {
-		if !seen[destination] { missing = append(missing, destination) }
+		if !seen[destination] {
+			missing = append(missing, destination)
+		}
 	}
 	sort.Strings(missing)
 	return missing
@@ -55,6 +60,8 @@ func MissingDestinations(plan []Scenario) []string {
 
 func allowedDestinations() map[string]bool {
 	allowed := make(map[string]bool, len(SupportedDestinations))
-	for _, destination := range SupportedDestinations { allowed[destination] = true }
+	for _, destination := range SupportedDestinations {
+		allowed[destination] = true
+	}
 	return allowed
 }
