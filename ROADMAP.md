@@ -14,6 +14,17 @@
 | Other 4.x.x | Same OCP minor required | Confirm the exact OpenShift Virtualization stream in Red Hat docs | Parser accepts; no complete qualification |
 | 5.x.x | Same OCP minor required | Confirm the exact OpenShift Virtualization stream in Red Hat docs | Parser accepts; not qualified by Build 0069 |
 
+### Explicit source-version parser range
+
+| OCP stream | Parser contract | Exit Operator qualification |
+|---|---|---|
+| `4.16.x`, `4.17.x`, `4.18.x`, `4.19.x`, `4.20.x` | All numeric patch/z-stream values accepted | Parser only; no per-stream cluster E2E |
+| `4.21.x` | All numeric patch/z-stream values accepted | Matching virtualization 4.21.x alignment unit tests; cluster E2E pending |
+| `4.22.x` | All numeric patch/z-stream values accepted | Matching virtualization 4.22.x alignment unit tests; cluster E2E pending |
+| `5.x.x` | All numeric minor and patch values accepted | Parser only; no OCP 5.x cluster qualification |
+
+`x` is a numeric wildcard. Parser acceptance does not imply Red Hat lifecycle support or OpenShift Virtualization availability. OCP 4.17 is listed as EOL by Red Hat; check the [official lifecycle policy](https://access.redhat.com/support/policy/updates/openshift_operators) for current status of every stream. The alignment tests currently target 4.21.x and 4.22.x only.
+
 Build 0069 compares only major.minor for OCP/OpenShift Virtualization alignment. It does not validate z-stream eligibility, Kubernetes API compatibility, HCO health, KubeVirt component version, storage/network prerequisites or VM migration behavior. The Red Hat documentation snapshot and links are maintained in [compatibility evidence](docs/compatibility-1.0.0-build-0069.md).
 
 ## Destination provider matrix
