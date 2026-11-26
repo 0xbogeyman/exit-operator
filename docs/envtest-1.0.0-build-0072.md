@@ -59,7 +59,7 @@ Controller-runtime maintainers state each minor is tested with a matching Kubern
 
 ## Execution status
 
-The envtest test code and CI wiring are committed but **not yet executed successfully**. The latest observed Build 0071 GitHub Actions run ended in `startup_failure` with zero jobs. Build 0072 requires a successful Actions run before test results can be reported.
+The envtest test code and CI wiring are committed but **not yet executed successfully**. The Build 0072 Actions attempt ended in `startup_failure` with zero jobs. GitHub rejected a retry with HTTP 403 (the workflow run cannot be retried). No test job started; a successful CI execution is still required before test results can be reported.
 
 ## References
 
