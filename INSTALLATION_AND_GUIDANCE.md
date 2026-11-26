@@ -160,4 +160,4 @@ Export required custom resources before deleting CRDs. Removing a CRD also remov
 
 ## Build 0072 test evidence
 
-The envtest suite is committed but execution is pending successful GitHub Actions startup and completion. Do not treat the presence of test code or Kubernetes 1.34 dependency alignment as a passing test result. Live OCP 4.21.x / OpenShift Virtualization 4.21.x validation remains pending; Build 0072 is not compatible with the OCP 4.22.x Kubernetes 1.35 manager runtime.
+The envtest suite is committed but execution is pending: the Build 0072 Actions attempt ended in startup_failure with zero jobs, and GitHub rejected a retry with HTTP 403. Do not treat the presence of test code or Kubernetes 1.34 dependency alignment as a passing test result. Live OCP 4.21.x / OpenShift Virtualization 4.21.x validation remains pending; Build 0072 is not compatible with the OCP 4.22.x Kubernetes 1.35 manager runtime.
