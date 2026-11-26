@@ -1,6 +1,6 @@
 # Exit Operator Roadmap
 
-**Current release:** v1.0.0-build-0069  
+**Current release:** v1.0.0-build-0070  
 **API group:** `tools.kerketta.org`
 
 ## OpenShift source and OpenShift Virtualization compatibility
@@ -31,14 +31,21 @@ Build 0069 compares only major.minor for OCP/OpenShift Virtualization alignment.
 
 | Destination | Contract identifier | Current evidence | Next gate |
 |---|---|---|---|
-| VMware vSphere / vCenter | `vmware-vsphere` | CRD enum, release contract and samples | vCenter API adapter, VMDK workflow, registration, boot and rollback E2E |
-| KVM / libvirt | `kvm-libvirt` | Contract only | Provider E2E |
-| OpenStack | `openstack` | Contract only | Provider E2E |
-| Microsoft Hyper-V | `hyperv` | Contract only | Provider E2E |
-| Nutanix | `nutanix` | Contract only | Provider E2E |
-| AWS / Azure / GCP | `aws` / `azure` / `gcp` | Contract only | Provider E2E |
+| Proxmox VE | `proxmox` | Build 0070 pathway catalog, CRD enum and sample | REST API client, token auth, node/storage/bridge discovery, disk import, VM lifecycle and E2E |
+| VMware vSphere / vCenter | `vmware-vsphere` | Pathway catalog, CRD enum and samples | vCenter API adapter, VMDK workflow, registration, boot and rollback E2E |
+| KVM / libvirt | `kvm-libvirt` | Build 0070 pathway catalog | libvirt client, qcow2/raw transfer, domain lifecycle and E2E |
+| OpenStack | `openstack` | Build 0070 pathway catalog | Keystone/Glance/Nova/Cinder/Neutron integration and E2E |
+| Microsoft Hyper-V | `hyperv` | Build 0070 pathway catalog | PowerShell/Hyper-V integration, VHDX workflow and E2E |
+| Nutanix AHV | `nutanix` | Build 0070 pathway catalog | Prism Central integration, image import and E2E |
+| AWS | `aws` | Build 0070 pathway catalog | EC2 image import, EBS provisioning and E2E |
+| Microsoft Azure | `azure` | Build 0070 pathway catalog | Managed disk/image import, VM provisioning and E2E |
+| Google Cloud | `gcp` | Build 0070 pathway catalog | Compute image import, persistent disk provisioning and E2E |
 
 ## Completed repository contracts
+
+| Build | Area | Status |
+|---|---|---|
+| 0070 | Proxmox VE destination pathway and provider catalog for nine targets | API/catalog/sample/documentation contracts added; adapter execution and E2E pending |
 
 | Build | Area | Status |
 |---|---|---|
@@ -53,9 +60,9 @@ Build 0069 compares only major.minor for OCP/OpenShift Virtualization alignment.
 2. Implement read-only cluster discovery for OCP version, OpenShift Virtualization CSV, HCO status, KubeVirt version and served API resources.
 3. Establish an evidence-backed OCP minor × OpenShift Virtualization × KubeVirt compatibility matrix.
 4. Generate and validate CRDs from canonical API types; add admission and envtest coverage.
-5. Implement VMware vCenter adapter: secure session lifecycle, inventory mapping, datastore/network discovery, task polling and idempotent cleanup.
-6. Implement VMDK transfer/conversion, disk integrity validation, VM configuration translation and vSphere registration.
-7. Add destination readiness, guest/application health, rollback and source-retirement controls.
-8. Complete destination-specific integration/E2E, OLM validation, image signing/scanning/publication and catalog testing.
+5. Implement Proxmox VE adapter first: API-token auth, TLS verification, node/storage/bridge discovery, UPID task polling, disk import, VM configuration and idempotent cleanup.\n6. Implement VMware vCenter adapter: secure session lifecycle, inventory mapping, datastore/network discovery, task polling and idempotent cleanup.
+7. Implement VMDK transfer/conversion, disk integrity validation, VM configuration translation and vSphere registration.
+8. Add destination readiness, guest/application health, rollback and source-retirement controls.
+9. Complete destination-specific integration/E2E, OLM validation, image signing/scanning/publication and catalog testing.
 
 Release evidence must distinguish parser unit tests, compatibility unit tests, manifest validation, cluster integration tests, provider E2E and production acceptance.
