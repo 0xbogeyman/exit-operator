@@ -45,10 +45,6 @@ Build 0069 compares only major.minor for OCP/OpenShift Virtualization alignment.
 
 | Build | Area | Status |
 |---|---|---|
-| 0070 | Proxmox VE destination pathway and provider catalog for nine targets | API/catalog/sample/documentation contracts added; adapter execution and E2E pending |
-
-| Build | Area | Status |
-|---|---|---|
 | 0066 | Exit Operator identity and source-version preflight | Unit-level contracts |
 | 0067 | VMware vSphere/vCenter destination contract | CRD, sample and release-contract tests added; live E2E pending |
 | 0068 | OpenShift 4.x.x and 5.x.x parser contract | Parser unit tests added; platform E2E pending |
