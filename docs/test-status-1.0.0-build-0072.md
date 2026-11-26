@@ -25,7 +25,7 @@ The envtest test is committed in `controllers/transfer_session_envtest_test.go`.
 
 The test skips if `KUBEBUILDER_ASSETS` is absent. A direct `go test ./...` without assets is not evidence that the envtest case ran.
 
-The latest observed Build 0071 Actions run (ID 45870822246) ended in `startup_failure` with zero jobs. This is a GitHub Actions startup/infrastructure failure, not a test pass and not a code-level test failure. Build 0072 CI must complete before execution results can be recorded.
+The Build 0072 Actions attempt ended in `startup_failure` with zero jobs. The previous Build 0071 run also failed before job startup. GitHub rejected a retry with HTTP 403 (the workflow run cannot be retried). No test job executed. This is an Actions startup/infrastructure failure, not a test pass and not a code-level test failure; execution results must remain pending.
 
 The previous local execution environment had Go 1.23.2, below the module's Go 1.24 minimum, and no outbound DNS/network access for dependency downloads. No local test, vet, build or image result is claimed in this report.
 
