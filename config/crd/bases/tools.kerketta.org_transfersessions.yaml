@@ -27,8 +27,16 @@ spec:
                   enum: [openshift-kubernetes]
                 sourceVersion:
                   type: string
-                  pattern: '^4\.(21|22)\.[0-9]+$'
-                  description: OpenShift source version. Current contract accepts 4.21.x and 4.22.x; cluster E2E compatibility is not certified.
+                  pattern: '^[45]\.[0-9]+\.[0-9]+$'
+                  description: Exact numeric OpenShift major.minor.patch version. Parser accepts 4.x.x and 5.x.x; this does not certify cluster or operator compatibility.
+                containsVirtualMachines:
+                  type: boolean
+                  default: false
+                  description: Set true when the source TransferSession includes OpenShift Virtualization virtual machines.
+                sourceVirtualizationVersion:
+                  type: string
+                  pattern: '^[45]\.[0-9]+\.[0-9]+$'
+                  description: OpenShift Virtualization operator version. Required by preflight when containsVirtualMachines is true; its major.minor must match sourceVersion.
                 destinationProvider:
                   type: string
                   enum: [aws, azure, gcp, hyperv, kvm-libvirt, nutanix, openstack, vmware-vsphere]

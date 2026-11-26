@@ -1,13 +1,13 @@
 # Exit Operator — Installation and Guidance
 
-**Release:** v1.0.0-build-0068  
+**Release:** v1.0.0-build-0069  
 **API group:** `tools.kerketta.org`  
 **Runtime namespace:** `exit-operator-system`  
 **License:** GNU GPLv3
 
 ## 1. Scope and deployment status
 
-This guide covers repository-level installation assets and validation. A successful local build does not establish that a complete controller deployment, provider adapter or production migration path is operational.
+This guide covers repository-level installation assets and preflight contracts. A successful local build does not establish that a complete controller deployment, provider adapter or production migration path is operational.
 
 ## 2. Prerequisites
 
@@ -17,9 +17,30 @@ This guide covers repository-level installation assets and validation. A success
 - Destination API endpoint, credentials and network routes configured separately.
 - Tested backup and recovery plan before production migration.
 
-The version parser accepts numeric `major.minor.patch` strings for major versions 4 and 5. Before deployment, confirm that the exact OCP minor release is supported by the corresponding OpenShift Virtualization operator and KubeVirt versions. Build 0068 does not claim E2E qualification for every release in either major family.
+The parser accepts numeric `major.minor.patch` strings for OCP 4.x.x and 5.x.x. For VM workloads, Build 0069 also requires the OpenShift Virtualization major.minor line to match the OCP major.minor line.
 
-## 3. Validate the source checkout
+## 3. Verify OCP and OpenShift Virtualization versions
+
+Run these read-only commands on the source cluster:
+
+```bash
+oc get clusterversion version -o jsonpath='{.status.desired.version}{"\\n"}'
+oc get csv -n openshift-cnv -o custom-columns=NAME:.metadata.name,VERSION:.spec.version,PHASE:.status.phase
+oc get hyperconverged -n openshift-cnv
+oc get kubevirt -n openshift-cnv
+```
+
+Confirm that the installed OpenShift Virtualization Operator/CSV is on the matching minor line:
+
+- OCP 4.21.x must use OpenShift Virtualization 4.21.x.
+- OCP 4.22.x must use OpenShift Virtualization 4.22.x.
+- Do not mix OCP 4.21 with OpenShift Virtualization 4.22, or OCP 4.22 with OpenShift Virtualization 4.21.
+
+Red Hat's current 4.21 and 4.22 product documentation states that each OpenShift Virtualization minor is supported on the corresponding OCP minor. See the [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md) for the official links and version snapshot.
+
+The preflight compares major.minor only. It does not validate the installed KubeVirt component version, CSV health, HCO conditions, storage/network support or patch-level eligibility. Those checks remain part of cluster discovery and integration qualification.
+
+## 4. Validate the source checkout
 
 ```bash
 git clone https://github.com/0xbogeyman/exit-operator.git
@@ -27,7 +48,7 @@ cd exit-operator
 make verify
 ```
 
-## 4. Prepare the namespace and API
+## 5. Prepare the namespace and API
 
 ```bash
 oc new-project exit-operator-system
@@ -37,26 +58,39 @@ oc get crd | grep tools.kerketta.org
 
 The API group `tools.kerketta.org` is intentionally preserved as an API compatibility boundary.
 
-## 5. VMware vSphere / vCenter destination
+## 6. OpenShift Virtualization TransferSession fields
+
+For a migration that includes virtual machines, set both fields:
+
+```yaml
+spec:
+  sourceVersion: "4.21.24"
+  containsVirtualMachines: true
+  sourceVirtualizationVersion: "4.21.24"
+```
+
+Use the matching 4.22.x values when the source is OCP 4.22.x. If the session is container-only, omit `sourceVirtualizationVersion` and leave `containsVirtualMachines` false.
+
+The CRD validates version syntax. The Go preflight blocks a VM session if the virtualization version is missing, malformed or on a different major.minor line.
+
+## 7. VMware vSphere / vCenter destination
 
 The destination identifier is `vmware-vsphere`. vCenter is the management endpoint; the destination hypervisor/runtime is VMware vSphere/ESXi.
 
-The API/CRD contract and sample are present, but the VMware provider adapter and live migration path are not yet verified. Before enabling an implementation in a real environment, the adapter must cover endpoint/TLS validation, Secret-backed authentication, inventory discovery, disk conversion and checksums, hardware translation, network mapping, VM registration, readiness, idempotent cleanup and rollback.
+The API/CRD contract and samples are present, but the VMware provider adapter and live migration path are not yet verified. Before enabling an implementation in a real environment, the adapter must cover endpoint/TLS validation, Secret-backed authentication, inventory discovery, disk conversion and checksums, hardware translation, network mapping, VM registration, readiness, idempotent cleanup and rollback.
 
 Never store vCenter passwords or tokens in Git, CRDs, ConfigMaps, logs or metrics. Use Kubernetes Secrets and validate certificate trust; do not silently disable TLS verification.
 
-Applying the VMware TransferSession sample creates only a custom resource; it does not initiate a functioning VMware migration until a controller and adapter are implemented and installed.
+Applying a VMware TransferSession sample creates only a custom resource; it does not initiate a functioning VMware migration until a controller and adapter are implemented and installed.
 
-## 6. Other destination contracts
+## 8. Other destination contracts
 
 The current destination enum also includes KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure and GCP. Treat these as declared provider contracts, not verified live adapters.
 
-## 7. Source compatibility and operational safety
+## 9. Operational safety
 
-Version parser support for OpenShift 4.x.x and 5.x.x is not equivalent to tested cluster compatibility. Qualify the exact OCP minor, OpenShift Virtualization operator, KubeVirt, storage and networking combination.
+Before any migration: inventory workloads, validate storage and network mapping, complete compatibility and security preflight, fence the source, transfer and verify data, validate destination boot, require explicit activation approval, and preserve rollback until source retirement is separately approved.
 
-Before any migration: inventory workloads, validate storage and network mapping, complete security preflight, fence the source, transfer and verify data, validate destination boot, require explicit activation approval, and preserve rollback until source retirement is separately approved.
-
-## 8. Uninstall considerations
+## 10. Uninstall considerations
 
 Export required custom resources before deleting CRDs. Removing a CRD also removes its custom resources.

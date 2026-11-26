@@ -2,6 +2,15 @@
 
 All notable **Exit Operator** changes are documented here. The API group remains `tools.kerketta.org`; the project is licensed under GNU GPLv3.
 
+## v1.0.0-build-0069 — OpenShift Virtualization compatibility gate
+
+- Added a VM-specific preflight field pair: `containsVirtualMachines` and `sourceVirtualizationVersion`.
+- Enforced matching OCP/OpenShift Virtualization major.minor lines before a VM TransferSession can pass preflight or activation.
+- Added unit tests for aligned OCP/OpenShift Virtualization 4.21.x and 4.22.x pairs, differing z-stream values, missing versions and cross-minor rejection.
+- Corrected the TransferSession CRD pattern to accept the same numeric 4.x.x and 5.x.x source-version contract as the Go parser.
+- Added separate OCP 4.21 and 4.22 VMware samples, official compatibility evidence and a README compatibility preview.
+- Clarified that these are repository-level tests and alignment checks, not cluster integration or migration E2E certification.
+
 ## v1.0.0-build-0068 — OpenShift 4.x.x and 5.x.x source version contract
 
 - Expanded source version validation to accept any numeric `4.minor.patch` and `5.minor.patch` version.
@@ -22,16 +31,21 @@ All notable **Exit Operator** changes are documented here. The API group remains
 - Added documentation, previews, OLM metadata and CI contract.
 
 ## v1.0.0-build-0065 — OperatorHub and release hardening
+
 - Added release-manifest validation, OLM bundle assets and release-hardening documentation.
 
 ## v1.0.0-build-0064 — Upgrade and rollback contracts
+
 - Added sequential upgrade validation, checkpoints and rollback eligibility guardrails.
 
 ## v1.0.0-build-0063 — Multi-platform migration acceptance matrix
+
 - Added deterministic acceptance planning for KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure and GCP.
 
 ## v1.0.0-build-0062 — Observability
+
 - Added provider-neutral Prometheus metric registry, metrics Service and optional ServiceMonitor.
 
 ## v1.0.0-build-0061 — Security and RBAC contracts
+
 - Added SecurityProfile, least-privilege RBAC checks, Secret-reference boundaries, restricted Pod Security and default-deny network policy expectations.

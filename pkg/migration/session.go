@@ -29,12 +29,17 @@ type Session struct {
 
 // CanActivate returns true only when every explicit safety gate is satisfied.
 func (s Session) CanActivate() bool {
+	requiresVirtualizationAlignment := s.Spec.ContainsVirtualMachines ||
+		s.Spec.SourceVirtualizationVersion != ""
+
 	return s.Phase == PhaseReady &&
 		s.Spec.Approved &&
 		s.Spec.Name != "" &&
 		s.Spec.SourceProvider == RequiredSourceProvider &&
 		s.Spec.DestinationProvider != "" &&
 		ocp.ValidateVersion(s.Spec.SourceVersion) == nil &&
+		(!requiresVirtualizationAlignment ||
+			ocp.ValidateVirtualizationAlignment(s.Spec.SourceVersion, s.Spec.SourceVirtualizationVersion) == nil) &&
 		s.SecurityReady &&
 		s.SourceFenceConfirmed &&
 		s.DestinationReady

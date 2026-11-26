@@ -1,0 +1,43 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: ClusterServiceVersion
+metadata:
+  name: exit-operator.v1.0.0-build-0069
+  namespace: exit-operator-system
+  annotations:
+    categories: "OpenShift,Virtualization,Migration"
+    description: "Exit Operator migration contracts for OpenShift/Kubernetes workloads, including OCP/OpenShift Virtualization minor-alignment preflight."
+    capabilities: "Basic Install"
+    operators.operatorframework.io/suggested-namespace: "exit-operator-system"
+spec:
+  displayName: Exit Operator
+  description: |
+    Exit Operator provides controlled migration exits from Red Hat OpenShift/Kubernetes.
+    Build 0069 enforces matching OCP/OpenShift Virtualization major.minor versions for VM sessions.
+    OpenShift Virtualization 4.21.x is paired with OCP 4.21.x; 4.22.x is paired with OCP 4.22.x.
+    The compatibility guard is unit-tested; real-cluster integration and provider migration E2E are not yet verified.
+  version: 1.0.0
+  minKubeVersion: 1.28.0
+  installModes:
+    - type: OwnNamespace
+      supported: true
+  install:
+    strategy: deployment
+    spec:
+      deployments:
+        - name: exit-operator-controller-manager
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app.kubernetes.io/name: exit-operator
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/name: exit-operator
+              spec:
+                serviceAccountName: exit-operator-controller-manager
+                containers:
+                  - name: manager
+                    image: ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0069
+                    imagePullPolicy: IfNotPresent
+                    command: ["/manager"]

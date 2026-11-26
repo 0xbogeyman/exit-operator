@@ -9,11 +9,13 @@ import (
 func validReadySession() Session {
 	return Session{
 		Spec: v1alpha1.TransferSession{
-			Name:                "vm-exit",
-			SourceProvider:      RequiredSourceProvider,
-			SourceVersion:       "4.21.12",
-			DestinationProvider: "aws",
-			Approved:            true,
+			Name:                        "vm-exit",
+			SourceProvider:              RequiredSourceProvider,
+			SourceVersion:               "4.21.24",
+			ContainsVirtualMachines:     true,
+			SourceVirtualizationVersion: "4.21.24",
+			DestinationProvider:         "aws",
+			Approved:                    true,
 		},
 		Phase:                PhaseReady,
 		SecurityReady:        true,
@@ -29,13 +31,15 @@ func TestCanActivateRequiresAllSafetyGates(t *testing.T) {
 	}
 
 	tests := map[string]func(*Session){
-		"approval":         func(s *Session) { s.Spec.Approved = false },
-		"source-provider":  func(s *Session) { s.Spec.SourceProvider = "libvirt" },
-		"source-version":   func(s *Session) { s.Spec.SourceVersion = "4.23.0" },
-		"security":         func(s *Session) { s.SecurityReady = false },
-		"source-fence":     func(s *Session) { s.SourceFenceConfirmed = false },
-		"destination":      func(s *Session) { s.DestinationReady = false },
-		"destination-name": func(s *Session) { s.Spec.DestinationProvider = "" },
+		"approval":                    func(s *Session) { s.Spec.Approved = false },
+		"source-provider":             func(s *Session) { s.Spec.SourceProvider = "libvirt" },
+		"source-version":              func(s *Session) { s.Spec.SourceVersion = "6.0.0" },
+		"virtualization-minor":        func(s *Session) { s.Spec.SourceVirtualizationVersion = "4.22.9" },
+		"virtualization-version":      func(s *Session) { s.Spec.SourceVirtualizationVersion = "" },
+		"security":                    func(s *Session) { s.SecurityReady = false },
+		"source-fence":                func(s *Session) { s.SourceFenceConfirmed = false },
+		"destination":                 func(s *Session) { s.DestinationReady = false },
+		"destination-name":            func(s *Session) { s.Spec.DestinationProvider = "" },
 	}
 	for name, mutate := range tests {
 		t.Run(name, func(t *testing.T) {

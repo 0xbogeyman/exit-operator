@@ -4,7 +4,7 @@ import "testing"
 
 func TestValidateVersionAcceptsAllSupportedMajorLines(t *testing.T) {
 	versions := []string{
-		"4.0.0", "4.1.0", "4.21.0", "4.22.7", "4.99.999",
+		"4.0.0", "4.1.0", "4.21.0", "4.21.24", "4.22.9", "4.99.999",
 		"5.0.0", "5.1.2", "5.99.999",
 	}
 	for _, version := range versions {

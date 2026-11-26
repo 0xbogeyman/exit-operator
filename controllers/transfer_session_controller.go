@@ -9,9 +9,14 @@ import (
 
 // ReconcilePreflight is a pure contract helper. It is not a controller-runtime reconciler.
 func ReconcilePreflight(profile v1alpha1.SecurityProfile, session migration.Session) migration.Session {
+	requiresVirtualizationAlignment := session.Spec.ContainsVirtualMachines ||
+		session.Spec.SourceVirtualizationVersion != ""
+
 	if security.Preflight(profile) != nil ||
 		session.Spec.SourceProvider != migration.RequiredSourceProvider ||
-		ocp.ValidateVersion(session.Spec.SourceVersion) != nil {
+		ocp.ValidateVersion(session.Spec.SourceVersion) != nil ||
+		(requiresVirtualizationAlignment &&
+			ocp.ValidateVirtualizationAlignment(session.Spec.SourceVersion, session.Spec.SourceVirtualizationVersion) != nil) {
 		session.Phase = migration.PhaseBlocked
 		session.SecurityReady = false
 		return session

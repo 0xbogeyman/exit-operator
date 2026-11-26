@@ -2,17 +2,18 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About Exit Operator</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#07111f;color:#e5eefc;font:16px Inter,system-ui,sans-serif}main{max-width:1040px;margin:48px auto;padding:0 28px}.brand{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#52d7b5}h1{font-size:48px;margin:12px 0}p{color:#a9bdd3;line-height:1.7}.panel{background:#102238;border:1px solid #214262;border-radius:16px;padding:24px;margin:18px 0}.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.meta div{padding:16px;background:#0b1a2e;border-radius:10px}.label{color:#86a6c9;font-size:12px;text-transform:uppercase}.value{font-weight:700;margin-top:8px}.status{color:#fbbf24}a{color:#7db7ff}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#07111f;color:#e5eefc;font:16px Inter,system-ui,sans-serif}main{max-width:1040px;margin:48px auto;padding:0 28px}.brand{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#52d7b5}h1{font-size:48px;margin:12px 0}p{color:#a9bdd3;line-height:1.7}.panel{background:#102238;border:1px solid #214262;border-radius:16px;padding:24px;margin:18px 0}.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.meta div{padding:16px;background:#0b1a2e;border-radius:10px}.label{color:#86a6c9;font-size:12px;text-transform:uppercase}.value{font-weight:700;margin-top:8px}.status{color:#fbbf24}a{color:#7db7ff}table{width:100%;border-collapse:collapse;color:#dce9f7}td,th{text-align:left;padding:10px;border-bottom:1px solid #214262}
 </style></head>
-<body><main><div class="brand">Exit Operator · v1.0.0-build-0068</div><h1>Leave platforms with control.</h1>
-<p>Exit Operator coordinates controlled migration exits from Red Hat OpenShift/Kubernetes to virtualization and cloud destinations, including VMware vSphere managed through vCenter. It treats inventory, security, transfer integrity, destination readiness and approval as explicit gates—not assumptions.</p>
+<body><main><div class="brand">Exit Operator · v1.0.0-build-0069</div><h1>Leave platforms with control.</h1>
+<p>Exit Operator coordinates controlled migration exits from Red Hat OpenShift/Kubernetes to virtualization and cloud destinations, including VMware vSphere managed through vCenter. It treats inventory, compatibility, security, transfer integrity, destination readiness and approval as explicit gates—not assumptions.</p>
 <section class="panel"><h2>Project identity</h2><div class="meta">
 <div><div class="label">API group</div><div class="value">tools.kerketta.org</div></div>
-<div><div class="label">Source version contract</div><div class="value">OpenShift 4.x.x / 5.x.x</div></div>
+<div><div class="label">Source parser</div><div class="value">OpenShift 4.x.x / 5.x.x</div></div>
 <div><div class="label">VMware destination</div><div class="value">vSphere / vCenter</div></div>
 <div><div class="label">License</div><div class="value">GNU GPLv3</div></div>
-<div><div class="label">Compatibility evidence</div><div class="value status">Parser contract only · E2E pending</div></div>
+<div><div class="label">Virtualization compatibility</div><div class="value status">4.21/4.21 and 4.22/4.22 alignment gate · E2E pending</div></div>
 </div></section>
+<section class="panel"><h2>OpenShift Virtualization minor alignment</h2><table><thead><tr><th>OCP</th><th>OpenShift Virtualization</th><th>Evidence</th></tr></thead><tbody><tr><td>4.21.x</td><td>4.21.x</td><td>Red Hat aligned pairing; Exit Operator unit tests added</td></tr><tr><td>4.22.x</td><td>4.22.x</td><td>Red Hat aligned pairing; Exit Operator unit tests added</td></tr></tbody></table><p>Cross-minor pairs are blocked by preflight. Real-cluster E2E, KubeVirt discovery and destination migration remain pending.</p></section>
 <section class="panel"><h2>Engineering principle</h2><p>Migration is not complete when bytes have moved. Exit Operator separates source fencing, final-delta integrity, destination handoff, VM readiness, operator approval and source retirement. Provider execution and rollback remain explicit validation gates.</p></section>
 <p><a href="../README.md">Project README</a> · <a href="../ROADMAP.md">Roadmap</a> · <a href="../INSTALLATION_AND_GUIDANCE.md">Installation guidance</a></p>
 </main></body></html>

@@ -23,13 +23,17 @@ jobs:
           cache: true
       - run: go mod verify
       - run: make verify
-      - name: Validate product identity, source versions and destinations
+      - name: Validate product identity, source versions and OpenShift Virtualization alignment
         shell: bash
         run: |
-          test "$(cat BUILD_NUMBER)" = "0068"
-          grep -R "tools.kerketta.org" config/crd config/samples bundle
+          test "$(cat BUILD_NUMBER)" = "0069"
+          grep -R "tools.kerketta.org" config/crd config/samples config/metrics bundle
           grep -q "Exit Operator" README.md
           grep -q "vmware-vsphere" config/crd/bases/tools.kerketta.org_transfersessions.yaml
           grep -q "vmware-vsphere" pkg/release/manifest.go
-          grep -Fq '^[45]\.' pkg/ocp/version.go
-          ! grep -R -n -E 'UVEO|uveo-system|uveo-operator|github.com/kerketta/uveo' --exclude-dir=.git --exclude=LICENSE .
+          grep -Fq '^[45]\.[0-9]+\.[0-9]+$' pkg/ocp/version.go
+          grep -q "ValidateVirtualizationAlignment" pkg/ocp/virtualization.go
+          grep -q "sourceVirtualizationVersion" config/crd/bases/tools.kerketta.org_transfersessions.yaml
+          grep -q "4.21.24" docs/compatibility-1.0.0-build-0069.md
+          grep -q "4.22.9" docs/compatibility-1.0.0-build-0069.md
+          ! grep -n -E 'UVEO|uveo-system|uveo-operator|github.com/kerketta/uveo' README.md INSTALLATION_AND_GUIDANCE.md ROADMAP.md CHANGELOG.md ui/about.html bundle/README.md release/README.md
