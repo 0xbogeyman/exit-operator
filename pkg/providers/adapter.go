@@ -1,7 +1,10 @@
 // Package providers defines the common lifecycle contract implemented by destination adapters.
 package providers
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // Connection contains references to credentials, never credential material.
 // Adapters must resolve the referenced Secret through an authorized Kubernetes client.
@@ -15,12 +18,12 @@ type Connection struct {
 
 // Scope selects the destination tenancy or resource boundary for discovery.
 type Scope struct {
-	Region      string
-	Project     string
-	Datacenter  string
-	Cluster     string
-	Node        string
-	Folder      string
+	Region       string
+	Project      string
+	Datacenter   string
+	Cluster      string
+	Node         string
+	Folder       string
 	ResourcePool string
 }
 
@@ -40,19 +43,19 @@ type ComputeTarget struct {
 
 // StorageTarget describes a storage target and its supported disk formats.
 type StorageTarget struct {
-	ID           string
-	Name         string
+	ID             string
+	Name           string
 	AvailableBytes int64
-	DiskFormats  []string
-	Shared       bool
+	DiskFormats    []string
+	Shared         bool
 }
 
-// NetworkTarget describes a network/bridge/port-group/subnet target.
+// NetworkTarget describes a network, bridge, port group or subnet target.
 type NetworkTarget struct {
-	ID       string
-	Name     string
-	MTU      int
-	Segment  string
+	ID      string
+	Name    string
+	MTU     int
+	Segment string
 }
 
 // MigrationPlan is an immutable, reviewable mapping from source workload to destination.
@@ -70,10 +73,10 @@ type MigrationPlan struct {
 
 // DiskMapping defines source-to-target disk conversion and placement.
 type DiskMapping struct {
-	SourceID       string
+	SourceID        string
 	TargetStorageID string
-	TargetFormat   string
-	SizeBytes      int64
+	TargetFormat    string
+	SizeBytes       int64
 }
 
 // NetworkMapping defines source-to-destination network translation.
@@ -84,12 +87,13 @@ type NetworkMapping struct {
 	MTU              int
 }
 
-// Artifact identifies staged disk/image data; checksum verification is mandatory before provisioning.
+// Artifact identifies staged disk/image data.
+// The transfer engine must verify its size and SHA-256 before provisioning.
 type Artifact struct {
-	URI    string
-	Format string
+	URI      string
+	Format   string
 	SizeBytes int64
-	SHA256 string
+	SHA256   string
 }
 
 // ProvisionedResource is the provider's durable identifier for a created VM or instance.
@@ -100,9 +104,9 @@ type ProvisionedResource struct {
 
 // Readiness captures provider and guest readiness evidence.
 type Readiness struct {
-	Ready       bool
-	Conditions  map[string]string
-	ObservedAt  string
+	Ready      bool
+	Conditions map[string]string
+	ObservedAt time.Time
 }
 
 // Adapter is the lifecycle contract for provider-specific implementations.
