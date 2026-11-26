@@ -9,7 +9,7 @@
 
 Exit Operator is a provider-neutral Kubernetes/OpenShift workload migration operator. It is designed to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.
 
-> **Evidence status:** Build 0072 adds a Kubernetes 1.34 envtest integration suite for real API-server/etcd reconciliation, CRD status updates and SecurityProfile watch requeue. The suite is wired into `make test` through pinned controller-runtime v0.22.5 setup-envtest assets. Tests are added but not yet executed: Build 0071's latest GitHub Actions run ended in `startup_failure` before any jobs started, and Build 0072 CI is pending. The manager remains restricted to OCP 4.21.x; OCP 4.22.x still requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Live OCP 4.21 cluster qualification and OCP 4.22 runtime qualification remain pending.
+> **Evidence status:** Build 0072 adds a Kubernetes 1.34 envtest integration suite for real API-server/etcd reconciliation, CRD status updates and SecurityProfile watch requeue. The suite is wired into `make test` through pinned controller-runtime v0.22.5 setup-envtest assets. Tests are added but not yet executed: The Build 0072 GitHub Actions attempt ended in `startup_failure` with zero jobs, so no tests executed; GitHub rejected a retry with HTTP 403. The manager remains restricted to OCP 4.21.x; OCP 4.22.x still requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Live OCP 4.21 cluster qualification and OCP 4.22 runtime qualification remain pending.
 
 **Release:** `1.0.0` · **Build:** `0072` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
 
