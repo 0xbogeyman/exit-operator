@@ -2,6 +2,19 @@
 
 ## Controlled migration exits from Red Hat OpenShift and Kubernetes
 
+### Project metadata
+
+| Property | Value |
+|---|---|
+| Product name | **Exit Operator** |
+| API group | `tools.kerketta.org` |
+| Release line | `1.0.0` |
+| Current build | `0072` |
+| License | GNU GPLv3 |
+
+Copyright © 2026 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).
+
+
 ![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0072-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Source versions](https://img.shields.io/badge/source-OCP%204.16%E2%80%934.22%20%7C%205.x-0f766e?style=for-the-badge)
@@ -41,7 +54,7 @@ A provider appearing in the API or pathway catalog is not evidence that its adap
 
 The source-version parser and TransferSession CRD schema accept exact numeric OpenShift version strings in these ranges:
 
-| OCP version stream | Accepted input range | Build 0069 platform qualification |
+| OCP version stream | Accepted input range | Qualification boundary |
 |---|---|---|
 | `4.16.x` | Any numeric patch/z-stream for minor 4.16 | Parser contract only; cluster E2E not run |
 | `4.17.x` | Any numeric patch/z-stream for minor 4.17 | Parser contract only; cluster E2E not run; Red Hat lifecycle lists 4.17 as EOL |
@@ -74,7 +87,7 @@ Red Hat documents a matching-minor relationship between OpenShift Container Plat
 
 The gate compares **major.minor**, not patch. This permits different patch/z-stream values on an otherwise aligned pair. It is a guardrail, not a substitute for Red Hat entitlement, release-channel guidance, component compatibility, or patch-level support checks.
 
-Build 0071 pins controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. The controller-runtime project tests the v0.22 line against Kubernetes 1.34; OCP 4.21 uses Kubernetes 1.34, so Build 0071's manager runtime is restricted to OCP 4.21.x. OCP 4.22 uses Kubernetes 1.35 and is **not supported by this build**; it requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Build 0071's OCP 4.21 manager E2E remains pending.
+Build 0072 retains controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. The controller-runtime project tests the v0.22 line against Kubernetes 1.34; OCP 4.21 uses Kubernetes 1.34, so Build 0072's manager runtime is restricted to OCP 4.21.x. OCP 4.22 uses Kubernetes 1.35 and is **not supported by this build**; it requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Build 0072's OCP 4.21 manager E2E remains pending.
 
 For VM workloads, populate:
 - `containsVirtualMachines: true`
@@ -90,7 +103,7 @@ Official references:
 
 ## Validation status
 
-Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build 0070's provider catalog, destination planner and shared multi-disk adapter interface tests passed in an isolated Go 1.23.2 harness. Build 0071 adds controller-runtime reconciler tests, but the new tests, full repository verification and container build have not yet executed.
+Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build 0070's provider catalog, destination planner and shared multi-disk adapter interface tests passed in an isolated Go 1.23.2 harness. Build 0072 adds Kubernetes 1.34 envtest integration coverage; the suite, full repository verification and container build have not yet executed.
 
 | Validation item | Result | Scope / limitation |
 |---|---|---|
@@ -104,7 +117,7 @@ Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build
 | Controller preflight helper tests | Passed in targeted local harness | Not live-cluster execution |
 | Targeted `go vet` | Passed in targeted local harness | Build 0069 packages only |
 | Build 0070 provider catalog, destination planner and shared adapter interface tests | Passed in isolated Go 1.23.2 harness | Package-level harness; not full repository CI |
-| Build 0071 TransferSession reconciler tests | Added | Pending execution; local Go 1.23.2 is below the Go 1.24 minimum |
+| Build 0071 TransferSession reconciler tests | Added | Historical tests; execution status is documented in the Build 0072 envtest report |
 | Full `make verify` / repository-wide tests, vet and build | Pending | No successful full-repository run recorded |
 | CRD/OLM bundle validation | Pending | Must be run before release sign-off |
 | Live OCP 4.21 + Virtualization 4.21 E2E | Not run | Cluster qualification outstanding |
@@ -112,7 +125,7 @@ Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build
 | OCP 5.x cluster E2E | Not run | Parser acceptance only |
 | Proxmox, VMware and other destination migration E2E | Not run | Provider qualification outstanding |
 
-The Build 0069 targeted local harness used Go 1.23.2 and exercised `pkg/ocp`, `pkg/migration`, `controllers` and `pkg/release`. Build 0070's `pkg/providers`, expanded `pkg/e2e` and `pkg/release` package tests passed in an isolated Go 1.23.2 harness. The complete repository `make verify` has not been run successfully. Build 0071's controller-runtime tests and Docker image build remain pending execution. GitHub Actions run [45860685422](https://github.com/0xbogeyman/exit-operator/actions/runs/45860685422) ended in `startup_failure` with zero jobs; workflow steps did not execute. This is neither a passing CI result nor a test failure. Full CI remains unverified.
+The Build 0069 targeted local harness used Go 1.23.2 and exercised `pkg/ocp`, `pkg/migration`, `controllers` and `pkg/release`. Build 0070's `pkg/providers`, expanded `pkg/e2e` and `pkg/release` package tests passed in an isolated Go 1.23.2 harness. The complete repository `make verify` has not been run successfully. Build 0072's envtest suite and Docker image build remain pending execution. GitHub Actions run [45860685422](https://github.com/0xbogeyman/exit-operator/actions/runs/45860685422) ended in `startup_failure` with zero jobs; workflow steps did not execute. This is neither a passing CI result nor a test failure. Full CI remains unverified.
 
 Detailed evidence:
 - [Build 0069 test status](docs/test-status-1.0.0-build-0069.md)
@@ -197,12 +210,4 @@ The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and
 
 ## Project contract
 
-| Property | Value |
-|---|---|
-| Product name | **Exit Operator** |
-| API group | `tools.kerketta.org` |
-| Release line | `1.0.0` |
-| Current build | `0072` |
-| License | GNU GPLv3 |
-
-Copyright © 2026 Ashish K / 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).
+The canonical project metadata is listed in [Project metadata](#project-metadata) above. Copyright © 2026 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).

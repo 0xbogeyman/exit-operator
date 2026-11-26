@@ -1,1 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="430" viewBox="0 0 1100 430" role="img" aria-labelledby="t d"><title id="t">OpenShift Virtualization compatibility matrix</title><desc id="d">Matching OCP and OpenShift Virtualization minor releases pass the alignment gate; cross-minor pairs are blocked.</desc><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07111f"/><stop offset="1" stop-color="#132f4e"/></linearGradient></defs><rect width="1100" height="430" rx="26" fill="url(#bg)"/><text x="58" y="64" fill="#52d7b5" font-family="Arial" font-size="18" letter-spacing="3">EXIT OPERATOR · BUILD 0069</text><text x="58" y="118" fill="#f2f7ff" font-family="Arial" font-size="38" font-weight="700">Minor-version alignment</text><text x="58" y="158" fill="#9fb7d1" font-family="Arial" font-size="17">Red Hat platform-aligned pairing · Exit Operator preflight guard</text><g font-family="Arial"><rect x="58" y="195" width="470" height="160" rx="18" fill="#0e3a38" stroke="#35b89b" stroke-width="2"/><rect x="572" y="195" width="470" height="160" rx="18" fill="#3a1d2a" stroke="#c66a7a" stroke-width="2"/><text x="92" y="238" fill="#72e3c4" font-size="19" font-weight="700">ALIGNED · PASS</text><text x="92" y="280" fill="#f2f7ff" font-size="24">OCP 4.21.x ↔ OpenShift Virtualization 4.21.x</text><text x="92" y="320" fill="#f2f7ff" font-size="24">OCP 4.22.x ↔ OpenShift Virtualization 4.22.x</text><text x="606" y="238" fill="#f0a2ad" font-size="19" font-weight="700">CROSS-MINOR · BLOCK</text><text x="606" y="280" fill="#f2f7ff" font-size="24">OCP 4.21.x ↔ OpenShift Virtualization 4.22.x</text><text x="606" y="320" fill="#f2f7ff" font-size="24">OCP 4.22.x ↔ OpenShift Virtualization 4.21.x</text></g><text x="58" y="395" fill="#9fb7d1" font-family="Arial" font-size="15">Major.minor check only · patch entitlement, KubeVirt and migration E2E remain separate qualification gates.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">Exit Operator OpenShift version acceptance and runtime qualification</title>
+<desc id="desc">The parser accepts numeric OpenShift 4.16 through 4.22 streams and all numeric 5.x.x versions. Alignment tests cover 4.21 and 4.22 pairs. The Build 0072 manager runtime is restricted to OCP 4.21.x because it uses Kubernetes 1.34 libraries. Other streams are not runtime qualified.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07111f"/><stop offset="1" stop-color="#132f4e"/></linearGradient></defs>
+<rect width="1200" height="650" rx="26" fill="url(#bg)"/>
+<text x="58" y="58" fill="#52d7b5" font-family="Arial" font-size="18" letter-spacing="3">EXIT OPERATOR · BUILD 0072</text>
+<text x="58" y="108" fill="#f2f7ff" font-family="Arial" font-size="36" font-weight="700">OpenShift version acceptance ≠ runtime support</text>
+<text x="58" y="146" fill="#9fb7d1" font-family="Arial" font-size="18">Separate parser, VM-alignment test and controller-runtime qualification boundaries</text>
+<g font-family="Arial">
+<rect x="58" y="180" width="1084" height="130" rx="18" fill="#102e4c" stroke="#3b6c9c" stroke-width="2"/>
+<text x="88" y="220" fill="#60a5fa" font-size="20" font-weight="700">PARSER / CRD ACCEPTANCE</text>
+<text x="88" y="262" fill="#f2f7ff" font-size="25">OCP 4.16.x · 4.17.x · 4.18.x · 4.19.x · 4.20.x · 4.21.x · 4.22.x</text>
+<text x="88" y="292" fill="#f2f7ff" font-size="25">OCP 5.x.x · any numeric minor and patch</text>
+<rect x="58" y="335" width="510" height="145" rx="18" fill="#0e3a38" stroke="#35b89b" stroke-width="2"/>
+<text x="88" y="375" fill="#72e3c4" font-size="20" font-weight="700">ALIGNMENT UNIT-TEST EVIDENCE</text>
+<text x="88" y="416" fill="#f2f7ff" font-size="23">4.21.x ↔ Virtualization 4.21.x · Pass</text>
+<text x="88" y="450" fill="#f2f7ff" font-size="23">4.22.x ↔ Virtualization 4.22.x · Pass</text>
+<text x="88" y="470" fill="#9fb7d1" font-size="14">Cross-minor 4.21 / 4.22 pairs reject in both directions</text>
+<rect x="592" y="335" width="550" height="145" rx="18" fill="#3a1d2a" stroke="#c66a7a" stroke-width="2"/>
+<text x="622" y="375" fill="#f0a2ad" font-size="20" font-weight="700">BUILD 0072 MANAGER RUNTIME</text>
+<text x="622" y="416" fill="#f2f7ff" font-size="25">OCP 4.21.x only</text>
+<text x="622" y="450" fill="#f2f7ff" font-size="20">Kubernetes 1.34 · controller-runtime v0.22.5</text>
+<text x="622" y="470" fill="#f0a2ad" font-size="14">OCP 4.22 / Kubernetes 1.35 and OCP 5.x are not supported</text>
+</g>
+<text x="58" y="535" fill="#fbbf24" font-family="Arial" font-size="19">Parser acceptance does not establish vendor support, OpenShift Virtualization availability or product certification.</text>
+<text x="58" y="572" fill="#9fb7d1" font-family="Arial" font-size="17">OCP 4.16–4.20 and 5.x: parser contract only · no manager runtime qualification.</text>
+<text x="58" y="605" fill="#9fb7d1" font-family="Arial" font-size="17">Live OCP 4.21 manager E2E and all platform E2E remain pending.</text>
+</svg>
