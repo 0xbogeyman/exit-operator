@@ -33,7 +33,7 @@ jobs:
           grep -q "proxmox" config/crd/bases/tools.kerketta.org_transfersessions.yaml
           grep -q "proxmox" pkg/providers/catalog.go
           grep -q "proxmox" pkg/release/manifest.go
-          grep -Fq '^[45]\\.[0-9]+\\.[0-9]+$' pkg/ocp/version.go
+          grep -Fq '^[45]\.[0-9]+\.[0-9]+$' pkg/ocp/version.go
           grep -q "ValidateVirtualizationAlignment" pkg/ocp/virtualization.go
           grep -q "sourceVirtualizationVersion" config/crd/bases/tools.kerketta.org_transfersessions.yaml
           grep -q "4.21.24" docs/compatibility-1.0.0-build-0069.md
