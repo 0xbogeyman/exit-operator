@@ -34,4 +34,4 @@ The test requires Kubernetes 1.34 envtest assets provisioned by the Makefile. A 
 
 ## Execution status
 
-The added cases are committed but execution remains pending. Do not claim the suite passed until a workflow run completes with recorded test results.
+The added cases are committed but execution remains pending. Build 0073 Actions run [45880917846](https://github.com/0xbogeyman/exit-operator/actions/runs/45880917846) ended in startup_failure with zero jobs and no job records. Do not claim the suite passed until a workflow run completes with recorded test results.

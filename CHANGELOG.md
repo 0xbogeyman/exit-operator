@@ -6,7 +6,7 @@
 - Added reverse cross-minor rejection coverage for OCP 4.22.x / Virtualization 4.21.x.
 - Asserted successful 4.22 preflight does not enable execution or activation.
 - Added manual workflow_dispatch support and synchronized active Build 0073 release, CI, OLM, image and documentation metadata.
-- Test cases are committed but execution remains pending successful Actions startup.
+- Test cases are committed but execution remains pending; Build 0073 Actions run 45880917846 ended in startup_failure with zero jobs.
 - The 4.22 envtest case is a source-pair contract test, not OCP 4.22 manager-runtime evidence. The manager remains restricted to OCP 4.21.x / Kubernetes 1.34.
 
 ## v1.0.0-build-0072 — Kubernetes 1.34 envtest integration coverage

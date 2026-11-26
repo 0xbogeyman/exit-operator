@@ -62,7 +62,7 @@ The source-version parser and TransferSession CRD schema accept exact numeric Op
 | `4.19.x` | Any numeric patch/z-stream for minor 4.19 | Parser contract only; cluster E2E not run |
 | `4.20.x` | Any numeric patch/z-stream for minor 4.20 | Parser contract only; cluster E2E not run |
 | `4.21.x` | Any numeric patch/z-stream for minor 4.21 | Parser acceptance and 4.21 alignment unit tests; cluster E2E not run |
-| `4.22.x` | Any numeric patch/z-stream for minor 4.22 | Parser acceptance and 4.22 alignment unit tests; cluster E2E not run |
+| `4.22.x` | Any numeric patch/z-stream for minor 4.22 | Parser acceptance and alignment unit tests; Build 0073 envtest case added (execution pending); cluster E2E not run |
 | `5.x.x` | Any numeric minor and patch under major 5 | Parser contract only; no OCP 5.x cluster qualification |
 
 **Version notation:** In `4.16.x` through `4.22.x`, the minor component is fixed and `x` is a wildcard for any numeric patch/z-stream value. `5.x.x` accepts all numeric minor and patch values under major version 5. The implementation contract is strict `major.minor.patch`: inputs such as `4.21`, `v4.21.1`, malformed strings and unsupported major families are not accepted.
