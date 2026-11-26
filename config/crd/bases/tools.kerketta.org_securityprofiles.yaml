@@ -9,7 +9,7 @@ spec:
     plural: securityprofiles
     singular: securityprofile
     kind: SecurityProfile
-    shortNames: [uvsec]
+    shortNames: [exsec]
   versions:
     - name: v1alpha1
       served: true
