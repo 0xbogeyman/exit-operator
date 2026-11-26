@@ -92,7 +92,7 @@ func Lookup(id string) (Pathway, error) {
 // All returns a defensive copy of the complete provider catalog.
 func All() []Pathway {
 	result := make([]Pathway, 0, len(catalog))
-	for _, pathway := range Catalog {
+	for _, pathway := range catalog {
 		pathway.DiskFormats = append([]string(nil), pathway.DiskFormats...)
 		pathway.Stages = append([]string(nil), pathway.Stages...)
 		result = append(result, pathway)
@@ -103,7 +103,7 @@ func All() []Pathway {
 // IDs returns provider identifiers in stable sorted order.
 func IDs() []string {
 	ids := make([]string, 0, len(Catalog))
-	for _, pathway := range Catalog {
+	for _, pathway := range catalog {
 		ids = append(ids, pathway.ID)
 	}
 	sort.Strings(ids)
