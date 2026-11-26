@@ -2,18 +2,20 @@
 
 ## Controlled migration exits from Red Hat OpenShift and Kubernetes
 
-![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0071-2563eb?style=for-the-badge)
+![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0072-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Source versions](https://img.shields.io/badge/source-OCP%204.16%E2%80%934.22%20%7C%205.x-0f766e?style=for-the-badge)
 ![Cluster E2E](https://img.shields.io/badge/cluster%20E2E-pending-f59e0b?style=for-the-badge)
 
 Exit Operator is a provider-neutral Kubernetes/OpenShift workload migration operator. It is designed to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.
 
-> **Evidence status:** Build 0071 adds a controller-runtime manager, namespaced Lease-based leader election, health/readiness probes and a TransferSession preflight reconciler. The manager is pinned to Kubernetes 1.34 libraries and is restricted to OCP 4.21.x; OCP 4.22.x runtime support is planned for a separate dependency/build line. New reconciler and version-guard tests plus the container build are committed but have not yet executed. The reconciler reports `PreflightPassed` only; `ExecutionReady` and `ActivationReady` remain false because provider execution is not implemented. Build 0069's OCP/OpenShift Virtualization 4.21/4.22 alignment unit-test evidence is separate from manager runtime compatibility. Do not interpret parser acceptance or alignment tests as runtime certification.
+> **Evidence status:** Build 0072 adds a Kubernetes 1.34 envtest integration suite for real API-server/etcd reconciliation, CRD status updates and SecurityProfile watch requeue. The suite is wired into `make test` through pinned controller-runtime v0.22.5 setup-envtest assets. Tests are added but not yet executed: Build 0071's latest GitHub Actions run ended in `startup_failure` before any jobs started, and Build 0072 CI is pending. The manager remains restricted to OCP 4.21.x; OCP 4.22.x still requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Live OCP 4.21 cluster qualification and OCP 4.22 runtime qualification remain pending.
 
-**Release:** `1.0.0` · **Build:** `0071` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
+**Release:** `1.0.0` · **Build:** `0072` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
 
 ![Exit Operator architecture](docs/images/architecture.svg)
+
+![Exit Operator envtest validation](docs/images/envtest-validation.svg)
 
 ## Architecture and migration flow
 
@@ -149,6 +151,13 @@ The manager uses Kubernetes Lease leader election, restricts its cache to `exit-
 - Added provider catalog, destination planner and release-manifest tests; isolated package-level harness passed, full repository CI pending.
 - Preserved the Build 0069 OCP/OpenShift Virtualization alignment guard, API group `tools.kerketta.org`, release line `1.0.0` and GNU GPLv3.
 
+## Build 0072 changes
+
+- Added Kubernetes 1.34 envtest integration coverage for CRD-backed reconciliation, status updates, aligned/cross-minor VM preflight and SecurityProfile watch requeue.
+- Added pinned setup-envtest v0.22.5 and Kubernetes 1.34 assets to `make test`; CI runs the suite through `make verify`.
+- Added a generated validation preview and synchronized release, installation, About, OLM and CI metadata.
+- Test execution is pending a successful GitHub Actions run. Envtest is not live OpenShift E2E.
+
 ## Build 0071 changes
 
 - Added a controller-runtime manager with namespaced cache, Lease leader election, liveness/readiness probes, scheme registration and a Kubernetes 1.34 server-version guard for the OCP 4.21 runtime target.
@@ -161,13 +170,13 @@ The manager uses Kubernetes Lease leader election, restricts its cache to `exit-
 
 ## Quick validation
 
-Requires Go 1.27.4 or later for the CI toolchain.
+Requires Go 1.27.4 or later for the CI toolchain. The first `make test` run downloads pinned envtest tooling and Kubernetes 1.34 control-plane binaries.
 
 ```bash
 make verify
 ```
 
-The repository target runs `go test ./...`, `go vet ./...`, builds `./cmd/exit-operator` and checks release manifests. CI additionally builds the manager container image. A successful local execution should be recorded before treating the build as fully verified. It does not replace CRD/OLM validation, cluster integration tests or migration E2E.
+The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and runs `go test ./...`; `make verify` also runs `go vet ./...`, builds `./cmd/exit-operator` and checks release manifests. CI additionally builds the manager container image. A successful execution must be recorded before treating Build 0072 as verified. Envtest does not replace OLM validation, live OCP qualification or migration E2E.
 
 ## Installation and project documentation
 
@@ -176,10 +185,13 @@ The repository target runs `go test ./...`, `go vet ./...`, builds `./cmd/exit-o
 - [Changelog](CHANGELOG.md)
 - [About Exit Operator](ui/about.html)
 - [Build 0070 provider pathways](docs/provider-pathways-1.0.0-build-0070.md)
+- [Build 0072 envtest integration](docs/envtest-1.0.0-build-0072.md)
+- [Build 0072 test status](docs/test-status-1.0.0-build-0072.md)
+- [Build 0072 release manifest](docs/release-manifest-1.0.0-build-0072.md)
+- [Build 0072 release validation checklist](release/validation-checklist-1.0.0-build-0072.md)
 - [Build 0071 controller-runtime implementation](docs/controller-runtime-1.0.0-build-0071.md)
 - [Build 0071 release manifest](docs/release-manifest-1.0.0-build-0071.md)
 - [Build 0071 test status](docs/test-status-1.0.0-build-0071.md)
-- [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md)
 - [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md)
 - [Build 0071 release validation checklist](release/validation-checklist-1.0.0-build-0071.md)
 
@@ -190,7 +202,7 @@ The repository target runs `go test ./...`, `go vet ./...`, builds `./cmd/exit-o
 | Product name | **Exit Operator** |
 | API group | `tools.kerketta.org` |
 | Release line | `1.0.0` |
-| Current build | `0071` |
+| Current build | `0072` |
 | License | GNU GPLv3 |
 
 Copyright © 2026 Ashish K / 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).
