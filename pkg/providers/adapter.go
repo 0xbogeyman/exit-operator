@@ -116,8 +116,8 @@ type Adapter interface {
 	ValidateConnection(context.Context, Connection) error
 	Discover(context.Context, Connection, Scope) (Inventory, error)
 	BuildPlan(context.Context, Inventory, MigrationPlan) (MigrationPlan, error)
-	Stage(context.Context, Connection, MigrationPlan) (Artifact, error)
-	Provision(context.Context, Connection, MigrationPlan, Artifact) (ProvisionedResource, error)
+	Stage(context.Context, Connection, MigrationPlan) ([]Artifact, error)
+	Provision(context.Context, Connection, MigrationPlan, []Artifact) (ProvisionedResource, error)
 	Verify(context.Context, Connection, ProvisionedResource) (Readiness, error)
 	Rollback(context.Context, Connection, ProvisionedResource) error
 }
