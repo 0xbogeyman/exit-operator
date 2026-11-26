@@ -1,7 +1,22 @@
-.PHONY: test vet build manifests verify
+.PHONY: test vet build manifests verify envtest setup-envtest
 
-test:
-	go test ./...
+LOCALBIN ?= bin
+ENVTEST ?= $(LOCALBIN)/setup-envtest
+ENVTEST_VERSION ?= v0.22.5
+ENVTEST_K8S_VERSION ?= 1.34
+
+envtest: $(ENVTEST)
+
+$(ENVTEST):
+	mkdir -p $(LOCALBIN)
+	GOBIN=$(abspath $(LOCALBIN)) go install sigs.k8s.io/controller-runtime/tools/setup-envtest@$(ENVTEST_VERSION)
+
+setup-envtest: envtest
+	@$(ENVTEST) use $(ENVTEST_K8S_VERSION) --bin-dir $(LOCALBIN) -p path
+
+test: setup-envtest
+	@assets="$$($(ENVTEST) use $(ENVTEST_K8S_VERSION) --bin-dir $(LOCALBIN) -p path)"; \
+	KUBEBUILDER_ASSETS="$$assets" go test ./...
 
 vet:
 	go vet ./...
@@ -23,24 +38,28 @@ manifests:
 	grep -q "TransferSessionReconciler" controllers/transfer_session_reconciler.go
 	grep -q "LeaderElectionID" cmd/exit-operator/main.go
 	grep -q "validateKubernetesServerVersion" cmd/exit-operator/main.go
-	grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
-	test -f cmd/exit-operator/main_test.go
-	grep -q "customresourcedefinitions" bundle/manifests/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
+	grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0072.clusterserviceversion.yaml
+	grep -q "customresourcedefinitions" bundle/manifests/exit-operator.v1.0.0-build-0072.clusterserviceversion.yaml
 	grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
 	grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml
 	cmp -s config/crd/bases/tools.kerketta.org_transfersessions.yaml bundle/manifests/tools.kerketta.org_transfersessions.yaml
 	cmp -s config/crd/bases/tools.kerketta.org_securityprofiles.yaml bundle/manifests/tools.kerketta.org_securityprofiles.yaml
+	test -f cmd/exit-operator/main_test.go
+	test -f controllers/transfer_session_envtest_test.go
 	test -f config/manager/manager.yaml
 	test -f Dockerfile
 	test -f pkg/providers/adapter.go
 	test -f bundle/manifests/tools.kerketta.org_transfersessions.yaml
 	test -f bundle/manifests/tools.kerketta.org_securityprofiles.yaml
 	test -f docs/controller-runtime-1.0.0-build-0071.md
-	test -f docs/test-status-1.0.0-build-0071.md
+	test -f docs/envtest-1.0.0-build-0072.md
+	test -f docs/test-status-1.0.0-build-0072.md
 	test -f docs/images/controller-runtime-architecture.svg
-	test -f release/validation-checklist-1.0.0-build-0071.md
+	test -f docs/images/envtest-validation.svg
+	test -f release/validation-checklist-1.0.0-build-0072.md
+	test -f release/history/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
 	test -d release/history
 	test "$$(find bundle/manifests -maxdepth 1 -name '*.clusterserviceversion.yaml' | wc -l)" -eq 1
-	test "$$(cat BUILD_NUMBER)" = "0071"
+	test "$$(cat BUILD_NUMBER)" = "0072"
 
 verify: test vet build manifests
