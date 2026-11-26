@@ -38,7 +38,8 @@ var RequiredPaths = []string{
 	"controllers/transfer_session_reconciler.go",
 	"config/samples/transfersession-v1.0.0-build-0070-proxmox.yaml",
 	"docs/release-manifest-1.0.0-build-0072.md",
-	"release/history", "release/validation-checklist-1.0.0-build-0072.md",
+	"release/history",
+	"release/history/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml", "release/validation-checklist-1.0.0-build-0072.md",
 	"ui/about.html",
 }
 
