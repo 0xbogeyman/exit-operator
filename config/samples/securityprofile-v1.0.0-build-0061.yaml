@@ -1,9 +1,9 @@
 apiVersion: tools.kerketta.org/v1alpha1
 kind: SecurityProfile
-metadata: {name: default, namespace: uveo-system}
+metadata: {name: default, namespace: exit-operator-system}
 spec:
-  operatorServiceAccount: uveo-operator
-  allowedNamespaces: [uveo-system]
+  operatorServiceAccount: exit-operator-controller-manager
+  allowedNamespaces: [exit-operator-system]
   providerSecretRefs: [libvirt-provider, openstack-provider]
   requireRestrictedPodSecurity: true
   requireDefaultDenyNetworkPolicy: true

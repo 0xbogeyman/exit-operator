@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>UVEO Build 0062 — Observability</title>
+<html lang="en"><head><meta charset="utf-8"><title>Exit Operator Build 0062 — Observability</title>
 <style>body{margin:0;background:#07111f;color:#e5eefc;font-family:Inter,system-ui,sans-serif}.wrap{max-width:980px;margin:48px auto;padding:0 28px}.tag{color:#52d7b5;text-transform:uppercase;letter-spacing:.16em;font-size:12px}h1{font-size:42px;margin:10px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#102238;border:1px solid #214262;border-radius:14px;padding:20px}.num{font-size:29px;color:#7db7ff}.ok{color:#52d7b5}code{color:#ffca7a}footer{margin-top:28px;color:#9ab0c7}</style></head>
-<body><main class="wrap"><div class="tag">UVEO · v1.0.0-build-0062</div><h1>Migration observability</h1>
+<body><main class="wrap"><div class="tag">Exit Operator · v1.0.0-build-0062</div><h1>Migration observability</h1>
 <p>Provider-neutral telemetry for controlled exits from Red Hat OpenShift/Kubernetes.</p>
 <section class="grid"><article class="card"><div class="num">Preflight</div><p>Security and compatibility results</p><span class="ok">credential-safe labels</span></article><article class="card"><div class="num">Transfer</div><p>Completed sessions and bytes moved</p><span class="ok">deterministic series</span></article><article class="card"><div class="num">Gates</div><p>Duration and failure telemetry</p><span class="ok">approval remains external</span></article></section>
-<h2>Scrape path</h2><p><code>UVEO registry → /metrics Service → optional ServiceMonitor → Prometheus</code></p>
+<h2>Scrape path</h2><p><code>Exit Operator registry → /metrics Service → optional ServiceMonitor → Prometheus</code></p>
 <footer>Live scraping, alert delivery, retention, and access validation remain target-environment gates.</footer></main></body></html>

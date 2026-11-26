@@ -1,12 +1,12 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: uveo-observability
-  namespace: uveo-system
+  name: exit-operator-observability
+  namespace: exit-operator-system
   labels:
-    app.kubernetes.io/name: uveo-operator
+    app.kubernetes.io/name: exit-operator-controller-manager
 data:
   metrics-address: ":8080"
   metrics-path: "/metrics"
-  required-series: "uveo_migration_preflight_total,uveo_migration_transfers_total,uveo_migration_transfer_bytes_total,uveo_migration_gate_duration_seconds,uveo_migration_failures_total"
-  alerting-note: "Configure alert routing outside UVEO; never expose provider credentials in labels or events."
+  required-series: "exit_operator_migration_preflight_total,exit_operator_migration_transfers_total,exit_operator_migration_transfer_bytes_total,exit_operator_migration_gate_duration_seconds,exit_operator_migration_failures_total"
+  alerting-note: "Configure alert routing outside Exit Operator; never expose provider credentials in labels or events."

@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: uveo-e2e-matrix
-  namespace: uveo-system
+  name: exit-operator-e2e-matrix
+  namespace: exit-operator-system
   labels:
-    app.kubernetes.io/name: uveo-operator
+    app.kubernetes.io/name: exit-operator-controller-manager
 data:
   source: "openshift-kubernetes"
   destinations: "kvm-libvirt,openstack,hyperv,nutanix,aws,azure,gcp"
