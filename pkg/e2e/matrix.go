@@ -20,7 +20,7 @@ type Scenario struct {
 
 func Plan(source string, destinations []string) ([]Scenario, error) {
 	if source != RequiredSource {
-		return nil, fmt.Errorf("unsupported source %q: UVEO accepts only %s", source, RequiredSource)
+		return nil, fmt.Errorf("unsupported source %q: Exit Operator accepts only %s", source, RequiredSource)
 	}
 	allowed := allowedDestinations()
 	seen := map[string]bool{}

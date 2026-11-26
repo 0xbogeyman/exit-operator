@@ -1,10 +1,10 @@
-# UVEO Build 0064 — Upgrade and Rollback Testing
+# Exit Operator Build 0064 — Upgrade and Rollback Testing
 
 Build 0064 adds a deterministic contract for sequential operator upgrades and safe rollback eligibility.
 
 ## Upgrade contract
 
-An upgrade must move exactly one build forward and use a known checkpoint: `prepared`, `validated`, or `activated`. The release parser recognizes the `-build-NNNN` form used by UVEO release metadata.
+An upgrade must move exactly one build forward and use a known checkpoint: `prepared`, `validated`, or `activated`. The release parser recognizes the `-build-NNNN` form used by Exit Operator release metadata.
 
 ## Rollback contract
 

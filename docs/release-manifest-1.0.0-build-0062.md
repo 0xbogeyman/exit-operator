@@ -1,11 +1,11 @@
-# UVEO v1.0.0 Build 0062 Release Manifest
+# Exit Operator v1.0.0 Build 0062 Release Manifest
 
 - Release: `v1.0.0-build-0062`
 - Capability: Observability and Prometheus
 - Source: Red Hat OpenShift/Kubernetes
 - Destinations: KVM/libvirt, OpenStack, Hyper-V, Nutanix, AWS, Azure, GCP
 - API group: `tools.kerketta.org`
-- Runtime namespace: `uveo-system`
+- Runtime namespace: `exit-operator-system`
 
 ## Included
 

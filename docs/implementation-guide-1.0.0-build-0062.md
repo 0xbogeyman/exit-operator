@@ -1,10 +1,10 @@
-# UVEO Build 0062 — Observability and Prometheus
+# Exit Operator Build 0062 — Observability and Prometheus
 
 Build 0062 adds a provider-neutral observability contract to the OpenShift/Kubernetes exit-migration path.
 
 ## Metrics
 
-UVEO exposes deterministic Prometheus text metrics for:
+Exit Operator exposes deterministic Prometheus text metrics for:
 
 - security and compatibility preflight results;
 - completed migration transfers;

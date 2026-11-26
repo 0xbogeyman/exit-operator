@@ -1,4 +1,4 @@
-# UVEO Release-Hardening Checklist — Build 0065
+# Exit Operator Release-Hardening Checklist — Build 0065
 
 ## Repository contract
 

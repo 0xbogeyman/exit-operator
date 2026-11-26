@@ -1,11 +1,11 @@
-# UVEO v1.0.0 Build 0061 — Implementation Guide
+# Exit Operator v1.0.0 Build 0061 — Implementation Guide
 
 Build 0061 establishes security as a mandatory migration preflight. The controller evaluates a `SecurityProfile` before any source fence, destination activation, or provider mutation.
 
 ## Security boundary
 
-1. Resolve the dedicated `uveo-operator` ServiceAccount.
-2. Confirm the session and profile are inside `uveo-system`.
+1. Resolve the dedicated `exit-operator-controller-manager` ServiceAccount.
+2. Confirm the session and profile are inside `exit-operator-system`.
 3. Canonicalize RBAC rules and reject wildcard verbs/resources.
 4. Validate explicit provider Secret references.
 5. Require restricted Pod Security and default-deny NetworkPolicy controls.

@@ -1,11 +1,11 @@
-# Release Manifest — UVEO v1.0.0-build-0061
+# Release Manifest — Exit Operator v1.0.0-build-0061
 
-- Project: UVEO
+- Project: Exit Operator
 - Release: 1.0.0
 - Build: 0061
 - Git tag: `v1.0.0-build-0061`
 - API group: `tools.kerketta.org`
-- Runtime namespace: `uveo-system`
+- Runtime namespace: `exit-operator-system`
 - License: GNU GPLv3
 - Primary focus: Security/RBAC Hardening
 - Default branch: `main`

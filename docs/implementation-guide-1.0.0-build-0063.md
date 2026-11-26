@@ -1,4 +1,4 @@
-# UVEO Build 0063 — Multi-platform Migration E2E Matrix
+# Exit Operator Build 0063 — Multi-platform Migration E2E Matrix
 
 Build 0063 defines the deterministic acceptance matrix for migrations leaving Red Hat OpenShift/Kubernetes.
 
