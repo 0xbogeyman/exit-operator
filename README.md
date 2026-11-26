@@ -98,7 +98,8 @@ Build 0069's OCP/version validation evidence is unchanged. Build 0070 adds provi
 | Patch-version variation on aligned minor | Passed in targeted local harness | Major.minor comparison behavior |
 | Missing/malformed virtualization version for VM session | Passed in targeted local harness | Preflight negative tests |
 | Controller preflight helper tests | Passed in targeted local harness | Not live-cluster execution |
-| Targeted `go vet` | Passed in targeted local harness | Build 0069 packages only |\n| Build 0070 provider catalog, destination planner and release-manifest tests | Passed in isolated Go 1.23.2 harness | Reconstructed package-level harness; not full repository CI |
+| Targeted `go vet` | Passed in targeted local harness | Build 0069 packages only |
+| Build 0070 provider catalog, destination planner and release-manifest tests | Passed in isolated Go 1.23.2 harness | Reconstructed package-level harness; not full repository CI |
 | Full `make verify` / repository-wide tests, vet and build | Pending | No successful full-repository run recorded |
 | CRD/OLM bundle validation | Pending | Must be run before release sign-off |
 | Live OCP 4.21 + Virtualization 4.21 E2E | Not run | Cluster qualification outstanding |
