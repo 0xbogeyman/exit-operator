@@ -54,6 +54,8 @@ manifests:
 	test -f docs/controller-runtime-1.0.0-build-0071.md
 	test -f docs/envtest-1.0.0-build-0072.md
 	test -f docs/test-status-1.0.0-build-0072.md
+	test -f docs/release-manifest-1.0.0-build-0072.md
+	grep -q "DefaultBuild0072" pkg/release/manifest.go
 	test -f docs/images/controller-runtime-architecture.svg
 	test -f docs/images/envtest-validation.svg
 	test -f release/validation-checklist-1.0.0-build-0072.md
