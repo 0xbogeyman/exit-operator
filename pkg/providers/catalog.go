@@ -15,7 +15,9 @@ const (
 	KindPublicCloud  Kind = "public-cloud"
 )
 
-// Pathway is the ordered integration contract for a destination.
+// Pathway is the ordered integration contract for a destination. DiskFormats are
+// interchange formats handled by the adapter's import/conversion path; they do not
+// assert that every destination API accepts each format natively.
 type Pathway struct {
 	ID           string
 	Name         string
@@ -25,7 +27,7 @@ type Pathway struct {
 	Stages       []string
 }
 
-// Catalog is the canonical destination pathway catalog.
+// catalog is the canonical destination pathway catalog.
 // Consumers should use Lookup, All or IDs to avoid mutating the registry.
 var catalog = []Pathway{
 	{
