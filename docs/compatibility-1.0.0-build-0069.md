@@ -21,6 +21,23 @@ Official references:
 3. [Red Hat OpenShift Container Platform 4.22 — Updating OpenShift Virtualization](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/observability/virtualization/support)
 4. [Red Hat OpenShift Operator Life Cycles](https://access.redhat.com/support/policy/updates/openshift_operators)
 
+## Accepted OpenShift source-version streams
+
+The source-version parser and CRD schema accept the following numeric version ranges. In `4.16.x` through `4.22.x`, `x` means any numeric patch/z-stream value for that fixed minor. `5.x.x` means any numeric minor and patch under major 5.
+
+| OCP stream | Parser result | Build 0069 cluster qualification |
+|---|---|---|
+| `4.16.x` | Accepted | Not run |
+| `4.17.x` | Accepted | Not run; Red Hat lifecycle marks 4.17 EOL |
+| `4.18.x` | Accepted | Not run |
+| `4.19.x` | Accepted | Not run |
+| `4.20.x` | Accepted | Not run |
+| `4.21.x` | Accepted | Matching 4.21.x alignment unit tests only; cluster E2E not run |
+| `4.22.x` | Accepted | Matching 4.22.x alignment unit tests only; cluster E2E not run |
+| `5.x.x` | Accepted | Parser only; no cluster qualification |
+
+This is a parser acceptance matrix, not a vendor support matrix. Red Hat support phase, EUS eligibility and OpenShift Virtualization availability vary by stream and must be checked against the current [Red Hat lifecycle policy](https://access.redhat.com/support/policy/updates/openshift_operators) and the product documentation for that exact minor release.
+
 ## Compatibility matrix
 
 | OCP source | OpenShift Virtualization version | Red Hat minor alignment | Exit Operator Build 0069 gate |
