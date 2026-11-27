@@ -2,19 +2,6 @@
 
 ## Controlled migration exits from Red Hat OpenShift and Kubernetes
 
-### Project
-
-| Property | Value |
-|---|---|
-| Product name | **Exit Operator** |
-| API group | `tools.kerketta.org` |
-| Release line | `1.0.0` |
-| Current build | `0073` |
-| License | GNU GPLv3 |
-
-Copyright © 2026 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).
-
-
 ![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0073-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Source versions](https://img.shields.io/badge/source-OCP%204.16%E2%80%934.22%20%7C%205.x-0f766e?style=for-the-badge)
