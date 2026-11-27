@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exit Operator — Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#102238;--panel2:#0b1a2e;--line:#214262;--text:#e5eefc;--muted:#9ab0c7;--blue:#7db7ff;--teal:#52d7b5;--warn:#ffca7a;--bad:#ff8d8d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#07111f,#0a1728);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:34px 24px 60px}
+.top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap}.brand{color:var(--blue);font-size:25px;font-weight:800}.muted{color:var(--muted)}h1{font-size:36px;line-height:1.15;margin:30px 0 8px}h2{font-size:18px;margin:0 0 12px}.sub{max-width:790px;color:var(--muted);margin:0}.badge{border:1px solid #2d568b;border-radius:999px;padding:7px 12px;color:#9bc1ff}.notice{margin-top:22px;border:1px solid #725b2d;border-left:4px solid var(--warn);border-radius:12px;background:#211d16;color:#f1d49d;padding:13px 16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.toolbar input{min-width:380px;flex:1;background:#081726;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px}.toolbar button{background:#1c5c82;border:0;border-radius:8px;color:#fff;padding:10px 15px;cursor:pointer}.toolbar button.secondary{background:#19334d}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.value{font-size:30px;font-weight:750;color:var(--blue);margin-top:5px}.state{margin-top:8px;color:var(--muted)}.ok{color:var(--teal)}.pending{color:var(--warn)}.bad{color:var(--bad)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.wide{margin-top:18px}.list{display:grid;gap:10px}.row{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #1b3856;padding:10px 0}.row:last-child{border-bottom:0}.status{font-weight:700}.status.ok{color:var(--teal)}.status.pending{color:var(--warn)}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #1b3856;padding:10px 7px;color:var(--muted)}th{color:var(--text);font-weight:600}.empty{color:var(--muted);padding:10px 0}footer{margin-top:22px;color:#7189a1;font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}@media(max-width:520px){.grid{grid-template-columns:1fr}.toolbar input{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <div><div class="brand">Exit Operator <span class="muted">/ Migration Dashboard</span></div><h1>Operational status</h1><p class="sub">A read-only dashboard for the operator's Prometheus metrics. It never starts, approves, powers on, fences, or retires a workload.</p></div>
+  <div class="badge">Build 0073 · OCP 4.21.x</div>
+</header>
+<div id="notice" class="notice">Metrics are not connected. Enter a reachable Prometheus-compatible <code>/metrics</code> endpoint, or use the documented port-forward command.</div>
+<div class="toolbar"><input id="endpoint" type="url" placeholder="http://localhost:8080/metrics" aria-label="Metrics endpoint"><button id="connect">Connect</button><button id="clear" class="secondary">Clear</button></div>
+<section class="grid">
+  <article class="card"><div class="label">Preflight observations</div><div id="preflight" class="value">—</div><div class="state">Prometheus counter</div></article>
+  <article class="card"><div class="label">Transfers observed</div><div id="transfers" class="value">—</div><div class="state">Prometheus counter</div></article>
+  <article class="card"><div class="label">Bytes observed</div><div id="bytes" class="value">—</div><div class="state">Prometheus counter</div></article>
+  <article class="card"><div class="label">Failures observed</div><div id="failures" class="value">—</div><div class="state">Prometheus counter</div></article>
+</section>
+<section class="two">
+  <article class="card"><h2>Safety gates</h2><div class="list"><div class="row"><span>Source and version preflight</span><span id="gate-preflight" class="status pending">UNKNOWN</span></div><div class="row"><span>SecurityProfile policy</span><span id="gate-security" class="status pending">UNKNOWN</span></div><div class="row"><span>Execution readiness</span><span class="status pending">DISABLED</span></div><div class="row"><span>Activation readiness</span><span class="status pending">DISABLED</span></div></div></article>
+  <article class="card"><h2>Connection contract</h2><p class="muted">The page reads only the metrics text exposition. It does not send Kubernetes credentials, Secrets, tokens, or workload data.</p><p class="muted">For a cluster-local manager, serve this page through an approved dashboard host or port-forward the metrics Service.</p></article>
+</section>
+<section class="card wide"><h2>Metric sample</h2><table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody id="metricRows"><tr><td colspan="2" class="empty">Connect to populate metrics.</td></tr></tbody></table></section>
+<footer>Dashboard status is observational only. Build 0073 does not claim live migration execution, destination readiness, approval, activation, rollback, or production qualification.</footer>
+</main>
+<script>
+const names={preflight:"exit_operator_migration_preflight_total",transfers:"exit_operator_migration_transfers_total",bytes:"exit_operator_migration_transfer_bytes_total",failures:"exit_operator_migration_failures_total"};
+const $=id=>document.getElementById(id);
+const stored=localStorage.getItem("exit-operator-metrics-endpoint");
+if(stored)$("endpoint").value=stored;
+function parse(text,name){const re=new RegExp("^"+name+"(?:\\{[^}]*\\})?\\s+([0-9.eE+-]+)$","m");const m=text.match(re);return m?Number(m[1]):null}
+function format(n){return n===null?"—":new Intl.NumberFormat().format(n)}
+function setGate(id,ok){const el=$(id);el.textContent=ok?"OBSERVED":"UNKNOWN";el.className="status "+(ok?"ok":"pending")}
+function render(text,url){const values={};for(const [k,n] of Object.entries(names))values[k]=parse(text,n);$("preflight").textContent=format(values.preflight);$("transfers").textContent=format(values.transfers);$("bytes").textContent=format(values.bytes);$("failures").textContent=format(values.failures);setGate("gate-preflight",values.preflight!==null);setGate("gate-security",text.includes("security"));const rows=Object.entries(names).map(([k,n])=>"<tr><td><code>"+n+"</code></td><td>"+format(values[k])+"</td></tr>").join("");$("metricRows").innerHTML=rows;$("notice").textContent="Connected to "+url+" · read-only metrics view";$("notice").className="notice ok"}
+async function connect(){const url=$("endpoint").value.trim();if(!url){$("notice").textContent="Enter a metrics endpoint first.";return}localStorage.setItem("exit-operator-metrics-endpoint",url);try{const res=await fetch(url,{headers:{Accept:"text/plain"}});if(!res.ok)throw new Error("HTTP "+res.status);render(await res.text(),url)}catch(err){$("notice").textContent="Unable to read metrics: "+err.message+". Check reachability and CORS/port-forward configuration."; $("notice").className="notice"}}
+$("connect").addEventListener("click",connect);$("clear").addEventListener("click",()=>{localStorage.removeItem("exit-operator-metrics-endpoint");$("endpoint").value="";location.reload()});
+</script>
+</body>
+</html>
