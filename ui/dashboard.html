@@ -3,49 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Exit Operator — Dashboard</title>
+<title>Exit Operator — Migration Dashboard</title>
 <style>
 :root{color-scheme:dark;--bg:#07111f;--panel:#102238;--panel2:#0b1a2e;--line:#214262;--text:#e5eefc;--muted:#9ab0c7;--blue:#7db7ff;--teal:#52d7b5;--warn:#ffca7a;--bad:#ff8d8d}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#07111f,#0a1728);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:34px 24px 60px}
-.top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap}.brand{color:var(--blue);font-size:25px;font-weight:800}.muted{color:var(--muted)}h1{font-size:36px;line-height:1.15;margin:30px 0 8px}h2{font-size:18px;margin:0 0 12px}.sub{max-width:790px;color:var(--muted);margin:0}.badge{border:1px solid #2d568b;border-radius:999px;padding:7px 12px;color:#9bc1ff}.notice{margin-top:22px;border:1px solid #725b2d;border-left:4px solid var(--warn);border-radius:12px;background:#211d16;color:#f1d49d;padding:13px 16px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.toolbar input{min-width:380px;flex:1;background:#081726;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px}.toolbar button{background:#1c5c82;border:0;border-radius:8px;color:#fff;padding:10px 15px;cursor:pointer}.toolbar button.secondary{background:#19334d}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.value{font-size:30px;font-weight:750;color:var(--blue);margin-top:5px}.state{margin-top:8px;color:var(--muted)}.ok{color:var(--teal)}.pending{color:var(--warn)}.bad{color:var(--bad)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.wide{margin-top:18px}.list{display:grid;gap:10px}.row{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #1b3856;padding:10px 0}.row:last-child{border-bottom:0}.status{font-weight:700}.status.ok{color:var(--teal)}.status.pending{color:var(--warn)}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #1b3856;padding:10px 7px;color:var(--muted)}th{color:var(--text);font-weight:600}.empty{color:var(--muted);padding:10px 0}footer{margin-top:22px;color:#7189a1;font-size:12px}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}@media(max-width:520px){.grid{grid-template-columns:1fr}.toolbar input{min-width:0;width:100%}}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#07111f,#0a1728);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:30px 24px 60px}
+.top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap}.brand{color:var(--blue);font-size:25px;font-weight:800}.muted{color:var(--muted)}h1{font-size:36px;line-height:1.15;margin:28px 0 8px}h2{font-size:18px;margin:0 0 12px}.sub{max-width:800px;color:var(--muted);margin:0}.badge{border:1px solid #2d568b;border-radius:999px;padding:7px 12px;color:#9bc1ff}.notice{margin-top:20px;border:1px solid #725b2d;border-left:4px solid var(--warn);border-radius:12px;background:#211d16;color:#f1d49d;padding:12px 15px}.notice.ok{border-color:#17665d;border-left-color:var(--teal);background:#102b2b;color:#9af2df}.notice.bad{border-color:#733b47;border-left-color:var(--bad);background:#2b161d;color:#ffb3b3}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}.tabs button{background:#142b43;border:1px solid var(--line);border-radius:8px;color:var(--muted);padding:10px 15px;cursor:pointer}.tabs button.active{background:#1c5c82;color:#fff;border-color:#4c99c7}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.value{font-size:30px;font-weight:750;color:var(--blue);margin-top:5px}.state{margin-top:8px;color:var(--muted)}.ok{color:var(--teal)}.pending{color:var(--warn)}.bad{color:var(--bad)}.wide{margin-top:16px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.toolbar button{background:#1c5c82;border:0;border-radius:8px;color:#fff;padding:9px 14px;cursor:pointer}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #1b3856;padding:11px 8px;color:var(--muted);vertical-align:top}th{color:var(--text);font-weight:600}.pill{display:inline-block;border:1px solid #31516f;border-radius:999px;padding:3px 8px;font-size:12px}.pill.ok{border-color:#17665d}.pill.warn{border-color:#725b2d}.empty{color:var(--muted);padding:20px 0}.details{font-size:12px;color:#7891a9;margin-top:4px}.list{display:grid;gap:10px}.row{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #1b3856;padding:10px 0}.row:last-child{border-bottom:0}.provider-stage{font-size:12px;color:#7891a9;max-width:560px}footer{margin-top:22px;color:#7189a1;font-size:12px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.grid{grid-template-columns:1fr}main{padding:24px 14px}}
 </style>
 </head>
 <body>
 <main>
 <header class="top">
-  <div><div class="brand">Exit Operator <span class="muted">/ Migration Dashboard</span></div><h1>Operational status</h1><p class="sub">A read-only dashboard for the operator's Prometheus metrics. It never starts, approves, powers on, fences, or retires a workload.</p></div>
+  <div><div class="brand">Exit Operator <span class="muted">/ Migration Dashboard</span></div><h1>Operational overview</h1><p class="sub">Live, read-only status for TransferSessions and destination pathways. The dashboard never starts, approves, cancels, activates, rolls back, or retires a workload.</p></div>
   <div class="badge">Build 0073 · OCP 4.21.x</div>
 </header>
-<div id="notice" class="notice">Metrics are not connected. Enter a reachable Prometheus-compatible <code>/metrics</code> endpoint, or use the documented port-forward command.</div>
-<div class="toolbar"><input id="endpoint" type="url" placeholder="http://localhost:8080/metrics" aria-label="Metrics endpoint"><button id="connect">Connect</button><button id="clear" class="secondary">Clear</button></div>
-<section class="grid">
-  <article class="card"><div class="label">Preflight observations</div><div id="preflight" class="value">—</div><div class="state">Prometheus counter</div></article>
-  <article class="card"><div class="label">Transfers observed</div><div id="transfers" class="value">—</div><div class="state">Prometheus counter</div></article>
-  <article class="card"><div class="label">Bytes observed</div><div id="bytes" class="value">—</div><div class="state">Prometheus counter</div></article>
-  <article class="card"><div class="label">Failures observed</div><div id="failures" class="value">—</div><div class="state">Prometheus counter</div></article>
+<div id="notice" class="notice">Connecting to the in-cluster dashboard API…</div>
+<nav class="tabs" aria-label="Dashboard sections">
+  <button class="active" data-view="overview">Overview</button><button data-view="plans">Migration plans</button><button data-view="providers">Providers</button><button data-view="mappings">Mappings</button>
+</nav>
+<section id="overview" class="view active">
+  <div class="grid">
+    <article class="card"><div class="label">TransferSessions</div><div id="total" class="value">—</div><div class="state">observed in operator namespace</div></article>
+    <article class="card"><div class="label">Preflight passed</div><div id="passed" class="value">—</div><div class="state ok">status.phase = PreflightPassed</div></article>
+    <article class="card"><div class="label">Blocked</div><div id="blocked" class="value">—</div><div class="state pending">status.phase = Blocked</div></article>
+    <article class="card"><div class="label">Actions available</div><div class="value pending">NONE</div><div class="state">execution boundary enforced</div></article>
+  </div>
+  <div class="card wide"><h2>Safety gates</h2><div class="list"><div class="row"><span>Source/version and destination preflight</span><span class="status ok">OBSERVED</span></div><div class="row"><span>SecurityProfile evaluation</span><span class="status ok">OBSERVED</span></div><div class="row"><span>Provider execution</span><span class="status pending">NOT IMPLEMENTED</span></div><div class="row"><span>Destination readiness and activation</span><span class="status pending">NOT IMPLEMENTED</span></div></div></div>
+  <div class="card wide"><h2>Evidence boundary</h2><p id="boundary" class="muted">Loading…</p><p id="updated" class="details"></p></div>
 </section>
-<section class="two">
-  <article class="card"><h2>Safety gates</h2><div class="list"><div class="row"><span>Source and version preflight</span><span id="gate-preflight" class="status pending">UNKNOWN</span></div><div class="row"><span>SecurityProfile policy</span><span id="gate-security" class="status pending">UNKNOWN</span></div><div class="row"><span>Execution readiness</span><span class="status pending">DISABLED</span></div><div class="row"><span>Activation readiness</span><span class="status pending">DISABLED</span></div></div></article>
-  <article class="card"><h2>Connection contract</h2><p class="muted">The page reads only the metrics text exposition. It does not send Kubernetes credentials, Secrets, tokens, or workload data.</p><p class="muted">For a cluster-local manager, serve this page through an approved dashboard host or port-forward the metrics Service.</p></article>
+<section id="plans" class="view">
+  <div class="toolbar"><h2>Migration plans</h2><button id="refreshPlans">Refresh</button></div>
+  <div class="card"><table><thead><tr><th>Name</th><th>Source</th><th>Destination</th><th>Phase</th><th>Approval</th><th>Conditions</th></tr></thead><tbody id="plansRows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
 </section>
-<section class="card wide"><h2>Metric sample</h2><table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody id="metricRows"><tr><td colspan="2" class="empty">Connect to populate metrics.</td></tr></tbody></table></section>
-<footer>Dashboard status is observational only. Build 0073 does not claim live migration execution, destination readiness, approval, activation, rollback, or production qualification.</footer>
+<section id="providers" class="view">
+  <div class="toolbar"><h2>Providers</h2><button id="refreshProviders">Refresh</button></div>
+  <div class="card"><table><thead><tr><th>Provider</th><th>Control plane</th><th>Status</th><th>Pathway stages</th></tr></thead><tbody id="providerRows"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
+</section>
+<section id="mappings" class="view">
+  <div class="card"><h2>Mappings</h2><p class="muted">No Mapping CRD or mapping API exists in the current Exit Operator release. This view is intentionally explicit rather than showing fabricated source-to-target network or storage mappings.</p><p class="details">Next backend gate: define versioned mapping resources, validation, RBAC, status conditions, and provider-specific storage/network discovery.</p></div>
+</section>
+<footer>Read-only dashboard API. Build 0073 does not claim live provider execution, VM-level progress, migration cancellation, cutover, rollback, or production qualification.</footer>
 </main>
 <script>
-const names={preflight:"exit_operator_migration_preflight_total",transfers:"exit_operator_migration_transfers_total",bytes:"exit_operator_migration_transfer_bytes_total",failures:"exit_operator_migration_failures_total"};
 const $=id=>document.getElementById(id);
-const stored=localStorage.getItem("exit-operator-metrics-endpoint");
-if(stored)$("endpoint").value=stored;
-function parse(text,name){const re=new RegExp("^"+name+"(?:\\{[^}]*\\})?\\s+([0-9.eE+-]+)$","m");const m=text.match(re);return m?Number(m[1]):null}
-function format(n){return n===null?"—":new Intl.NumberFormat().format(n)}
-function setGate(id,ok){const el=$(id);el.textContent=ok?"OBSERVED":"UNKNOWN";el.className="status "+(ok?"ok":"pending")}
-function render(text,url){const values={};for(const [k,n] of Object.entries(names))values[k]=parse(text,n);$("preflight").textContent=format(values.preflight);$("transfers").textContent=format(values.transfers);$("bytes").textContent=format(values.bytes);$("failures").textContent=format(values.failures);setGate("gate-preflight",values.preflight!==null);setGate("gate-security",text.includes("security"));const rows=Object.entries(names).map(([k,n])=>"<tr><td><code>"+n+"</code></td><td>"+format(values[k])+"</td></tr>").join("");$("metricRows").innerHTML=rows;$("notice").textContent="Connected to "+url+" · read-only metrics view";$("notice").className="notice ok"}
-async function connect(){const url=$("endpoint").value.trim();if(!url){$("notice").textContent="Enter a metrics endpoint first.";return}localStorage.setItem("exit-operator-metrics-endpoint",url);try{const res=await fetch(url,{headers:{Accept:"text/plain"}});if(!res.ok)throw new Error("HTTP "+res.status);render(await res.text(),url)}catch(err){$("notice").textContent="Unable to read metrics: "+err.message+". Check reachability and CORS/port-forward configuration."; $("notice").className="notice"}}
-$("connect").addEventListener("click",connect);$("clear").addEventListener("click",()=>{localStorage.removeItem("exit-operator-metrics-endpoint");$("endpoint").value="";location.reload()});
+async function get(path){const response=await fetch(path,{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("HTTP "+response.status);return response.json()}
+function esc(value){return String(value??"").replace(/[&<>"']/g,character=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[character]))}
+function setNotice(message,state){$("notice").textContent=message;$("notice").className="notice"+(state?" "+state:"")}
+function phasePill(phase){const safe=esc(phase||"Unknown");const kind=phase==="PreflightPassed"?"ok":phase==="Blocked"?"warn":"";return "<span class=\"pill "+kind+"\">"+safe+"</span>"}
+function renderPlans(items){if(!items.length){$("plansRows").innerHTML="<tr><td colspan=\"6\" class=\"empty\">No TransferSessions found.</td></tr>";return}$("plansRows").innerHTML=items.map(item=>{const conditions=Array.isArray(item.conditions)?item.conditions:[];const conditionText=conditions.map(c=>esc(c.type)+": "+esc(c.status)).join("<br>")||"—";return "<tr><td><strong>"+esc(item.name)+"</strong><div class=\"details\">"+esc(item.namespace)+"</div></td><td>"+esc(item.sourceProvider)+"<div class=\"details\">"+esc(item.sourceVersion)+"</div></td><td>"+esc(item.destinationProvider)+"</td><td>"+phasePill(item.phase)+"</td><td>"+(item.approved?"APPROVED":"NOT APPROVED")+"</td><td>"+conditionText+"</td></tr>"}).join("")}
+function renderProviders(items){$("providerRows").innerHTML=items.map(item=>"<tr><td><strong>"+esc(item.name)+"</strong><div class=\"details\">"+esc(item.id)+" · "+esc(item.kind)+"</div></td><td>"+esc(item.controlPlane)+"</td><td><span class=\"pill warn\">PATHWAY ONLY</span></td><td class=\"provider-stage\">"+esc((item.stages||[]).join(" → "))+"</td></tr>").join("")}
+async function refresh(){try{const overview=await get("/api/v1/overview");$("total").textContent=overview.totalSessions;$("passed").textContent=overview.preflightPassed;$("blocked").textContent=overview.blocked;$("boundary").textContent=overview.evidenceBoundary;$("updated").textContent="Last updated: "+new Date(overview.generatedAt).toLocaleString();const plans=await get("/api/v1/transfer-sessions");renderPlans(plans.items||[]);const providers=await get("/api/v1/providers");renderProviders(providers.items||[]);setNotice("Connected to the Exit Operator dashboard API.","ok")}catch(error){setNotice("Dashboard API unavailable: "+error.message+". Serve this page from the operator dashboard endpoint or verify the in-cluster route.","bad")}}
+document.querySelectorAll(".tabs button").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(item=>item.classList.remove("active"));document.querySelectorAll(".view").forEach(item=>item.classList.remove("active"));button.classList.add("active");$(button.dataset.view).classList.add("active")}));
+$("refreshPlans").addEventListener("click",refresh);$("refreshProviders").addEventListener("click",refresh);refresh();setInterval(refresh,30000);
 </script>
 </body>
 </html>
