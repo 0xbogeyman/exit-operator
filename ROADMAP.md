@@ -5,7 +5,7 @@
 
 ## Dashboard work in progress
 
-The first usable dashboard surface is being built as a read-only static page that reads the operator's Prometheus endpoint. It deliberately starts disconnected and cannot approve, execute, activate, roll back or retire workloads. Next dashboard gates are internal hosting/route integration, authenticated metrics access, live TransferSession status views and browser/E2E validation.
+The first usable dashboard surface now has a manager-served read-only API and embedded UI. It provides live Overview, TransferSession/Migration Plan and provider pathway views, while deliberately keeping approval, execution, activation, rollback and retirement unavailable. Next dashboard gates are authenticated OpenShift Console integration, versioned Provider/Mapping resources, provider connection tests, per-VM progress resources and browser/E2E validation.
 
 ## OpenShift source and OpenShift Virtualization compatibility
 
