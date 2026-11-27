@@ -21,11 +21,11 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 	session.SetNamespace("exit-operator-system")
 	session.SetName("demo")
 	session.Object["spec"] = map[string]interface{}{
-		"sourceProvider": "openshift-kubernetes",
-		"sourceVersion": "4.21.9",
+		"sourceProvider":      "openshift-kubernetes",
+		"sourceVersion":       "4.21.9",
 		"destinationProvider": "vmware-vsphere",
-		"securityProfile": "default",
-		"approved": false,
+		"securityProfile":     "default",
+		"approved":            false,
 	}
 	session.Object["status"] = map[string]interface{}{
 		"phase": "PreflightPassed",
