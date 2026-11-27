@@ -178,6 +178,12 @@ make verify
 
 The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and runs `go test ./...`; `make verify` also runs `go vet ./...`, builds `./cmd/exit-operator` and checks release manifests. CI additionally builds the manager container image. A successful execution must be recorded before treating Build 0073 as verified. Envtest does not replace OLM validation, live OCP qualification or migration E2E.
 
+## Dashboard preview (work in progress)
+
+- Added a read-only browser dashboard at [ui/dashboard.html](ui/dashboard.html) for the operator Prometheus metrics endpoint.
+- The dashboard starts disconnected, requires an explicitly supplied endpoint, and keeps execution/activation disabled in the UI.
+- Usage and evidence boundaries are documented in [dashboard guidance](docs/dashboard-1.0.0-build-0074.md).
+
 ## Installation and project documentation
 
 - [Installation and operational guidance](INSTALLATION_AND_GUIDANCE.md)
