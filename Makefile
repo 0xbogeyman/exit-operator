@@ -47,6 +47,10 @@ manifests:
 	test -f cmd/exit-operator/main_test.go
 	test -f controllers/transfer_session_envtest_test.go
 	test -f config/manager/manager.yaml
+	test -f config/dashboard/service.yaml
+	test -f pkg/dashboard/server.go
+	test -f pkg/dashboard/server_test.go
+	grep -q "dashboard-bind-address" cmd/exit-operator/main.go
 	test -f Dockerfile
 	test -f pkg/providers/adapter.go
 	test -f bundle/manifests/tools.kerketta.org_transfersessions.yaml
