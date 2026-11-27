@@ -1,5 +1,5 @@
 # Historical checksum manifest
 
-Previously committed checksum entries covered Build 0061 and are retired. They are not checksums for Build 0071. Generate SHA-256 sums from the final immutable release archive and published artifacts during the signed release process; do not infer artifact integrity from this placeholder.
+Previously committed checksum entries covered Build 0061 and are retired. They are not checksums for the current Build 0073 artifacts. Generate SHA-256 sums from the final immutable release archive and published artifacts during the signed release process; do not infer artifact integrity from this placeholder.
 
-Current release manifest: ../docs/release-manifest-1.0.0-build-0071.md
+Current release manifest: ../docs/release-manifest-1.0.0-build-0073.md
