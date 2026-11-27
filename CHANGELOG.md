@@ -2,9 +2,11 @@
 
 ## Unreleased — Read-only dashboard preview
 
-- Added `ui/dashboard.html`, a self-contained browser dashboard for the Prometheus metrics endpoint.
-- Added an explicit disconnected state and documented that the dashboard is observational only; it does not approve or execute migrations.
-- Added port-forward and endpoint usage guidance in `docs/dashboard-1.0.0-build-0074.md`.
+- Added a live, read-only MTV-style dashboard server with Overview, Migration Plans, Providers and explicit unavailable Mappings views.
+- Added manager JSON endpoints backed by live TransferSessions and the provider pathway catalog.
+- Added a dashboard Service, deployment port, embedded UI asset and OpenShift Console ingress allowance.
+- Kept all mutation actions disabled because provider execution, per-VM progress and activation are not implemented.
+- Documented port-forward usage and evidence boundaries in `docs/dashboard-1.0.0-build-0074.md`.
 
 ## v1.0.0-build-0073 — Expanded OpenShift Virtualization envtest coverage
 
