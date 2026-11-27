@@ -1,6 +1,6 @@
 # Exit Operator
 
-## Controlled migration exits from Red Hat OpenShift and Kubernetes
+## Controlled migration from Red Hat OpenShift and Kubernetes
 
 ![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0073-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
