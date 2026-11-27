@@ -161,3 +161,16 @@ Export required custom resources before deleting CRDs. Removing a CRD also remov
 ## Build 0073 test evidence
 
 The envtest suite is committed but execution is temporarily deferred: The confirmed manual runs [45885046914](https://github.com/0xbogeyman/exit-operator/actions/runs/45885046914) and [45884932478](https://github.com/0xbogeyman/exit-operator/actions/runs/45884932478), plus subsequent push runs [46016351503](https://github.com/0xbogeyman/exit-operator/actions/runs/46016351503), [46016451151](https://github.com/0xbogeyman/exit-operator/actions/runs/46016451151), [46016549230](https://github.com/0xbogeyman/exit-operator/actions/runs/46016549230) and [46027836373](https://github.com/0xbogeyman/exit-operator/actions/runs/46027836373), plus latest push run [46047536223](https://github.com/0xbogeyman/exit-operator/actions/runs/46047536223), all ended in `startup_failure` with zero jobs; no workflow step executed. The runs have no job records, so no tests executed. Do not treat the presence of test code or Kubernetes 1.34 dependency alignment as a passing test result. Live OCP 4.21.x / OpenShift Virtualization 4.21.x validation remains pending; Build 0073 is not compatible with the OCP 4.22.x Kubernetes 1.35 manager runtime.
+
+
+## Dashboard (work in progress)
+
+The manager includes a read-only dashboard API and embedded UI on port 8082. The deployment manifest enables the dashboard and creates the internal Service exit-operator-dashboard.
+
+For a development cluster:
+
+    kubectl -n exit-operator-system port-forward service/exit-operator-dashboard 8082:8082
+
+Then open http://localhost:8082/. The dashboard lists live TransferSessions, preflight phases and provider pathways. Provider entries are marked pathway-only until an adapter is implemented.
+
+The dashboard has no mutation endpoints and does not accept browser Kubernetes credentials. Do not expose the Service publicly without the organization's authenticated OpenShift Console or reverse-proxy boundary. Dashboard visibility is not evidence of migration execution, VM-level progress, cutover, rollback or production qualification.
