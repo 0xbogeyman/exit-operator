@@ -3,6 +3,10 @@
 **Current release:** v1.0.0-build-0073  
 **API group:** `tools.kerketta.org`
 
+## Dashboard work in progress
+
+The first usable dashboard surface is being built as a read-only static page that reads the operator's Prometheus endpoint. It deliberately starts disconnected and cannot approve, execute, activate, roll back or retire workloads. Next dashboard gates are internal hosting/route integration, authenticated metrics access, live TransferSession status views and browser/E2E validation.
+
 ## OpenShift source and OpenShift Virtualization compatibility
 
 | OCP source | OpenShift Virtualization | Red Hat platform alignment | Exit Operator evidence |
