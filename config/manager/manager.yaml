@@ -34,6 +34,7 @@ spec:
             - --metrics-bind-address=:8080
             - --health-probe-bind-address=:8081
             - --leader-elect=true
+            - --dashboard-bind-address=:8082
           env:
             - name: POD_NAMESPACE
               valueFrom:
@@ -45,6 +46,9 @@ spec:
               protocol: TCP
             - name: health
               containerPort: 8081
+              protocol: TCP
+            - name: dashboard
+              containerPort: 8082
               protocol: TCP
           livenessProbe:
             httpGet:
