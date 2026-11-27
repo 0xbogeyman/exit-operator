@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Read-only dashboard preview
+
+- Added `ui/dashboard.html`, a self-contained browser dashboard for the Prometheus metrics endpoint.
+- Added an explicit disconnected state and documented that the dashboard is observational only; it does not approve or execute migrations.
+- Added port-forward and endpoint usage guidance in `docs/dashboard-1.0.0-build-0074.md`.
+
 ## v1.0.0-build-0073 — Expanded OpenShift Virtualization envtest coverage
 
 - Added aligned OCP 4.22.x / OpenShift Virtualization 4.22.x preflight coverage to the Kubernetes 1.34 envtest suite.
