@@ -180,8 +180,9 @@ The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and
 
 ## Dashboard preview (work in progress)
 
-- Added a read-only browser dashboard at [ui/dashboard.html](ui/dashboard.html) for the operator Prometheus metrics endpoint.
-- The dashboard starts disconnected, requires an explicitly supplied endpoint, and keeps execution/activation disabled in the UI.
+- Added a read-only MTV-style dashboard at [ui/dashboard.html](ui/dashboard.html), served by the manager on port 8082 when enabled.
+- Added live Overview, Migration Plans and Providers API views backed by TransferSessions and the provider pathway catalog.
+- The dashboard has no mutation endpoints; provider pathways remain explicitly marked pathway-only.
 - Usage and evidence boundaries are documented in [dashboard guidance](docs/dashboard-1.0.0-build-0074.md).
 
 ## Installation and project documentation
