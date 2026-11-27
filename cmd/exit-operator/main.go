@@ -31,10 +31,12 @@ func run() error {
 	var metricsAddress string
 	var healthAddress string
 	var leaderElection bool
+	var dashboardAddress string
 
 	flag.StringVar(&metricsAddress, "metrics-bind-address", ":8080", "Address for the metrics endpoint; use 0 to disable.")
 	flag.StringVar(&healthAddress, "health-probe-bind-address", ":8081", "Address for health and readiness probes.")
 	flag.BoolVar(&leaderElection, "leader-elect", true, "Enable leader election using a Kubernetes Lease.")
+	flag.StringVar(&dashboardAddress, "dashboard-bind-address", ":8082", "Address for the read-only dashboard API; use 0 to disable.")
 	flag.Parse()
 
 	ctrl.SetLogger(zap.New(zap.UseDevMode(true)))
@@ -83,6 +85,12 @@ func run() error {
 	reconciler := &controllers.TransferSessionReconciler{Client: manager.GetClient()}
 	if err := reconciler.SetupWithManager(manager); err != nil {
 		return fmt.Errorf("register TransferSession reconciler: %w", err)
+	}
+
+	if dashboardAddress != "0" {
+		if err := manager.Add(&dashboard.Server{Client: manager.GetClient(), Address: dashboardAddress}); err != nil {
+			return fmt.Errorf("register dashboard server: %w", err)
+		}
 	}
 
 	if err := manager.AddHealthzCheck("healthz", healthz.Ping); err != nil {
