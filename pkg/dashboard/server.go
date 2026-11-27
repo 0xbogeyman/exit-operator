@@ -129,15 +129,15 @@ func (s *Server) listSessions(ctx context.Context) ([]map[string]interface{}, er
 		status, _, _ := unstructured.NestedMap(item.Object, "status")
 		view := map[string]interface{}{
 			"name": item.GetName(), "namespace": item.GetNamespace(),
-			"createdAt": item.GetCreationTimestamp().Time,
-			"sourceProvider": valueString(spec, "sourceProvider"),
-			"sourceVersion": valueString(spec, "sourceVersion"),
-			"containsVirtualMachines": valueBool(spec, "containsVirtualMachines"),
+			"createdAt":                   item.GetCreationTimestamp().Time,
+			"sourceProvider":              valueString(spec, "sourceProvider"),
+			"sourceVersion":               valueString(spec, "sourceVersion"),
+			"containsVirtualMachines":     valueBool(spec, "containsVirtualMachines"),
 			"sourceVirtualizationVersion": valueString(spec, "sourceVirtualizationVersion"),
-			"destinationProvider": valueString(spec, "destinationProvider"),
-			"securityProfile": valueString(spec, "securityProfile"),
-			"approved": valueBool(spec, "approved"),
-			"phase": valueString(status, "phase"),
+			"destinationProvider":         valueString(spec, "destinationProvider"),
+			"securityProfile":             valueString(spec, "securityProfile"),
+			"approved":                    valueBool(spec, "approved"),
+			"phase":                       valueString(status, "phase"),
 		}
 		if conditions, found, _ := unstructured.NestedSlice(status, "conditions"); found {
 			view["conditions"] = conditions
