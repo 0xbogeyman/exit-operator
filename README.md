@@ -2,7 +2,7 @@
 
 ## Controlled migration exits from Red Hat OpenShift and Kubernetes
 
-### Project metadata
+### Project
 
 | Property | Value |
 |---|---|
@@ -208,6 +208,4 @@ The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and
 - [Build 0069 compatibility evidence](docs/compatibility-1.0.0-build-0069.md)
 - [Build 0071 release validation checklist](release/validation-checklist-1.0.0-build-0071.md)
 
-## Project contract
-
-The canonical project metadata is listed in [Project metadata](#project-metadata) above. Copyright © 2026 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).
+Copyright © 2026 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).
