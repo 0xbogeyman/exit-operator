@@ -1,0 +1,80 @@
+package dashboard
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/0xbogeyman/exit-operator/api/v1alpha1"
+	"k8s.io/apimachinery/pkg/runtime"
+	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+)
+
+func TestReadOnlyDashboardAPI(t *testing.T) {
+	scheme := runtime.NewScheme()
+	if err := v1alpha1.AddToScheme(scheme); err != nil {
+		t.Fatalf("add scheme: %v", err)
+	}
+	session := v1alpha1.NewTransferSessionResource()
+	session.SetNamespace("exit-operator-system")
+	session.SetName("demo")
+	session.Object["spec"] = map[string]interface{}{
+		"sourceProvider": "openshift-kubernetes",
+		"sourceVersion": "4.21.9",
+		"destinationProvider": "vmware-vsphere",
+		"securityProfile": "default",
+		"approved": false,
+	}
+	session.Object["status"] = map[string]interface{}{
+		"phase": "PreflightPassed",
+		"conditions": []interface{}{
+			map[string]interface{}{"type": "PreflightReady", "status": "True"},
+		},
+	}
+	kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(session).Build()
+	server := &Server{Client: kubeClient}
+
+	t.Run("overview", func(t *testing.T) {
+		request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/overview", nil)
+		recorder := httptest.NewRecorder()
+		server.handleOverview(recorder, request)
+		if recorder.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d", recorder.Code)
+		}
+		body := recorder.Body.String()
+		for _, expected := range []string{"\"totalSessions\":1", "\"preflightPassed\":1", "\"actionsSupported\":false"} {
+			if !strings.Contains(body, expected) {
+				t.Fatalf("response missing %s: %s", expected, body)
+			}
+		}
+	})
+
+	t.Run("transfer sessions", func(t *testing.T) {
+		request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/transfer-sessions", nil)
+		recorder := httptest.NewRecorder()
+		server.handleTransferSessions(recorder, request)
+		if recorder.Code != http.StatusOK || !strings.Contains(recorder.Body.String(), "\"name\":\"demo\"") {
+			t.Fatalf("unexpected response: %d %s", recorder.Code, recorder.Body.String())
+		}
+	})
+
+	t.Run("providers", func(t *testing.T) {
+		request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/providers", nil)
+		recorder := httptest.NewRecorder()
+		server.handleProviders(recorder, request)
+		if recorder.Code != http.StatusOK || !strings.Contains(recorder.Body.String(), "\"status\":\"pathway-only\"") {
+			t.Fatalf("unexpected response: %d %s", recorder.Code, recorder.Body.String())
+		}
+	})
+
+	t.Run("mutation is not accepted", func(t *testing.T) {
+		request := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/api/v1/overview", nil)
+		recorder := httptest.NewRecorder()
+		server.handleOverview(recorder, request)
+		if recorder.Code != http.StatusMethodNotAllowed {
+			t.Fatalf("expected 405, got %d", recorder.Code)
+		}
+	})
+}
