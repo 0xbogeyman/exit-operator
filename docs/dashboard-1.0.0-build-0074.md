@@ -1,23 +1,27 @@
 # Exit Operator Dashboard (work in progress)
 
-The dashboard is a static, read-only HTML surface at `ui/dashboard.html`. It reads the operator's Prometheus text endpoint in the browser and shows observed counters plus the safety boundary.
+The dashboard is a read-only MTV-style surface for the currently supported Exit Operator backend:
 
-## Use during development
+- **Overview**: live counts of TransferSessions and preflight phases.
+- **Migration plans**: live TransferSession metadata, phase, approval flag and conditions.
+- **Providers**: the destination pathway catalog, explicitly marked **pathway-only** until an adapter exists.
+- **Mappings**: an explicit unavailable state because no Mapping CRD/API exists yet.
 
-1. Apply the operator manifests and metrics Service in a test cluster.
-2. Port-forward the metrics Service:
+The manager serves the page and JSON API on port 8082 when --dashboard-bind-address is enabled. The deployment manifest enables it and exposes the exit-operator-dashboard Service.
 
-   ```bash
-   kubectl -n exit-operator-system port-forward service/exit-operator-metrics 8080:8080
-   ```
+## Use in a development cluster
 
-3. Serve `ui/dashboard.html` from an approved local or internal web host.
-4. Enter `http://localhost:8080/metrics` in the dashboard and select **Connect**.
+1. Apply the operator manifests and metrics/dashboard Services.
+2. Port-forward the dashboard Service:
 
-The browser must be able to reach the endpoint and the endpoint must permit the page's origin through the organization's normal proxy/CORS policy. The dashboard does not include Kubernetes authentication, does not read Secrets, and does not perform migration actions.
+   kubectl -n exit-operator-system port-forward service/exit-operator-dashboard 8082:8082
+
+3. Open http://localhost:8082/.
+
+The dashboard reads only the manager's same-origin read-only API. It does not accept Kubernetes credentials in the browser, read Secrets, or provide mutation endpoints. If exposed through an OpenShift Console route/plugin, place the Service behind the cluster's normal authentication and authorization boundary; this PR does not create a console dynamic-plugin registration.
 
 ## Evidence boundary
 
-The dashboard is observational only. It cannot approve a TransferSession, execute a provider adapter, create a destination VM, power on a workload, fence a source, retire a source, or establish live migration qualification. Build 0073 still has pending CI execution and live cluster/provider E2E.
+This is a functional dashboard for the current preflight/status backend, not feature parity with MTV. It cannot approve a TransferSession, execute a provider adapter, create a destination VM, show per-VM transfer progress, cancel/cut over a migration, retire a source, or establish live migration qualification.
 
-The page intentionally displays a disconnected state until a real metrics endpoint is supplied. It does not fabricate migration data.
+The next MTV-style backend gates are versioned Provider/Mapping resources, provider discovery and connection tests, a migration-plan execution model, per-VM progress/status resources, authenticated console integration, and E2E coverage.
