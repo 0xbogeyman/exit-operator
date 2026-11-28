@@ -5,7 +5,7 @@
 
 ## Dashboard work in progress
 
-The first usable dashboard surface now has a manager-served read-only API and embedded UI. It provides live Overview, TransferSession/Migration Plan and provider pathway views, while deliberately keeping approval, execution, activation, rollback and retirement unavailable. Next dashboard gates are authenticated OpenShift Console integration, versioned Provider/Mapping resources, provider connection tests, per-VM progress resources and browser/E2E validation.
+The dashboard now provides live Overview, TransferSession/Migration Plan, Provider pathway and SecurityProfile views. Its API uses the viewer's bearer token for namespace-scoped Kubernetes reads, with authorization enforced by Kubernetes RBAC. The base NetworkPolicy does not expose the dashboard port and no public Route is configured. Remaining gates are TLS-backed OpenShift Console plugin integration, versioned Provider/Mapping resources, provider connection tests, per-VM progress resources, execution actions and browser/E2E validation.
 
 ## OpenShift source and OpenShift Virtualization compatibility
 
