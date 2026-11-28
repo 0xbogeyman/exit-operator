@@ -5,7 +5,7 @@ metadata:
   namespace: exit-operator-system
   annotations:
     categories: "OpenShift,Virtualization,Migration"
-    description: "Exit Operator controller-runtime reconciliation foundation for TransferSession preflight and status reporting."
+    description: "Exit Operator controller-runtime reconciliation foundation for TransferSession preflight and status reporting, with an authenticated read-only dashboard."
     capabilities: "Basic Install"
     operators.operatorframework.io/suggested-namespace: "exit-operator-system"
     olm.properties: '[{"type":"olm.maxOpenShiftVersion","value":"4.21"}]'
@@ -17,6 +17,7 @@ spec:
     The reconciler validates source version, OpenShift Virtualization minor alignment, destination catalog membership and SecurityProfile policy. The envtest suite is added but awaits successful CI execution.
     The manager is built against Kubernetes 1.34 and is restricted to OCP 4.21.x. OCP 4.22.x uses Kubernetes 1.35 and requires a separate controller-runtime v0.23.x build.
     A successful preflight is reported as PreflightPassed only. Provider execution, destination readiness, activation and source retirement are not implemented.
+    An authenticated, read-only dashboard displays TransferSessions, SecurityProfiles and provider pathways; migration actions and VM-level transfer progress are not implemented.
   version: 1.0.0
   replaces: exit-operator.v1.0.0-build-0072
   minKubeVersion: 1.34.0
@@ -80,6 +81,7 @@ spec:
                       - --metrics-bind-address=:8080
                       - --health-probe-bind-address=:8081
                       - --leader-elect=true
+                      - --dashboard-bind-address=:8082
                     env:
                       - name: POD_NAMESPACE
                         valueFrom:
@@ -91,6 +93,9 @@ spec:
                         protocol: TCP
                       - name: health
                         containerPort: 8081
+                        protocol: TCP
+                      - name: dashboard
+                        containerPort: 8082
                         protocol: TCP
                     livenessProbe:
                       httpGet:
