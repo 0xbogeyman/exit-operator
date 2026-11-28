@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: exit-operator-dashboard
+  namespace: exit-operator-system
+  labels:
+    app.kubernetes.io/name: exit-operator
+    app.kubernetes.io/component: dashboard
+spec:
+  selector:
+    app.kubernetes.io/name: exit-operator
+  ports:
+    - name: dashboard
+      port: 8082
+      targetPort: dashboard
+      protocol: TCP
