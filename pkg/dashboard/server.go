@@ -85,13 +85,13 @@ func (s *Server) handleOverview(writer http.ResponseWriter, request *http.Reques
 		return
 	}
 	writeJSON(writer, map[string]interface{}{
-		"generatedAt": time.Now().UTC(),
-		"totalSessions": len(sessions),
-		"preflightPassed": countPhase(sessions, "PreflightPassed"),
-		"blocked": countPhase(sessions, "Blocked"),
+		"generatedAt":      time.Now().UTC(),
+		"totalSessions":    len(sessions),
+		"preflightPassed":  countPhase(sessions, "PreflightPassed"),
+		"blocked":          countPhase(sessions, "Blocked"),
 		"securityProfiles": len(profiles),
-		"executionReady": 0,
-		"activationReady": 0,
+		"executionReady":   0,
+		"activationReady":  0,
 		"actionsSupported": false,
 		"evidenceBoundary": "read-only preflight and status observation; migration execution and activation are not implemented",
 	})
@@ -147,14 +147,14 @@ func (s *Server) handleProviders(writer http.ResponseWriter, request *http.Reque
 	items := make([]map[string]interface{}, 0)
 	for _, pathway := range providers.All() {
 		items = append(items, map[string]interface{}{
-			"id": pathway.ID,
-			"name": pathway.Name,
-			"kind": string(pathway.Kind),
+			"id":           pathway.ID,
+			"name":         pathway.Name,
+			"kind":         string(pathway.Kind),
 			"controlPlane": pathway.ControlPlane,
-			"diskFormats": pathway.DiskFormats,
-			"stages": pathway.Stages,
-			"implemented": false,
-			"status": "pathway-only",
+			"diskFormats":  pathway.DiskFormats,
+			"stages":       pathway.Stages,
+			"implemented":  false,
+			"status":       "pathway-only",
 		})
 	}
 	writeJSON(writer, map[string]interface{}{"items": items})
@@ -189,17 +189,17 @@ func (s *Server) listSessions(ctx context.Context, kubeClient client.Client) ([]
 		spec, _, _ := unstructured.NestedMap(item.Object, "spec")
 		status, _, _ := unstructured.NestedMap(item.Object, "status")
 		view := map[string]interface{}{
-			"name": item.GetName(),
-			"namespace": item.GetNamespace(),
-			"createdAt": item.GetCreationTimestamp().Time,
-			"sourceProvider": valueString(spec, "sourceProvider"),
-			"sourceVersion": valueString(spec, "sourceVersion"),
-			"containsVirtualMachines": valueBool(spec, "containsVirtualMachines"),
+			"name":                        item.GetName(),
+			"namespace":                   item.GetNamespace(),
+			"createdAt":                   item.GetCreationTimestamp().Time,
+			"sourceProvider":              valueString(spec, "sourceProvider"),
+			"sourceVersion":               valueString(spec, "sourceVersion"),
+			"containsVirtualMachines":     valueBool(spec, "containsVirtualMachines"),
 			"sourceVirtualizationVersion": valueString(spec, "sourceVirtualizationVersion"),
-			"destinationProvider": valueString(spec, "destinationProvider"),
-			"securityProfile": valueString(spec, "securityProfile"),
-			"approved": valueBool(spec, "approved"),
-			"phase": valueString(status, "phase"),
+			"destinationProvider":         valueString(spec, "destinationProvider"),
+			"securityProfile":             valueString(spec, "securityProfile"),
+			"approved":                    valueBool(spec, "approved"),
+			"phase":                       valueString(status, "phase"),
 		}
 		if conditions, found, _ := unstructured.NestedSlice(status, "conditions"); found {
 			view["conditions"] = conditions
@@ -220,14 +220,14 @@ func (s *Server) listSecurityProfiles(ctx context.Context, kubeClient client.Cli
 		spec, _, _ := unstructured.NestedMap(profile.Object, "spec")
 		allowedNamespaces, _, _ := unstructured.NestedStringSlice(spec, "allowedNamespaces")
 		items = append(items, map[string]interface{}{
-			"name": profile.GetName(),
-			"namespace": profile.GetNamespace(),
-			"createdAt": profile.GetCreationTimestamp().Time,
-			"allowedNamespaces": allowedNamespaces,
-			"requireRestrictedPodSecurity": valueBool(spec, "requireRestrictedPodSecurity"),
+			"name":                            profile.GetName(),
+			"namespace":                       profile.GetNamespace(),
+			"createdAt":                       profile.GetCreationTimestamp().Time,
+			"allowedNamespaces":               allowedNamespaces,
+			"requireRestrictedPodSecurity":    valueBool(spec, "requireRestrictedPodSecurity"),
 			"requireDefaultDenyNetworkPolicy": valueBool(spec, "requireDefaultDenyNetworkPolicy"),
-			"requireCredentialRedaction": valueBool(spec, "requireCredentialRedaction"),
-			"requireAuditEvents": valueBool(spec, "requireAuditEvents"),
+			"requireCredentialRedaction":      valueBool(spec, "requireCredentialRedaction"),
+			"requireAuditEvents":              valueBool(spec, "requireAuditEvents"),
 		})
 	}
 	return items, nil
@@ -274,3 +274,4 @@ func writeAPIError(writer http.ResponseWriter, err error) {
 		http.Error(writer, "Kubernetes API request failed", http.StatusBadGateway)
 	}
 }
+
