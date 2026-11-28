@@ -38,10 +38,10 @@ manifests:
 	grep -q "TransferSessionReconciler" controllers/transfer_session_reconciler.go
 	grep -q "LeaderElectionID" cmd/exit-operator/main.go
 	grep -q "validateKubernetesServerVersion" cmd/exit-operator/main.go
-	grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml
-	grep -q "customresourcedefinitions" bundle/manifests/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml
-	grep -q "dashboard-bind-address=:8082" bundle/manifests/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml
-	grep -q "containerPort: 8082" bundle/manifests/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml
+	grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0074.clusterserviceversion.yaml
+	grep -q "customresourcedefinitions" bundle/manifests/exit-operator.v1.0.0-build-0074.clusterserviceversion.yaml
+	grep -q "dashboard-bind-address=:8082" bundle/manifests/exit-operator.v1.0.0-build-0074.clusterserviceversion.yaml
+	grep -q "containerPort: 8082" bundle/manifests/exit-operator.v1.0.0-build-0074.clusterserviceversion.yaml
 	cmp -s config/dashboard/service.yaml bundle/manifests/exit-operator-dashboard-service.yaml
 	cmp -s config/dashboard/viewer-role.yaml bundle/manifests/exit-operator-dashboard-viewer-role.yaml
 	test -f config/dashboard/viewer-role.yaml
@@ -67,15 +67,17 @@ manifests:
 	test -f docs/controller-runtime-1.0.0-build-0071.md
 	test -f docs/envtest-1.0.0-build-0073.md
 	test -f docs/test-status-1.0.0-build-0073.md
-	test -f docs/release-manifest-1.0.0-build-0073.md
-	grep -q "DefaultBuild0073" pkg/release/manifest.go
+	test -f docs/test-status-1.0.0-build-0074.md
+	test -f docs/release-manifest-1.0.0-build-0074.md
+	grep -q "DefaultBuild0074" pkg/release/manifest.go
 	test -f docs/images/controller-runtime-architecture.svg
 	test -f docs/images/envtest-validation.svg
-	test -f release/validation-checklist-1.0.0-build-0073.md
+	test -f release/validation-checklist-1.0.0-build-0074.md
 	test -f release/history/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml
 	test -f release/history/exit-operator.v1.0.0-build-0072.clusterserviceversion.yaml
+	test -f release/history/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml
 	test -d release/history
 	test "$$(find bundle/manifests -maxdepth 1 -name '*.clusterserviceversion.yaml' | wc -l)" -eq 1
-	test "$$(cat BUILD_NUMBER)" = "0073"
+	test "$(cat BUILD_NUMBER)" = "0074"
 
 verify: test vet build manifests
