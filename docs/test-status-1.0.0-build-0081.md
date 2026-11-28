@@ -10,7 +10,7 @@ Build 0081 adds keyboard-accessible Overview phase drill-down into the existing 
 | Dashboard JavaScript syntax and phase drill-down smoke | Passed | Node syntax check and mock-DOM drill-down smoke for filter selection, clearing search, page reset, focus, and zero API calls |
 | Source and embedded dashboard consistency | Passed | SHA-256 equality of `ui/dashboard.html` and `pkg/dashboard/assets/dashboard.html` |
 | Build/release/CSV metadata consistency | Passed | Build 0081, one active CSV replacing Build 0080, matching manager image tags, and retained Build 0080 history |
-| GitHub Actions | Unverified | Latest observed pre-Build 0081 run 46160810258 ended in `startup_failure` with zero jobs; no workflow step ran |
+| GitHub Actions | Unverified | Build 0081 push run 46165607648 and pull-request run 46165612404 ended in `startup_failure` with zero jobs; no workflow step ran |
 | Kubernetes 1.34 envtest clean teardown | Pending | Windows cleanup previously exited non-zero on unsupported upstream process signals |
 | Container image, OLM validation, browser and live OCP 4.21 qualification | Pending | Not run for this change |
 

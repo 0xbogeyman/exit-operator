@@ -165,7 +165,7 @@ Export required custom resources before deleting CRDs. Removing a CRD also remov
 ## Build 0073 test evidence
 
 
-The latest observed pre-Build 0081 head run [46160810258](https://github.com/0xbogeyman/exit-operator/actions/runs/46160810258) ended in `startup_failure` with zero jobs; no workflow step ran. The Build 0076 envtest assertions reached teardown after the watch-type fix but the command exited non-zero because this Windows host cannot perform the upstream cleanup signals. Full CI and clean envtest teardown remain pending.
+Build 0081 push run [46165607648](https://github.com/0xbogeyman/exit-operator/actions/runs/46165607648) and pull-request run [46165612404](https://github.com/0xbogeyman/exit-operator/actions/runs/46165612404) ended in `startup_failure` with zero jobs; no workflow step ran. The Build 0076 envtest assertions reached teardown after the watch-type fix but the command exited non-zero because this Windows host cannot perform the upstream cleanup signals. Full CI and clean envtest teardown remain pending.
 
 
 ## Dashboard (work in progress)
