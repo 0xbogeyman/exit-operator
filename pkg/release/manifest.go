@@ -22,6 +22,7 @@ var RequiredPaths = []string{
 	"INSTALLATION_AND_GUIDANCE.md", "ROADMAP.md", "go.mod", "Dockerfile",
 	"bundle/metadata/annotations.yaml", "bundle/manifests",
 	"bundle/manifests/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml",
+	"bundle/manifests/exit-operator-dashboard-service.yaml",
 	"bundle/manifests/tools.kerketta.org_transfersessions.yaml",
 	"bundle/manifests/tools.kerketta.org_securityprofiles.yaml",
 	"config/crd/bases", "config/rbac", "config/manager/manager.yaml", "config/dashboard/service.yaml",
