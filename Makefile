@@ -81,6 +81,6 @@ manifests:
 	test -f release/history/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml
 	test -d release/history
 	test "$$(find bundle/manifests -maxdepth 1 -name '*.clusterserviceversion.yaml' | wc -l)" -eq 1
-	test "$(cat BUILD_NUMBER)" = "0074"
+	test "$$(cat BUILD_NUMBER)" = "0074"
 
 verify: test vet build manifests
