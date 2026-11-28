@@ -201,7 +201,7 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
     <div class="content">
       <header class="page-header">
         <div><p class="eyebrow">Exit Operator / Cluster workspace</p><h1 id="pageTitle">Overview</h1><p class="page-description" id="pageDescription">Monitor TransferSession preflight, resource status and provider pathways for this cluster.</p></div>
-        <div class="build-badge">Build 0077 <span aria-hidden="true">·</span> OCP 4.21.x</div>
+        <div class="build-badge">Build 0078 <span aria-hidden="true">·</span> OCP 4.21.x</div>
       </header>
       <section class="connect-panel" aria-label="Cluster connection">
         <div><div class="connect-heading"><span class="connection-dot" id="connectionDot" aria-hidden="true"></span><span id="connectionTitle">Not connected</span></div><p class="connect-caption" id="connectionCaption">Connect with a cluster account to load authorized resources.</p></div>
@@ -232,7 +232,7 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
       </section>
 
       <section id="plans" class="view" aria-labelledby="pageTitle">
-        <div class="toolbar"><div class="toolbar-heading"><h2>TransferSessions</h2><p id="planSummary" aria-live="polite">Connect to load TransferSessions.</p></div><div class="toolbar-actions"><input id="planSearch" type="search" placeholder="Search name, provider, version…" aria-label="Search TransferSessions" disabled><select id="phaseFilter" aria-label="Filter by phase" disabled><option value="">All phases</option></select><button id="exportPlans" class="button secondary" type="button" disabled>Export CSV</button><button id="refreshPlans" class="button" type="button" disabled>Refresh</button></div></div>
+        <div class="toolbar"><div class="toolbar-heading"><h2>TransferSessions</h2><p id="planSummary" aria-live="polite">Connect to load TransferSessions.</p></div><div class="toolbar-actions"><input id="planSearch" type="search" placeholder="Search name, provider, version…" aria-label="Search TransferSessions" disabled><select id="phaseFilter" aria-label="Filter by phase" disabled><option value="">All phases</option></select><select id="sortPlans" aria-label="Sort TransferSessions" disabled><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A to Z</option><option value="phase">Phase A to Z</option></select><button id="exportPlans" class="button secondary" type="button" disabled>Export CSV</button><button id="refreshPlans" class="button" type="button" disabled>Refresh</button></div></div>
         <div class="panel table-panel">
           <div class="table-scroll"><table><thead><tr><th>Name</th><th>Source</th><th>Destination</th><th>Phase</th><th>Approval</th><th>Conditions</th><th>Details</th></tr></thead><tbody id="plansRows"><tr><td class="empty-cell" colspan="7">Connect to load TransferSessions.</td></tr></tbody></table></div>
           <nav class="pagination-bar" aria-label="TransferSession pagination">
@@ -258,7 +258,7 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
       <section id="mappings" class="view" aria-labelledby="pageTitle">
         <article class="panel unavailable"><div class="unavailable-icon" aria-hidden="true">⇄</div><div><h2>Mapping resources are not available in this build</h2><p>No Mapping API exists yet, so this workspace cannot show source-to-target network or storage mappings.</p><p class="cell-secondary">The backend needs versioned mapping resources, validation, status conditions, access rules and provider discovery before this view can show live data.</p></div></article>
       </section>
-      <footer>Read-only cluster workspace · Build 0077 · Runtime scope: OCP 4.21.x / Kubernetes 1.34</footer>
+      <footer>Read-only cluster workspace · Build 0078 · Runtime scope: OCP 4.21.x / Kubernetes 1.34</footer>
     </div>
   </main>
 </div>
@@ -359,6 +359,28 @@ function renderConditionList(conditions) {
   }).join("") + (conditions.length > 3 ? "<span class=\"cell-secondary\">+" + (conditions.length - 3) + " more</span>" : "") + "</div>";
 }
 
+function comparePlanItems(left, right, sortBy) {
+  const first = left.item;
+  const second = right.item;
+  if (sortBy === "name") {
+    const byName = String(first.name || "").localeCompare(String(second.name || ""), undefined, {numeric: true, sensitivity: "base"});
+    if (byName) return byName;
+  } else if (sortBy === "phase") {
+    const byPhase = String(first.phase || "Unknown").localeCompare(String(second.phase || "Unknown"), undefined, {sensitivity: "base"});
+    if (byPhase) return byPhase;
+  } else {
+    const firstCreated = Date.parse(first.createdAt || "");
+    const secondCreated = Date.parse(second.createdAt || "");
+    const firstHasDate = Number.isFinite(firstCreated);
+    const secondHasDate = Number.isFinite(secondCreated);
+    if (firstHasDate !== secondHasDate) return firstHasDate ? -1 : 1;
+    if (firstHasDate && firstCreated !== secondCreated) {
+      return sortBy === "oldest" ? firstCreated - secondCreated : secondCreated - firstCreated;
+    }
+  }
+  return left.index - right.index;
+}
+
 function renderPlans(items) {
   planItems = Array.isArray(items) ? items : [];
   const phaseControl = $("phaseFilter");
@@ -370,7 +392,7 @@ function renderPlans(items) {
 
   const query = $("planSearch").value.trim().toLocaleLowerCase();
   const phase = phaseControl.value;
-  visiblePlanItems = planItems.filter(item => {
+  const matchingItems = planItems.map((item, index) => ({item, index})).filter(({item}) => {
     if (phase && (item.phase || "Unknown") !== phase) return false;
     const conditionText = conditionsFor(item).map(condition =>
       [condition.type, condition.status, condition.reason, condition.message].join(" ")
@@ -382,12 +404,15 @@ function renderPlans(items) {
       .join(" ").toLocaleLowerCase();
     return !query || searchText.includes(query);
   });
+  const sortBy = $("sortPlans").value || "newest";
+  visiblePlanItems = matchingItems.sort((left, right) => comparePlanItems(left, right, sortBy)).map(({item}) => item);
 
   $("planSummary").textContent = query || phase
     ? "Showing " + visiblePlanItems.length + " of " + planItems.length + " sessions"
     : planItems.length + " sessions";
   $("planSearch").disabled = false;
   phaseControl.disabled = false;
+  $("sortPlans").disabled = !apiToken;
   $("exportPlans").disabled = visiblePlanItems.length === 0;
   const pageCount = Math.max(1, Math.ceil(visiblePlanItems.length / pageSize));
   currentPage = Math.min(currentPage, pageCount);
@@ -561,6 +586,8 @@ function clearResourceViews() {
   $("phaseFilter").innerHTML = "<option value=\"\">All phases</option>";
   $("phaseFilter").value = "";
   $("phaseFilter").disabled = true;
+  $("sortPlans").value = "newest";
+  $("sortPlans").disabled = true;
   $("exportPlans").disabled = true;
   $("refreshPlans").disabled = true;
   $("previousPage").disabled = true;
@@ -629,6 +656,7 @@ $("disconnect").addEventListener("click", () => {
 });
 $("planSearch").addEventListener("input", () => { currentPage = 1; renderPlans(planItems); });
 $("phaseFilter").addEventListener("change", () => { currentPage = 1; renderPlans(planItems); });
+$("sortPlans").addEventListener("change", () => { currentPage = 1; renderPlans(planItems); });
 $("exportPlans").addEventListener("click", exportPlansCSV);
 $("refreshPlans").addEventListener("click", refresh);
 $("previousPage").addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderPlans(planItems); } });

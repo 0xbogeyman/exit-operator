@@ -2,19 +2,19 @@
 
 ## Controlled migration from Red Hat OpenShift and Kubernetes
 
-![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0077-2563eb?style=for-the-badge)
+![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0078-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Source versions](https://img.shields.io/badge/source-OCP%204.16%E2%80%934.22%20%7C%205.x-0f766e?style=for-the-badge)
 ![Cluster E2E](https://img.shields.io/badge/cluster%20E2E-pending-f59e0b?style=for-the-badge)
 
 Exit Operator is a provider-neutral Kubernetes/OpenShift workload migration operator. It is designed to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.
 
-> **Evidence status:** Pre-Build 0077 runs on the Build 0076 head [46143625617](https://github.com/0xbogeyman/exit-operator/actions/runs/46143625617), [46143537224](https://github.com/0xbogeyman/exit-operator/actions/runs/46143537224), [46143513589](https://github.com/0xbogeyman/exit-operator/actions/runs/46143513589) and push run [46143509819](https://github.com/0xbogeyman/exit-operator/actions/runs/46143509819) ended in startup_failure with zero jobs; no workflow step ran. The dedicated Kubernetes 1.34 envtest reached scenario teardown but exited non-zero on unsupported Windows cleanup signals after the watch-decoding fix. A successful envtest teardown, browser checks, image build, OLM validation and live OCP 4.21 qualification remain pending.
-> **Build 0077 status:** TransferSessions now support 25/50/100-row pagination; changing a search or phase filter returns to page one, while CSV exports every matching record across pages. The responsive overview, details, authenticated read-only API and token clearing remain. No provider execution or migration actions are exposed.
-> Passed locally: go test -mod=mod ./... (envtest not provisioned), go vet ./..., Windows manager binary build, JavaScript syntax, UI/embedded asset sync and 61-session pagination/export smoke. The previous explicit envtest run reached teardown but exited non-zero on unsupported Windows cleanup signals.
+> **Evidence status:** The latest observed Build 0077 head run [46147034187](https://github.com/0xbogeyman/exit-operator/actions/runs/46147034187) ended in `startup_failure` with zero jobs; no workflow step ran. The dedicated Kubernetes 1.34 envtest reached scenario teardown but exited non-zero on unsupported Windows cleanup signals after the watch-decoding fix. A successful envtest teardown, browser checks, image build, OLM validation and live OCP 4.21 qualification remain pending.
+> **Build 0078 status:** TransferSessions now support 25/50/100-row pagination and sorting by newest, oldest, name or phase. Search and phase filters combine with sorting, sort changes return to page one, and CSV exports all matching records in the selected order across pages. The responsive overview, details, authenticated read-only API and token clearing remain. No provider execution or migration actions are exposed.
+> Passed locally: repository Go tests with envtest unprovisioned, go vet, Windows manager binary build, JavaScript syntax, UI/embedded asset sync, and a session-table interaction smoke covering sorting, filtering, pagination and CSV order. Explicit envtest cleanup, full `make verify`, container image build, OLM validation, browser checks and live OCP 4.21 qualification remain pending.
 
 
-**Release:** 1.0.0 · **Build:** 0077 · **API group:** tools.kerketta.org · **Namespace:** exit-operator-system · **License:** GNU GPLv3
+**Release:** 1.0.0 · **Build:** 0078 · **API group:** tools.kerketta.org · **Namespace:** exit-operator-system · **License:** GNU GPLv3
 
 ![Exit Operator architecture](docs/images/architecture.svg)
 
@@ -111,7 +111,7 @@ Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build
 | Build 0074 dashboard API and SecurityProfile filtering tests | Added, not run | Historical status is documented in the Build 0074 report |
 | Build 0076 dashboard, release and controller package tests | Passed; envtest skipped because assets were unset | go test -mod=mod ./pkg/dashboard ./pkg/release ./controllers -count=1 |
 | Build 0076 responsive overview, session detail dialog, search, phase filter, CSV and disconnect race handling | Mock-DOM smoke passed; browser not tested | Dashboard API fields, escaped rendering and stale-refresh handling |
-| Build 0077 TransferSession pagination and cross-page CSV export | Mock-DOM smoke passed; browser not tested | 25/50/100 rows, filter reset and export of every filtered match |
+| Build 0078 TransferSession sorting and pagination | Mock-DOM smoke passed; browser not tested | Four sort modes, filter combination, page reset and full ordered CSV export |
 | Build 0074 bundle Service and viewer Role | Added, not validated | Historical OLM validation remains pending |
 | Full `make verify` / repository-wide checks | Pending | Package tests, `go vet ./...` and a Windows binary build passed; envtest was skipped in the full suite and failed during Windows teardown when run explicitly |
 | CRD/OLM bundle validation | Pending | Must be run before release sign-off |
@@ -184,7 +184,7 @@ Requires Go 1.27.4 or later for the CI toolchain. The first `make test` run down
 make verify
 ```
 
-The `make test` target provisions envtest v0.24.0 assets for Kubernetes 1.34 and runs `go test ./...`; `make verify` also runs `go vet ./...`, builds `./cmd/exit-operator` and checks release manifests. CI additionally builds the manager container image. A successful execution must be recorded before treating Build 0077 as verified. Envtest does not replace OLM validation, live OCP qualification or migration E2E.
+The `make test` target provisions envtest v0.24.0 assets for Kubernetes 1.34 and runs `go test ./...`; `make verify` also runs `go vet ./...`, builds `./cmd/exit-operator` and checks release manifests. CI additionally builds the manager container image. A successful execution must be recorded before treating Build 0078 as verified. Envtest does not replace OLM validation, live OCP qualification or migration E2E.
 
 ## Dashboard preview (work in progress)
 
@@ -193,7 +193,7 @@ The `make test` target provisions envtest v0.24.0 assets for Kubernetes 1.34 and
 - Disconnect clears the bearer token and visible cluster data; the token stays in page memory only while connected.
 - Dashboard API reads use the viewer's bearer token, so Kubernetes RBAC applies to TransferSessions and SecurityProfiles.
 - The dashboard has no public Route, migration mutation endpoints, provider execution, or VM-level progress.
-- Port-forward access is documented in [dashboard guidance](docs/dashboard-1.0.0-build-0077.md).
+- Port-forward access is documented in [dashboard guidance](docs/dashboard-1.0.0-build-0078.md).
 
 ## Installation and project documentation
 
@@ -206,10 +206,10 @@ The `make test` target provisions envtest v0.24.0 assets for Kubernetes 1.34 and
 - [Build 0073 test status](docs/test-status-1.0.0-build-0073.md)
 - [Build 0073 release manifest](docs/release-manifest-1.0.0-build-0073.md)
 - [Build 0073 release validation checklist](release/validation-checklist-1.0.0-build-0073.md)
-- [Build 0077 dashboard guidance](docs/dashboard-1.0.0-build-0077.md)
-- [Build 0077 test status](docs/test-status-1.0.0-build-0077.md)
-- [Build 0077 release manifest](docs/release-manifest-1.0.0-build-0077.md)
-- [Build 0077 validation checklist](release/validation-checklist-1.0.0-build-0077.md)
+- [Build 0078 dashboard guidance](docs/dashboard-1.0.0-build-0078.md)
+- [Build 0078 test status](docs/test-status-1.0.0-build-0078.md)
+- [Build 0078 release manifest](docs/release-manifest-1.0.0-build-0078.md)
+- [Build 0078 validation checklist](release/validation-checklist-1.0.0-build-0078.md)
 - [Build 0071 controller-runtime implementation](docs/controller-runtime-1.0.0-build-0071.md)
 - [Build 0071 release manifest](docs/release-manifest-1.0.0-build-0071.md)
 - [Build 0071 test status](docs/test-status-1.0.0-build-0071.md)

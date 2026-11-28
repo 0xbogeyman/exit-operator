@@ -123,14 +123,14 @@ func run() error {
 
 func validateKubernetesServerVersion(major, minor string) error {
 	if major != "1" {
-		return fmt.Errorf("Build 0077 requires Kubernetes 1.34.x for its OCP 4.21.x runtime target; cluster reports major version %q", major)
+		return fmt.Errorf("Build 0078 requires Kubernetes 1.34.x for its OCP 4.21.x runtime target; cluster reports major version %q", major)
 	}
 	minorNumber, err := strconv.Atoi(strings.TrimSuffix(minor, "+"))
 	if err != nil {
 		return fmt.Errorf("cannot parse Kubernetes server minor version %q: %w", minor, err)
 	}
 	if minorNumber != 34 {
-		return fmt.Errorf("Build 0077 supports Kubernetes 1.34.x (OCP 4.21.x) only; cluster reports 1.%s. OCP 4.22.x uses Kubernetes 1.35 and requires the separate controller-runtime v0.23.x build", minor)
+		return fmt.Errorf("Build 0078 supports Kubernetes 1.34.x (OCP 4.21.x) only; cluster reports 1.%s. OCP 4.22.x uses Kubernetes 1.35 and requires the separate controller-runtime v0.23.x build", minor)
 	}
 	return nil
 }

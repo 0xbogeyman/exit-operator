@@ -32,7 +32,7 @@ jobs:
       - name: Verify project identity and release boundary
         shell: bash
         run: |
-          test "$(cat BUILD_NUMBER)" = "0077"
+          test "$(cat BUILD_NUMBER)" = "0078"
           grep -q "Exit Operator" README.md
           grep -q "tools.kerketta.org" config/crd/bases/tools.kerketta.org_transfersessions.yaml
           grep -q "PreflightReady" controllers/transfer_session_reconciler.go
@@ -43,14 +43,16 @@ jobs:
           grep -q "1.34" controllers/transfer_session_envtest_test.go
           grep -q "4.22.12" controllers/transfer_session_envtest_test.go
           grep -q "crossMinorReverse" controllers/transfer_session_envtest_test.go
-          grep -q "DefaultBuild0077" pkg/release/manifest.go
-          test -f docs/release-manifest-1.0.0-build-0077.md
-          grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0077.clusterserviceversion.yaml
-          grep -q "^  replaces: exit-operator.v1.0.0-build-0076$" bundle/manifests/exit-operator.v1.0.0-build-0077.clusterserviceversion.yaml
-          ! grep -q "^  replaces: exit-operator.v1.0.0-build-0077$" bundle/manifests/exit-operator.v1.0.0-build-0077.clusterserviceversion.yaml
+          grep -q "DefaultBuild0078" pkg/release/manifest.go
+          test -f docs/release-manifest-1.0.0-build-0078.md
+          grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0078.clusterserviceversion.yaml
+          grep -q "^  replaces: exit-operator.v1.0.0-build-0077$" bundle/manifests/exit-operator.v1.0.0-build-0078.clusterserviceversion.yaml
+          ! grep -q "^  replaces: exit-operator.v1.0.0-build-0078$" bundle/manifests/exit-operator.v1.0.0-build-0078.clusterserviceversion.yaml
           cmp -s ui/dashboard.html pkg/dashboard/assets/dashboard.html
           grep -q "planSearch" ui/dashboard.html
           grep -q "phaseFilter" ui/dashboard.html
+          grep -q "sortPlans" ui/dashboard.html
+          grep -q "comparePlanItems" ui/dashboard.html
           grep -q "exportPlansCSV" ui/dashboard.html
           grep -q "clearResourceViews" ui/dashboard.html
           grep -q "phaseBreakdown" ui/dashboard.html

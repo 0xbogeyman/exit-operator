@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.0-build-0078 — TransferSession sorting
+
+- Added newest, oldest, name and phase sort modes to the TransferSessions table.
+- Applied sorting with the active search and phase filters, reset to page one when the sort changes, and kept CSV export in the selected order across all matching pages.
+- Kept sorting in the browser over records already returned by the authenticated, read-only API; viewer RBAC and the OCP 4.21.x / Kubernetes 1.34 runtime boundary are unchanged.
+- Added Build 0078 dashboard, release manifest and validation checklist documentation.
+- Verification results are recorded in `docs/test-status-1.0.0-build-0078.md`; live cluster qualification and a successful Actions job remain pending.
+
 ## v1.0.0-build-0077 — TransferSession pagination
 
 - Added page controls for 25, 50 or 100 TransferSessions while keeping search and phase filters over the complete loaded result set.
