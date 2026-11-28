@@ -10,8 +10,9 @@ The manager serves a read-only dashboard at port 8082. Its views are backed by l
 
 ## Use in a development cluster
 
-1. Apply the operator manifests.
-2. Port-forward the dashboard Service:
+1. Apply the operator CRDs, RBAC and manager as described in the installation guide.
+2. For a manual manifest install, also apply `config/dashboard/service.yaml`. OLM installs the Service from `bundle/manifests/exit-operator-dashboard-service.yaml`.
+3. Port-forward the dashboard Service:
 
    kubectl -n exit-operator-system port-forward service/exit-operator-dashboard 8082:8082
 
