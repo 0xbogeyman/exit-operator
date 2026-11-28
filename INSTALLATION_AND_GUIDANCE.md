@@ -87,6 +87,7 @@ oc new-project exit-operator-system
 oc apply -f config/crd/bases/
 oc apply -f config/rbac/
 oc apply -f config/manager/manager.yaml
+oc apply -f config/dashboard/service.yaml
 oc rollout status deployment/exit-operator-controller-manager -n exit-operator-system
 ```
 
