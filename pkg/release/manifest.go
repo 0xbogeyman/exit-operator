@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	CurrentBuildNumber = 73
-	CurrentRelease     = "v1.0.0-build-0073"
+	CurrentBuildNumber = 74
+	CurrentRelease     = "v1.0.0-build-0074"
 	RequiredSource     = "openshift-kubernetes"
 )
 
@@ -21,7 +21,8 @@ var RequiredPaths = []string{
 	"LICENSE", "README.md", "CHANGELOG.md", "BUILD_NUMBER",
 	"INSTALLATION_AND_GUIDANCE.md", "ROADMAP.md", "go.mod", "Dockerfile",
 	"bundle/metadata/annotations.yaml", "bundle/manifests",
-	"bundle/manifests/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml",
+	"bundle/manifests/exit-operator.v1.0.0-build-0074.clusterserviceversion.yaml",
+	"release/history/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml",
 	"bundle/manifests/exit-operator-dashboard-service.yaml",
 	"bundle/manifests/exit-operator-dashboard-viewer-role.yaml",
 	"config/dashboard/viewer-role.yaml",
@@ -34,7 +35,8 @@ var RequiredPaths = []string{
 	"docs/controller-runtime-1.0.0-build-0071.md",
 	"docs/envtest-1.0.0-build-0073.md",
 	"docs/test-status-1.0.0-build-0073.md",
-	"docs/release-manifest-1.0.0-build-0073.md",
+	"docs/test-status-1.0.0-build-0074.md",
+	"docs/release-manifest-1.0.0-build-0074.md",
 	"docs/dashboard-1.0.0-build-0074.md",
 	"controllers/transfer_session_envtest_test.go",
 	"pkg/providers/adapter.go", "pkg/providers/catalog.go",
@@ -45,7 +47,7 @@ var RequiredPaths = []string{
 	"release/history",
 	"release/history/exit-operator.v1.0.0-build-0071.clusterserviceversion.yaml",
 	"release/history/exit-operator.v1.0.0-build-0072.clusterserviceversion.yaml",
-	"release/validation-checklist-1.0.0-build-0073.md",
+	"release/validation-checklist-1.0.0-build-0074.md",
 	"ui/about.html",
 }
 
@@ -56,7 +58,7 @@ type Manifest struct {
 	Paths        []string
 }
 
-func DefaultBuild0073() Manifest {
+func DefaultBuild0074() Manifest {
 	return Manifest{
 		Release:      CurrentRelease,
 		Source:       RequiredSource,
