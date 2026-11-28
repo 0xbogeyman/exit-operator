@@ -9,6 +9,7 @@ import (
 
 	"github.com/0xbogeyman/exit-operator/api/v1alpha1"
 	"k8s.io/apimachinery/pkg/runtime"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
@@ -34,10 +35,19 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 		},
 	}
 	kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(session).Build()
-	server := &Server{Client: kubeClient}
+	server := &Server{
+		Namespace: "exit-operator-system",
+		ClientForToken: func(token string) (client.Client, error) {
+			if token != "test-token" {
+				t.Fatalf("unexpected token %q", token)
+			}
+			return kubeClient, nil
+		},
+	}
 
 	t.Run("overview", func(t *testing.T) {
 		request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/overview", nil)
+		request.Header.Set("Authorization", "Bearer test-token")
 		recorder := httptest.NewRecorder()
 		server.handleOverview(recorder, request)
 		if recorder.Code != http.StatusOK {
