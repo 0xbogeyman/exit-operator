@@ -13,9 +13,11 @@ import (
 	"github.com/0xbogeyman/exit-operator/pkg/security"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/discovery"
+	"k8s.io/client-go/rest"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/cache"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/healthz"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
@@ -89,7 +91,22 @@ func run() error {
 	}
 
 	if dashboardAddress != "0" {
-		if err := manager.Add(&dashboard.Server{Client: manager.GetClient(), Address: dashboardAddress, Namespace: namespace}); err != nil {
+		dashboardClientForToken := func(token string) (client.Client, error) {
+			userConfig := rest.CopyConfig(config)
+			userConfig.BearerToken = token
+			userConfig.BearerTokenFile = ""
+			userConfig.Username = ""
+			userConfig.Password = ""
+			userConfig.AuthProvider = nil
+			userConfig.ExecProvider = nil
+			userConfig.Impersonate = rest.ImpersonationConfig{}
+			return client.New(userConfig, client.Options{Scheme: scheme})
+		}
+		if err := manager.Add(&dashboard.Server{
+			ClientForToken: dashboardClientForToken,
+			Address: dashboardAddress,
+			Namespace: namespace,
+		}); err != nil {
 			return fmt.Errorf("register dashboard server: %w", err)
 		}
 	}
