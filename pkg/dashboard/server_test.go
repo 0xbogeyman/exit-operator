@@ -34,7 +34,18 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 			map[string]interface{}{"type": "PreflightReady", "status": "True"},
 		},
 	}
-	kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(session).Build()
+	profile := v1alpha1.NewSecurityProfileResource()
+	profile.SetNamespace("exit-operator-system")
+	profile.SetName("default")
+	profile.Object["spec"] = map[string]interface{}{
+		"allowedNamespaces":               []interface{}{"exit-operator-system"},
+		"requireRestrictedPodSecurity":    true,
+		"requireDefaultDenyNetworkPolicy": true,
+		"requireCredentialRedaction":      true,
+		"requireAuditEvents":              true,
+		"credentialReference":             "must-not-be-returned",
+	}
+	kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(session, profile).Build()
 	server := &Server{
 		Namespace: "exit-operator-system",
 		ClientForToken: func(token string) (client.Client, error) {
@@ -71,6 +82,28 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 		}
 	})
 
+	t.Run("security profiles are whitelisted", func(t *testing.T) {
+		request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/security-profiles", nil)
+		request.Header.Set("Authorization", "Bearer test-token")
+		recorder := httptest.NewRecorder()
+		server.handleSecurityProfiles(recorder, request)
+		body := recorder.Body.String()
+		if recorder.Code != http.StatusOK || !strings.Contains(body, "exit-operator-system") {
+			t.Fatalf("unexpected response: %d %s", recorder.Code, body)
+		}
+		if strings.Contains(body, "must-not-be-returned") {
+			t.Fatalf("response exposed an unapproved SecurityProfile field: %s", body)
+		}
+	})
+
+	t.Run("API requires a bearer token", func(t *testing.T) {
+		request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/overview", nil)
+		recorder := httptest.NewRecorder()
+		server.handleOverview(recorder, request)
+		if recorder.Code != http.StatusUnauthorized {
+			t.Fatalf("expected 401, got %d", recorder.Code)
+		}
+	})
 	t.Run("providers", func(t *testing.T) {
 		request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/providers", nil)
 		request.Header.Set("Authorization", "Bearer test-token")
