@@ -17,8 +17,9 @@ import (
 )
 
 type Server struct {
-	Client  client.Client
-	Address string
+	Client    client.Client
+	Address   string
+	Namespace string
 }
 
 func (s *Server) NeedLeaderElection() bool { return false }
@@ -28,6 +29,7 @@ func (s *Server) Start(ctx context.Context) error {
 	mux.HandleFunc("/", s.handleDashboard)
 	mux.HandleFunc("/api/v1/overview", s.handleOverview)
 	mux.HandleFunc("/api/v1/transfer-sessions", s.handleTransferSessions)
+	mux.HandleFunc("/api/v1/security-profiles", s.handleSecurityProfiles)
 	mux.HandleFunc("/api/v1/providers", s.handleProviders)
 
 	httpServer := &http.Server{
@@ -98,6 +100,35 @@ func (s *Server) handleTransferSessions(writer http.ResponseWriter, request *htt
 	writeJSON(writer, map[string]interface{}{"items": sessions})
 }
 
+func (s *Server) handleSecurityProfiles(writer http.ResponseWriter, request *http.Request) {
+	if request.Method != http.MethodGet {
+		writeMethodNotAllowed(writer)
+		return
+	}
+	profiles := v1alpha1.NewSecurityProfileResourceList()
+	if err := s.Client.List(request.Context(), profiles, client.InNamespace(s.Namespace)); err != nil {
+		writeServerError(writer, fmt.Errorf("list SecurityProfiles: %w", err))
+		return
+	}
+	items := make([]map[string]interface{}, 0, len(profiles.Items))
+	for index := range profiles.Items {
+		profile := &profiles.Items[index]
+		spec, _, _ := unstructured.NestedMap(profile.Object, "spec")
+		allowedNamespaces, _, _ := unstructured.NestedStringSlice(spec, "allowedNamespaces")
+		items = append(items, map[string]interface{}{
+			"name": profile.GetName(),
+			"namespace": profile.GetNamespace(),
+			"createdAt": profile.GetCreationTimestamp().Time,
+			"allowedNamespaces": allowedNamespaces,
+			"requireRestrictedPodSecurity": valueBool(spec, "requireRestrictedPodSecurity"),
+			"requireDefaultDenyNetworkPolicy": valueBool(spec, "requireDefaultDenyNetworkPolicy"),
+			"requireCredentialRedaction": valueBool(spec, "requireCredentialRedaction"),
+			"requireAuditEvents": valueBool(spec, "requireAuditEvents"),
+		})
+	}
+	writeJSON(writer, map[string]interface{}{"items": items})
+}
+
 func (s *Server) handleProviders(writer http.ResponseWriter, request *http.Request) {
 	if request.Method != http.MethodGet {
 		writeMethodNotAllowed(writer)
@@ -116,7 +147,7 @@ func (s *Server) handleProviders(writer http.ResponseWriter, request *http.Reque
 
 func (s *Server) listSessions(ctx context.Context) ([]map[string]interface{}, error) {
 	list := v1alpha1.NewTransferSessionResourceList()
-	if err := s.Client.List(ctx, list); err != nil {
+	if err := s.Client.List(ctx, list, client.InNamespace(s.Namespace)); err != nil {
 		if apierrors.IsForbidden(err) {
 			return nil, fmt.Errorf("dashboard is not authorized to list TransferSessions")
 		}
