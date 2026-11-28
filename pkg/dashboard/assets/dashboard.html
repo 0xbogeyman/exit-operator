@@ -92,7 +92,8 @@ h1 { margin: 0; font-size: clamp(26px, 3vw, 34px); line-height: 1.15; letter-spa
 .text-link { padding: 3px 0; border: 0; background: transparent; color: #94caff; font-size: 11px; font-weight: 700; cursor: pointer; }
 .text-link:hover { color: #c5e5ff; }
 .phase-list { display: grid; gap: 13px; }
-.phase-item { display: grid; gap: 6px; }
+.phase-item { display: grid; gap: 6px; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.phase-item:hover .phase-label span:first-child { color: var(--blue); }
 .phase-label { display: flex; justify-content: space-between; gap: 10px; color: #c9d5e4; font-size: 11px; }
 .phase-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .phase-track { overflow: hidden; height: 6px; border-radius: 999px; background: #1b2a3d; }
@@ -201,7 +202,7 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
     <div class="content">
       <header class="page-header">
         <div><p class="eyebrow">Exit Operator / Cluster workspace</p><h1 id="pageTitle">Overview</h1><p class="page-description" id="pageDescription">Monitor TransferSession preflight, resource status and provider pathways for this cluster.</p></div>
-        <div class="build-badge">Build 0080 <span aria-hidden="true">·</span> OCP 4.21.x</div>
+        <div class="build-badge">Build 0081 <span aria-hidden="true">·</span> OCP 4.21.x</div>
       </header>
       <section class="connect-panel" aria-label="Cluster connection">
         <div><div class="connect-heading"><span class="connection-dot" id="connectionDot" aria-hidden="true"></span><span id="connectionTitle">Not connected</span></div><p class="connect-caption" id="connectionCaption">Connect with a cluster account to load authorized resources.</p></div>
@@ -258,7 +259,7 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
       <section id="mappings" class="view" aria-labelledby="pageTitle">
         <article class="panel unavailable"><div class="unavailable-icon" aria-hidden="true">⇄</div><div><h2>Mapping resources are not available in this build</h2><p>No Mapping API exists yet, so this workspace cannot show source-to-target network or storage mappings.</p><p class="cell-secondary">The backend needs versioned mapping resources, validation, status conditions, access rules and provider discovery before this view can show live data.</p></div></article>
       </section>
-      <footer>Read-only cluster workspace · Build 0080 · Runtime scope: OCP 4.21.x / Kubernetes 1.34</footer>
+      <footer>Read-only cluster workspace · Build 0081 · Runtime scope: OCP 4.21.x / Kubernetes 1.34</footer>
     </div>
   </main>
 </div>
@@ -467,7 +468,7 @@ function renderOverview(overview, items) {
     $("phaseBreakdown").innerHTML = phaseEntries.map(([phase, count]) => {
       const style = phase === "PreflightPassed" ? "ready" : phase === "Blocked" ? "blocked" : "other";
       const width = Math.max(8, Math.round(count / maximum * 100));
-      return "<div class=\"phase-item\"><div class=\"phase-label\"><span>" + esc(phase) + "</span><span class=\"phase-count\">" + count + "</span></div><div class=\"phase-track\" role=\"img\" aria-label=\"" + esc(phase) + ": " + count + " sessions\"><div class=\"phase-fill " + style + "\" style=\"width:" + width + "%\"></div></div></div>";
+      return "<button class=\"phase-item\" type=\"button\" data-phase-filter=\"" + esc(phase) + "\" aria-label=\"Show " + count + " " + esc(phase) + " TransferSessions\"><div class=\"phase-label\"><span>" + esc(phase) + "</span><span class=\"phase-count\">" + count + "</span></div><div class=\"phase-track\" aria-hidden=\"true\"><div class=\"phase-fill " + style + "\" style=\"width:" + width + "%\"></div></div></button>";
     }).join("");
   }
 
@@ -721,6 +722,16 @@ $("pageSize").addEventListener("change", () => {
   pageSize = Number($("pageSize").value) || 25;
   currentPage = 1;
   renderPlans(planItems);
+});
+$("phaseBreakdown").addEventListener("click", event => {
+  const button = event.target.closest("[data-phase-filter]");
+  if (!button) return;
+  $("phaseFilter").value = button.dataset.phaseFilter;
+  $("planSearch").value = "";
+  currentPage = 1;
+  renderPlans(planItems);
+  setView("plans");
+  $("phaseFilter").focus();
 });
 $("securitySearch").addEventListener("input", () => renderSecurityProfiles(securityProfileItems));
 $("plansRows").addEventListener("click", event => {

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.0-build-0081 — Overview phase drill-down
+
+- Made each Overview phase count a keyboard-accessible control that opens the TransferSessions table with the selected phase filter.
+- Cleared text search on drill-down and moved focus to the phase selector so the complete phase result set is visible and the active filter is announced by the control.
+- Used already-loaded session data; no API calls, Kubernetes permissions, or mutation behavior changed.
+- Added Build 0081 dashboard, release manifest, test status, and validation checklist documentation.
+
 ## v1.0.0-build-0080 — Security Profiles CSV export
 
 - Added CSV export for all Security Profiles matching the current browser-side search.
