@@ -7,6 +7,7 @@
 - API group: `tools.kerketta.org`
 - OLM predecessor: `exit-operator.v1.0.0-build-0073`
 - Runtime target: OCP 4.21.x / Kubernetes 1.34
+- CI runner target: GitHub-hosted `ubuntu-latest`
 - Release state: source changes proposed in draft PR #2; image publication and qualification are pending
 
 ## Build contents
