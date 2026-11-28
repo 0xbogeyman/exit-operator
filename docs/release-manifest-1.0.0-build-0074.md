@@ -14,7 +14,7 @@ Build 0074 carries forward the Build 0073 controller-runtime manager and Kuberne
 
 ## Evidence boundary
 
-Dashboard API unit tests and repository verification have not been successfully executed for Build 0074. Build 0073 envtest and full verification remain unverified because the confirmed Actions runs ended in startup_failure with zero jobs. Do not treat the test code, manifest wiring, or source commits as passing verification.
+Dashboard API unit tests and repository verification have not been successfully executed for Build 0074. Build 0073 envtest and full verification remain unverified because its confirmed Actions runs ended in startup_failure with zero jobs. At inspected Build 0074 revision `df1199959be1300c47f4b3984a510b038a4607c9`, runs [46112577534](https://github.com/0xbogeyman/exit-operator/actions/runs/46112577534) and [46112555501](https://github.com/0xbogeyman/exit-operator/actions/runs/46112555501) also ended in `startup_failure`; both had zero jobs. Later commits require fresh checks. Do not treat the test code, manifest wiring, or source commits as passing verification.
 
 The manager remains restricted to Kubernetes 1.34 / OCP 4.21.x. Build 0074 does not implement provider execution, VM-level transfer progress, mappings, migration actions, public Route exposure, or live cluster qualification. OCP 4.22.x requires the separate controller-runtime v0.23.x / Kubernetes 0.35.x runtime line.
 
