@@ -8,6 +8,7 @@
 - OLM predecessor: `exit-operator.v1.0.0-build-0073`
 - Runtime target: OCP 4.21.x / Kubernetes 1.34
 - CI runner target: GitHub-hosted `ubuntu-latest`
+- CI runner target: GitHub-hosted `ubuntu-latest`
 - Release state: source changes proposed in draft PR #2; image publication and qualification are pending
 
 ## Build contents
@@ -16,7 +17,7 @@ Build 0074 carries forward the Build 0073 controller-runtime manager and Kuberne
 
 ## Evidence boundary
 
-Dashboard API unit tests and repository verification have not been successfully executed for Build 0074. Build 0073 envtest and full verification remain unverified because its confirmed Actions runs ended in startup_failure with zero jobs. At inspected Build 0074 revision `df1199959be1300c47f4b3984a510b038a4607c9`, runs [46112577534](https://github.com/0xbogeyman/exit-operator/actions/runs/46112577534) and [46112555501](https://github.com/0xbogeyman/exit-operator/actions/runs/46112555501) also ended in `startup_failure`; both had zero jobs. Later commits require fresh checks. Do not treat the test code, manifest wiring, or source commits as passing verification.
+Dashboard API unit tests and repository verification have not been successfully executed for Build 0074. Build 0073 envtest and full verification remain unverified because its confirmed Actions runs ended in startup_failure with zero jobs. At inspected revision `3f92789bf7f79d9695c0a9f8a4579e748d95e927`, run records [46113179407](https://github.com/0xbogeyman/exit-operator/actions/runs/46113179407) and [46113182696](https://github.com/0xbogeyman/exit-operator/actions/runs/46113182696) ended in `startup_failure` with zero jobs after the runner target was set to `ubuntu-latest`. Their API metadata identifies workflow ID `360822655` / path `BuildFailed`, not the registered Exit Operator CI workflow; no tests executed. Do not treat the test code, manifest wiring, or source commits as passing verification.
 
 The manager remains restricted to Kubernetes 1.34 / OCP 4.21.x. Build 0074 does not implement provider execution, VM-level transfer progress, mappings, migration actions, public Route exposure, or live cluster qualification. OCP 4.22.x requires the separate controller-runtime v0.23.x / Kubernetes 0.35.x runtime line.
 
