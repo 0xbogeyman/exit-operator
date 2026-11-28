@@ -63,6 +63,7 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 
 	t.Run("transfer sessions", func(t *testing.T) {
 		request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/transfer-sessions", nil)
+		request.Header.Set("Authorization", "Bearer test-token")
 		recorder := httptest.NewRecorder()
 		server.handleTransferSessions(recorder, request)
 		if recorder.Code != http.StatusOK || !strings.Contains(recorder.Body.String(), "\"name\":\"demo\"") {
@@ -72,6 +73,7 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 
 	t.Run("providers", func(t *testing.T) {
 		request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/providers", nil)
+		request.Header.Set("Authorization", "Bearer test-token")
 		recorder := httptest.NewRecorder()
 		server.handleProviders(recorder, request)
 		if recorder.Code != http.StatusOK || !strings.Contains(recorder.Body.String(), "\"status\":\"pathway-only\"") {
