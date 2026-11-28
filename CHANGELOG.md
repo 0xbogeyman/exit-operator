@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.0-build-0080 — Security Profiles CSV export
+
+- Added CSV export for all Security Profiles matching the current browser-side search.
+- Quoted CSV cells and neutralized formula-like prefixes; exports only fields already displayed by the existing read-only dashboard.
+- Kept export disabled while disconnected or with no matches. API access, Kubernetes permissions, runtime compatibility and migration behavior are unchanged.
+- Added Build 0080 dashboard, release manifest, test status and validation checklist documentation.
+
 ## v1.0.0-build-0079 — Security Profiles search
 
 - Added case-insensitive browser-side search by profile name, namespace, allowed namespace, and policy requirement state.

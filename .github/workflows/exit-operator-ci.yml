@@ -32,7 +32,7 @@ jobs:
       - name: Verify project identity and release boundary
         shell: bash
         run: |
-          test "$(cat BUILD_NUMBER)" = "0079"
+          test "$(cat BUILD_NUMBER)" = "0080"
           grep -q "Exit Operator" README.md
           grep -q "tools.kerketta.org" config/crd/bases/tools.kerketta.org_transfersessions.yaml
           grep -q "PreflightReady" controllers/transfer_session_reconciler.go
@@ -43,11 +43,11 @@ jobs:
           grep -q "1.34" controllers/transfer_session_envtest_test.go
           grep -q "4.22.12" controllers/transfer_session_envtest_test.go
           grep -q "crossMinorReverse" controllers/transfer_session_envtest_test.go
-          grep -q "DefaultBuild0079" pkg/release/manifest.go
-          test -f docs/release-manifest-1.0.0-build-0079.md
-          grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0079.clusterserviceversion.yaml
-          grep -q "^  replaces: exit-operator.v1.0.0-build-0078$" bundle/manifests/exit-operator.v1.0.0-build-0079.clusterserviceversion.yaml
-          ! grep -q "^  replaces: exit-operator.v1.0.0-build-0079$" bundle/manifests/exit-operator.v1.0.0-build-0079.clusterserviceversion.yaml
+          grep -q "DefaultBuild0080" pkg/release/manifest.go
+          test -f docs/release-manifest-1.0.0-build-0080.md
+          grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0080.clusterserviceversion.yaml
+          grep -q "^  replaces: exit-operator.v1.0.0-build-0079$" bundle/manifests/exit-operator.v1.0.0-build-0080.clusterserviceversion.yaml
+          ! grep -q "^  replaces: exit-operator.v1.0.0-build-0080$" bundle/manifests/exit-operator.v1.0.0-build-0080.clusterserviceversion.yaml
           cmp -s ui/dashboard.html pkg/dashboard/assets/dashboard.html
           grep -q "planSearch" ui/dashboard.html
           grep -q "phaseFilter" ui/dashboard.html
@@ -63,6 +63,8 @@ jobs:
           grep -q "securitySearch" ui/dashboard.html
           grep -q "securitySummary" ui/dashboard.html
           grep -q "securityProfileItems.filter" ui/dashboard.html
+          grep -q "exportSecurityProfilesCSV" ui/dashboard.html
+          grep -q "visibleSecurityProfileItems" ui/dashboard.html
           grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
           grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml
           cmp -s config/crd/bases/tools.kerketta.org_transfersessions.yaml bundle/manifests/tools.kerketta.org_transfersessions.yaml
