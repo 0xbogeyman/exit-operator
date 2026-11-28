@@ -13,8 +13,8 @@ import (
 	"github.com/0xbogeyman/exit-operator/pkg/security"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/discovery"
-	"k8s.io/client-go/rest"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
+	"k8s.io/client-go/rest"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/cache"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -104,8 +104,8 @@ func run() error {
 		}
 		if err := manager.Add(&dashboard.Server{
 			ClientForToken: dashboardClientForToken,
-			Address: dashboardAddress,
-			Namespace: namespace,
+			Address:        dashboardAddress,
+			Namespace:      namespace,
 		}); err != nil {
 			return fmt.Errorf("register dashboard server: %w", err)
 		}
@@ -134,3 +134,4 @@ func validateKubernetesServerVersion(major, minor string) error {
 	}
 	return nil
 }
+
