@@ -32,7 +32,7 @@ jobs:
       - name: Verify project identity and release boundary
         shell: bash
         run: |
-          test "$(cat BUILD_NUMBER)" = "0076"
+          test "$(cat BUILD_NUMBER)" = "0077"
           grep -q "Exit Operator" README.md
           grep -q "tools.kerketta.org" config/crd/bases/tools.kerketta.org_transfersessions.yaml
           grep -q "PreflightReady" controllers/transfer_session_reconciler.go
@@ -43,11 +43,11 @@ jobs:
           grep -q "1.34" controllers/transfer_session_envtest_test.go
           grep -q "4.22.12" controllers/transfer_session_envtest_test.go
           grep -q "crossMinorReverse" controllers/transfer_session_envtest_test.go
-          grep -q "DefaultBuild0076" pkg/release/manifest.go
-          test -f docs/release-manifest-1.0.0-build-0076.md
-          grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0076.clusterserviceversion.yaml
-          grep -q "^  replaces: exit-operator.v1.0.0-build-0075$" bundle/manifests/exit-operator.v1.0.0-build-0076.clusterserviceversion.yaml
-          ! grep -q "^  replaces: exit-operator.v1.0.0-build-0076$" bundle/manifests/exit-operator.v1.0.0-build-0076.clusterserviceversion.yaml
+          grep -q "DefaultBuild0077" pkg/release/manifest.go
+          test -f docs/release-manifest-1.0.0-build-0077.md
+          grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0077.clusterserviceversion.yaml
+          grep -q "^  replaces: exit-operator.v1.0.0-build-0076$" bundle/manifests/exit-operator.v1.0.0-build-0077.clusterserviceversion.yaml
+          ! grep -q "^  replaces: exit-operator.v1.0.0-build-0077$" bundle/manifests/exit-operator.v1.0.0-build-0077.clusterserviceversion.yaml
           cmp -s ui/dashboard.html pkg/dashboard/assets/dashboard.html
           grep -q "planSearch" ui/dashboard.html
           grep -q "phaseFilter" ui/dashboard.html
@@ -56,6 +56,8 @@ jobs:
           grep -q "phaseBreakdown" ui/dashboard.html
           grep -q "recentSessions" ui/dashboard.html
           grep -q "sessionDetails" ui/dashboard.html
+          grep -q "pageStatus" ui/dashboard.html
+          grep -q "visiblePlanItems.slice" ui/dashboard.html
           grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
           grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml
           cmp -s config/crd/bases/tools.kerketta.org_transfersessions.yaml bundle/manifests/tools.kerketta.org_transfersessions.yaml

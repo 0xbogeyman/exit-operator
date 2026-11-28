@@ -1,21 +1,21 @@
 # Exit Operator — Installation and Guidance
 
-**Release:** v1.0.0-build-0076  
+**Release:** v1.0.0-build-0077  
 **API group:** `tools.kerketta.org`  
 **Runtime namespace:** `exit-operator-system`  
 **License:** GNU GPLv3
 
 ## 1. Scope and deployment boundary
 
-Build 0076 carries forward the Build 0071 controller-runtime manager and Build 0073 Kubernetes 1.34 envtest suite, and adds the authenticated read-only dashboard, viewer RBAC, and OLM Service packaging. The manager validates source/version contracts, OpenShift Virtualization minor alignment, destination catalog identifiers and SecurityProfile policy, then writes status conditions.
+Build 0077 carries forward the Build 0071 controller-runtime manager and Build 0073 Kubernetes 1.34 envtest suite, and adds the authenticated read-only dashboard, viewer RBAC, and OLM Service packaging. The manager validates source/version contracts, OpenShift Virtualization minor alignment, destination catalog identifiers and SecurityProfile policy, then writes status conditions.
 
-Build 0076 adds a responsive cluster overview with session phase summaries, recent-session details, searchable and filterable TransferSessions, filtered CSV export and safe token clearing on disconnect.
+Build 0077 adds 25/50/100-row TransferSession pagination. Search and phase changes reset the page; CSV export includes all matches across pages. The responsive overview, read-only detail view and safe token clearing remain.
 
 A successful preflight is reported as `status.phase: PreflightPassed`. It does **not** mean a migration is ready or has started. `ExecutionReady` and `ActivationReady` remain false because provider clients, disk transfer, destination provisioning, readiness and activation are not implemented.
 
 ## 2. Prerequisites
 
-- OpenShift Container Platform 4.21.x for the Build 0076 manager runtime.
+- OpenShift Container Platform 4.21.x for the Build 0077 manager runtime.
 - Cluster-admin access for initial CRD and namespace preparation.
 - `oc`, `kubectl`, Podman or Docker, and Git.
 - Registry access to publish and pull the manager image.
@@ -37,10 +37,10 @@ The parser accepts numeric OCP `4.x.x` and `5.x.x` strings. Build 0069 has targe
 
 ## 3. Runtime compatibility boundary
 
-Build 0076 pins controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. The controller-runtime project tests each minor against a specific client-go/Kubernetes minor and warns that other minors are neither supported nor tested.
+Build 0077 pins controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. The controller-runtime project tests each minor against a specific client-go/Kubernetes minor and warns that other minors are neither supported nor tested.
 
-- **OCP 4.21.x:** Kubernetes 1.34; this is the Build 0076 manager runtime target. Manager E2E is still pending.
-- **OCP 4.22.x:** Kubernetes 1.35; Build 0076 is not a supported manager runtime. A separate controller-runtime v0.23.x / Kubernetes 0.35.x build is planned.
+- **OCP 4.21.x:** Kubernetes 1.34; this is the Build 0077 manager runtime target. Manager E2E is still pending.
+- **OCP 4.22.x:** Kubernetes 1.35; Build 0077 is not a supported manager runtime. A separate controller-runtime v0.23.x / Kubernetes 0.35.x build is planned.
 - **OCP 4.16.x–4.20.x and 5.x.x:** parser acceptance only; no manager runtime qualification.
 
 The manager performs a Kubernetes server-version check and exits unless the cluster reports Kubernetes 1.34. The CSV advertises OCP 4.21 as its maximum compatible minor through `olm.maxOpenShiftVersion`. This property is an OLM cluster-upgrade guard; it is not a substitute for verifying the target cluster before installation.
@@ -75,12 +75,12 @@ The gate compares major.minor only. It does not validate KubeVirt component heal
 ```bash
 git clone https://github.com/0xbogeyman/exit-operator.git
 cd exit-operator
-podman build -t ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0076 .
+podman build -t ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0077 .
 podman login ghcr.io
-podman push ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0076
+podman push ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0077
 ```
 
-Use credentials with permission to publish to the target GHCR package. The Build 0076 image is not considered published or available merely because the Dockerfile and OLM metadata reference its tag. Verify the image exists and that the cluster can pull it before deployment.
+Use credentials with permission to publish to the target GHCR package. The Build 0077 image is not considered published or available merely because the Dockerfile and OLM metadata reference its tag. Verify the image exists and that the cluster can pull it before deployment.
 
 ## 6. Install CRDs, RBAC and manager
 
@@ -109,7 +109,7 @@ oc get securityprofiles -n exit-operator-system
 
 The referenced SecurityProfile must exist in the TransferSession namespace, must declare at least one allowed namespace, and must include the TransferSession namespace in that allowlist. The existing security preflight also requires the dedicated Exit Operator service account, provider Secret references, restricted Pod Security, default-deny network policy, credential redaction and audit controls.
 
-Build 0076 validates the Secret reference declarations but does not read provider Secrets or validate destination credentials.
+Build 0077 validates the Secret reference declarations but does not read provider Secrets or validate destination credentials.
 
 ## 8. Create and inspect a TransferSession
 
@@ -131,7 +131,7 @@ spec:
   sourceVirtualizationVersion: "4.21.24"
 ```
 
-Use matching 4.22.x values for source/Virtualization alignment tests, but do not run the Build 0076 manager on an OCP 4.22 cluster. Container-only sessions may omit `sourceVirtualizationVersion` and set `containsVirtualMachines: false`.
+Use matching 4.22.x values for source/Virtualization alignment tests, but do not run the Build 0077 manager on an OCP 4.22 cluster. Container-only sessions may omit `sourceVirtualizationVersion` and set `containsVirtualMachines: false`.
 
 ## 9. Interpret reconciled status
 
@@ -147,7 +147,7 @@ Setting `spec.approved: true` does not bypass the execution or activation gates.
 
 ## 10. Destination pathways
 
-The API/catalog currently defines Proxmox VE, VMware vSphere/vCenter, KVM/libvirt, OpenStack, Hyper-V, Nutanix AHV, AWS, Azure and Google Cloud. The shared multi-disk adapter interface is defined, but no provider adapter or live migration E2E is included in Build 0076.
+The API/catalog currently defines Proxmox VE, VMware vSphere/vCenter, KVM/libvirt, OpenStack, Hyper-V, Nutanix AHV, AWS, Azure and Google Cloud. The shared multi-disk adapter interface is defined, but no provider adapter or live migration E2E is included in Build 0077.
 
 See [Destination Provider Pathways](docs/provider-pathways-1.0.0-build-0070.md). Proxmox VE is the first planned adapter.
 
@@ -164,7 +164,8 @@ Export required custom resources before deleting CRDs. Removing a CRD also remov
 
 ## Build 0073 test evidence
 
-The cited Actions runs ended before any job started. Build 0076 local envtest assertions reached teardown after the watch-type fix; the test command exited non-zero because upstream process cleanup signals are unsupported on this Windows host. The confirmed manual runs [45885046914](https://github.com/0xbogeyman/exit-operator/actions/runs/45885046914) and [45884932478](https://github.com/0xbogeyman/exit-operator/actions/runs/45884932478), plus subsequent push runs [46016351503](https://github.com/0xbogeyman/exit-operator/actions/runs/46016351503), [46016451151](https://github.com/0xbogeyman/exit-operator/actions/runs/46016451151), [46016549230](https://github.com/0xbogeyman/exit-operator/actions/runs/46016549230) and [46027836373](https://github.com/0xbogeyman/exit-operator/actions/runs/46027836373), plus latest push run [46120647250](https://github.com/0xbogeyman/exit-operator/actions/runs/46120647250) and PR run [46120703691](https://github.com/0xbogeyman/exit-operator/actions/runs/46120703691), all ended in `startup_failure` with zero jobs; no workflow step executed. Those Actions runs have no job records, so they contain no test results. Do not treat source coverage or Kubernetes 1.34 dependency alignment as CI success. Live OCP 4.21.x / OpenShift Virtualization 4.21.x validation remains pending; Build 0073 is not compatible with the OCP 4.22.x Kubernetes 1.35 manager runtime.
+
+The latest pre-Build 0077 Actions runs [46143625617](https://github.com/0xbogeyman/exit-operator/actions/runs/46143625617), [46143537224](https://github.com/0xbogeyman/exit-operator/actions/runs/46143537224), [46143513589](https://github.com/0xbogeyman/exit-operator/actions/runs/46143513589) and [46143509819](https://github.com/0xbogeyman/exit-operator/actions/runs/46143509819) ended in startup_failure with zero jobs; no workflow step ran. The Build 0076 envtest assertions reached teardown after the watch-type fix but the command exited non-zero because this Windows host cannot perform the upstream cleanup signals. Full CI and clean envtest teardown remain pending.
 
 
 ## Dashboard (work in progress)
@@ -183,4 +184,4 @@ For a manual install, the commands above create a namespaced viewer Role with li
 oc adm policy add-role-to-user exit-operator-dashboard-viewer "$(oc whoami)" -n exit-operator-system
 ```
 
-The OLM bundle installs the dashboard Service and viewer Role, but no RoleBinding, so access is never granted to all authenticated users by default. The current Service uses HTTP for local port-forward access. Do not expose it through a Route or other network path until TLS-backed OpenShift Console proxy integration is implemented. The dashboard has no migration mutation endpoints and does not show VM-level transfer progress.
+The OLM bundle installs the dashboard Service and viewer Role, but no RoleBinding, so access is never granted to all authenticated users by default. The current Service uses HTTP for local port-forward access. Do not expose it through a Route or other network path until TLS-backed OpenShift Console proxy integration is implemented. The dashboard has no migration mutation endpoints and does not show VM-level transfer progress. Build 0077 pagination behavior is described in docs/dashboard-1.0.0-build-0077.md.

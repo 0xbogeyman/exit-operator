@@ -141,6 +141,11 @@ tbody tr:hover td { background: #131f30; }
 .condition-dot.false { background: var(--red); }
 .condition-dot.unknown { background: var(--amber); }
 .empty-cell { padding: 28px 16px; color: var(--muted); text-align: center; }
+.pagination-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 11px 13px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 11px; }
+.pagination-controls { display: flex; align-items: center; gap: 8px; }
+.pagination-status { min-width: 88px; color: #c6d2e0; text-align: center; font-variant-numeric: tabular-nums; }
+.page-size-control { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.page-size-control select { padding: 6px 8px; border: 1px solid #2a3d57; border-radius: 7px; background: #091321; color: var(--text); }
 .table-note { margin: 10px 0 0; color: var(--faint); font-size: 11px; }
 .provider-stage { max-width: 500px; color: var(--muted); font-size: 11px; }
 .status-tag { display: inline-flex; padding: 4px 7px; border: 1px solid #705a32; border-radius: 999px; background: #282115; color: #f3d28e; font-size: 9px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
@@ -173,6 +178,7 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
 @media (max-width: 1050px) { .app-shell { grid-template-columns: 205px minmax(0, 1fr); } .main { padding-right: 24px; padding-left: 24px; } .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .toolbar { align-items: flex-start; flex-direction: column; } .toolbar-actions { justify-content: flex-start; width: 100%; } }
 @media (max-width: 720px) { .app-shell { display: block; } .sidebar { position: static; width: 100%; height: auto; padding: 12px 14px 10px; border-right: 0; border-bottom: 1px solid var(--line-soft); } .brand { padding: 0 4px 12px; } .nav-label, .sidebar-spacer, .sidebar-scope { display: none; } .side-nav { display: flex; overflow-x: auto; gap: 5px; } .nav-button { width: auto; flex: none; padding: 8px 10px; font-size: 11px; } .nav-icon { display: none; } .main { padding: 22px 16px 26px; } .connect-panel { grid-template-columns: 1fr; gap: 12px; } .token-tools { justify-content: flex-start; } .connect-note { grid-column: auto; margin: -4px 0 0; } .overview-grid { grid-template-columns: 1fr; } }
 @media (max-width: 460px) { .page-header { flex-direction: column; gap: 12px; } .metric-grid { gap: 8px; } .metric { min-height: 112px; padding: 12px; } .metric-value { font-size: 27px; } .metric-top { font-size: 10px; } .token-tools { flex-wrap: wrap; } .token-tools input { flex-basis: 100%; max-width: none; } .boundary-panel { grid-template-columns: 1fr; } .updated { text-align: left; } .detail-grid { grid-template-columns: 1fr; } .unavailable { grid-template-columns: 1fr; padding: 17px; } }
+@media (max-width: 460px) { .pagination-bar { align-items: flex-start; flex-direction: column; } .pagination-controls { width: 100%; justify-content: space-between; } }
 @media (prefers-reduced-motion: no-preference) { .button, .nav-button, .details-button { transition: background-color .15s ease, border-color .15s ease; } }
 </style>
 </head>
@@ -195,7 +201,7 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
     <div class="content">
       <header class="page-header">
         <div><p class="eyebrow">Exit Operator / Cluster workspace</p><h1 id="pageTitle">Overview</h1><p class="page-description" id="pageDescription">Monitor TransferSession preflight, resource status and provider pathways for this cluster.</p></div>
-        <div class="build-badge">Build 0076 <span aria-hidden="true">·</span> OCP 4.21.x</div>
+        <div class="build-badge">Build 0077 <span aria-hidden="true">·</span> OCP 4.21.x</div>
       </header>
       <section class="connect-panel" aria-label="Cluster connection">
         <div><div class="connect-heading"><span class="connection-dot" id="connectionDot" aria-hidden="true"></span><span id="connectionTitle">Not connected</span></div><p class="connect-caption" id="connectionCaption">Connect with a cluster account to load authorized resources.</p></div>
@@ -227,8 +233,14 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
 
       <section id="plans" class="view" aria-labelledby="pageTitle">
         <div class="toolbar"><div class="toolbar-heading"><h2>TransferSessions</h2><p id="planSummary" aria-live="polite">Connect to load TransferSessions.</p></div><div class="toolbar-actions"><input id="planSearch" type="search" placeholder="Search name, provider, version…" aria-label="Search TransferSessions" disabled><select id="phaseFilter" aria-label="Filter by phase" disabled><option value="">All phases</option></select><button id="exportPlans" class="button secondary" type="button" disabled>Export CSV</button><button id="refreshPlans" class="button" type="button" disabled>Refresh</button></div></div>
-        <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Name</th><th>Source</th><th>Destination</th><th>Phase</th><th>Approval</th><th>Conditions</th><th>Details</th></tr></thead><tbody id="plansRows"><tr><td class="empty-cell" colspan="7">Connect to load TransferSessions.</td></tr></tbody></table></div></div>
-        <p class="table-note">Search covers names, namespaces, providers, versions, phase, approval and conditions. Export includes only the rows currently shown.</p>
+        <div class="panel table-panel">
+          <div class="table-scroll"><table><thead><tr><th>Name</th><th>Source</th><th>Destination</th><th>Phase</th><th>Approval</th><th>Conditions</th><th>Details</th></tr></thead><tbody id="plansRows"><tr><td class="empty-cell" colspan="7">Connect to load TransferSessions.</td></tr></tbody></table></div>
+          <nav class="pagination-bar" aria-label="TransferSession pagination">
+            <div class="pagination-controls"><button id="previousPage" class="button secondary" type="button" aria-controls="plansRows" disabled>Previous</button><span id="pageStatus" class="pagination-status" aria-live="polite">Page 1 of 1</span><button id="nextPage" class="button secondary" type="button" aria-controls="plansRows" disabled>Next</button></div>
+            <label class="page-size-control" for="pageSize">Rows per page<select id="pageSize" aria-label="Rows per page" disabled><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></label>
+          </nav>
+        </div>
+        <p class="table-note">Search covers names, namespaces, providers, versions, phase, approval and conditions. Export includes every record matching the filters, across all pages.</p>
       </section>
 
       <section id="providers" class="view" aria-labelledby="pageTitle">
@@ -246,7 +258,7 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
       <section id="mappings" class="view" aria-labelledby="pageTitle">
         <article class="panel unavailable"><div class="unavailable-icon" aria-hidden="true">⇄</div><div><h2>Mapping resources are not available in this build</h2><p>No Mapping API exists yet, so this workspace cannot show source-to-target network or storage mappings.</p><p class="cell-secondary">The backend needs versioned mapping resources, validation, status conditions, access rules and provider discovery before this view can show live data.</p></div></article>
       </section>
-      <footer>Read-only cluster workspace · Build 0076 · Runtime scope: OCP 4.21.x / Kubernetes 1.34</footer>
+      <footer>Read-only cluster workspace · Build 0077 · Runtime scope: OCP 4.21.x / Kubernetes 1.34</footer>
     </div>
   </main>
 </div>
@@ -258,6 +270,8 @@ const $ = id => document.getElementById(id);
 let apiToken = "";
 let planItems = [];
 let visiblePlanItems = [];
+let currentPage = 1;
+let pageSize = 25;
 let refreshInFlight = false;
 let authGeneration = 0;
 let detailsReturnFocus = null;
@@ -375,6 +389,12 @@ function renderPlans(items) {
   $("planSearch").disabled = false;
   phaseControl.disabled = false;
   $("exportPlans").disabled = visiblePlanItems.length === 0;
+  const pageCount = Math.max(1, Math.ceil(visiblePlanItems.length / pageSize));
+  currentPage = Math.min(currentPage, pageCount);
+  $("pageStatus").textContent = "Page " + currentPage + " of " + pageCount;
+  $("previousPage").disabled = currentPage <= 1 || !apiToken;
+  $("nextPage").disabled = currentPage >= pageCount || !apiToken;
+  $("pageSize").disabled = !apiToken;
 
   if (!planItems.length) {
     $("plansRows").innerHTML = "<tr><td class=\"empty-cell\" colspan=\"7\">No TransferSessions found in the permitted namespace.</td></tr>";
@@ -384,7 +404,9 @@ function renderPlans(items) {
     $("plansRows").innerHTML = "<tr><td class=\"empty-cell\" colspan=\"7\">No sessions match these filters.</td></tr>";
     return;
   }
-  $("plansRows").innerHTML = visiblePlanItems.map(item => {
+  const pageStart = (currentPage - 1) * pageSize;
+  const pageItems = visiblePlanItems.slice(pageStart, pageStart + pageSize);
+  $("plansRows").innerHTML = pageItems.map(item => {
     const index = planItems.indexOf(item);
     const sourceVirtualization = item.sourceVirtualizationVersion
       ? "<div class=\"cell-secondary\">OpenShift Virtualization " + esc(item.sourceVirtualizationVersion) + "</div>" : "";
@@ -541,6 +563,11 @@ function clearResourceViews() {
   $("phaseFilter").disabled = true;
   $("exportPlans").disabled = true;
   $("refreshPlans").disabled = true;
+  $("previousPage").disabled = true;
+  $("nextPage").disabled = true;
+  $("pageSize").disabled = true;
+  $("pageStatus").textContent = "Page 1 of 1";
+  currentPage = 1;
 }
 
 async function refresh() {
@@ -600,10 +627,20 @@ $("disconnect").addEventListener("click", () => {
   setConnected(false);
   setNotice("Disconnected. Token and displayed cluster data cleared.");
 });
-$("planSearch").addEventListener("input", () => renderPlans(planItems));
-$("phaseFilter").addEventListener("change", () => renderPlans(planItems));
+$("planSearch").addEventListener("input", () => { currentPage = 1; renderPlans(planItems); });
+$("phaseFilter").addEventListener("change", () => { currentPage = 1; renderPlans(planItems); });
 $("exportPlans").addEventListener("click", exportPlansCSV);
 $("refreshPlans").addEventListener("click", refresh);
+$("previousPage").addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderPlans(planItems); } });
+$("nextPage").addEventListener("click", () => {
+  const pageCount = Math.max(1, Math.ceil(visiblePlanItems.length / pageSize));
+  if (currentPage < pageCount) { currentPage++; renderPlans(planItems); }
+});
+$("pageSize").addEventListener("change", () => {
+  pageSize = Number($("pageSize").value) || 25;
+  currentPage = 1;
+  renderPlans(planItems);
+});
 $("plansRows").addEventListener("click", event => {
   const button = event.target.closest("[data-session-index]");
   if (button) openSessionDetails(Number(button.dataset.sessionIndex));

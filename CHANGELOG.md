@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.0-build-0077 — TransferSession pagination
+
+- Added page controls for 25, 50 or 100 TransferSessions while keeping search and phase filters over the complete loaded result set.
+- Filter changes return to page one; CSV export includes all matching records across pages.
+- Kept the viewer bearer-token access boundary, read-only API behavior and OCP 4.21.x / Kubernetes 1.34 manager scope unchanged.
+- Added Build 0077 dashboard, release manifest and validation checklist documentation.
+- Passed locally: repository Go tests with envtest unprovisioned, go vet, Windows binary build, JavaScript syntax, embed consistency and pagination interaction smoke. Explicit envtest cleanup, make verify, image build, OLM/browser validation and live cluster qualification remain pending.
 ## v1.0.0-build-0076 — Dashboard operations workspace
 
 - Reworked the dashboard into a responsive cluster workspace with phase distribution, recent sessions and read-only TransferSession details.

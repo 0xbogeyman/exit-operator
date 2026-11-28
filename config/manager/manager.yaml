@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/name: exit-operator
     app.kubernetes.io/component: controller-manager
-    app.kubernetes.io/version: v1.0.0-build-0076
+    app.kubernetes.io/version: v1.0.0-build-0077
 spec:
   replicas: 1
   selector:
@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: manager
-          image: ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0076
+          image: ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0077
           imagePullPolicy: IfNotPresent
           command: ["/manager"]
           args:
