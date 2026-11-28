@@ -27,6 +27,7 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 		"sourceProvider":      "openshift-kubernetes",
 		"sourceVersion":       "4.21.9",
 		"destinationProvider": "vmware-vsphere",
+		"destinationVersion":  "8.0.3",
 		"securityProfile":     "default",
 		"approved":            false,
 	}
@@ -47,7 +48,7 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 		"requireAuditEvents":              true,
 		"credentialReference":             "must-not-be-returned",
 	}
-	kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(session.Unstructured.DeepCopy(), profile.Unstructured.DeepCopy()).Build()
+	kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(session.DeepCopy(), profile.DeepCopy()).Build()
 	server := &Server{
 		Namespace: "exit-operator-system",
 		ClientForToken: func(token string) (client.Client, error) {
@@ -79,8 +80,11 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 		request.Header.Set("Authorization", "Bearer test-token")
 		recorder := httptest.NewRecorder()
 		server.handleTransferSessions(recorder, request)
-		if recorder.Code != http.StatusOK || !strings.Contains(recorder.Body.String(), "\"name\":\"demo\"") {
-			t.Fatalf("unexpected response: %d %s", recorder.Code, recorder.Body.String())
+		body := recorder.Body.String()
+		if recorder.Code != http.StatusOK || !strings.Contains(body, "\"name\":\"demo\"") ||
+			!strings.Contains(body, "\"destinationVersion\":\"8.0.3\"") ||
+			!strings.Contains(body, "\"createdAt\"") {
+			t.Fatalf("unexpected response: %d %s", recorder.Code, body)
 		}
 	})
 
@@ -127,7 +131,7 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 }
 
 func TestDashboardPlanWorkspaceControlsArePresent(t *testing.T) {
-	for _, control := range []string{`id="planSearch"`, `id="phaseFilter"`, `id="exportPlans"`} {
+	for _, control := range []string{`id="planSearch"`, `id="phaseFilter"`, `id="exportPlans"`, `id="recentSessions"`, `id="phaseBreakdown"`, `id="sessionDetails"`} {
 		if !bytes.Contains(dashboardHTML, []byte(control)) {
 			t.Errorf("dashboard asset is missing %s", control)
 		}

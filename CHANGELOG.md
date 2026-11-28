@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.0-build-0076 — Dashboard operations workspace
+
+- Reworked the dashboard into a responsive cluster workspace with phase distribution, recent sessions and read-only TransferSession details.
+- Added destination-version data to the namespaced read API and included it in search, details and CSV export.
+- Kept refreshes read-only, moved the bearer token out of the input after connect, and guarded against stale results after disconnect.
+- Fixed custom-resource watch decoding by registering the unstructured Kubernetes types used by watch events.
+- Pinned standalone setup-envtest tooling to v0.24.0; the manager runtime remains controller-runtime v0.22.5 / Kubernetes 1.34.
+- Focused dashboard, release and controller tests passed without envtest assets; JavaScript syntax, asset sync and mock-DOM interactions passed. Explicit envtest reached teardown, then exited non-zero because the upstream process cleanup signals are unsupported on Windows.
+- The latest observed pre-Build 0076 PR run [46120703691](https://github.com/0xbogeyman/exit-operator/actions/runs/46120703691) ended in `startup_failure` with zero jobs; no workflow steps ran.
+
 ## v1.0.0-build-0075 — TransferSession dashboard workspace
 
 - Added client-side search across TransferSession names, namespaces, providers, versions, phases and conditions.

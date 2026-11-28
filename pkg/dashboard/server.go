@@ -197,6 +197,7 @@ func (s *Server) listSessions(ctx context.Context, kubeClient client.Client) ([]
 			"containsVirtualMachines":     valueBool(spec, "containsVirtualMachines"),
 			"sourceVirtualizationVersion": valueString(spec, "sourceVirtualizationVersion"),
 			"destinationProvider":         valueString(spec, "destinationProvider"),
+			"destinationVersion":          valueString(spec, "destinationVersion"),
 			"securityProfile":             valueString(spec, "securityProfile"),
 			"approved":                    valueBool(spec, "approved"),
 			"phase":                       valueString(status, "phase"),
@@ -274,4 +275,3 @@ func writeAPIError(writer http.ResponseWriter, err error) {
 		http.Error(writer, "Kubernetes API request failed", http.StatusBadGateway)
 	}
 }
-

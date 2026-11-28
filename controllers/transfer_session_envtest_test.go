@@ -21,12 +21,14 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/cache"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
+	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 )
 
 // TestTransferSessionControllerEnvtest exercises the real API server, CRD schemas,
 // status subresource and controller watch/reconcile path. It is not an OpenShift E2E test.
 func TestTransferSessionControllerEnvtest(t *testing.T) {
+	ctrl.SetLogger(zap.New(zap.WriteTo(os.Stderr), zap.UseDevMode(true)))
 	if os.Getenv("KUBEBUILDER_ASSETS") == "" {
 		t.Skip("KUBEBUILDER_ASSETS is unset; run through make test to provision Kubernetes 1.34 envtest assets")
 	}
@@ -185,20 +187,31 @@ func TestTransferSessionControllerEnvtest(t *testing.T) {
 func waitForEnvtestTransferStatus(ctx context.Context, apiClient client.Client, key types.NamespacedName, expectedPhase, conditionType, expectedReason string) (*v1alpha1.TransferSessionResource, error) {
 	ticker := time.NewTicker(100 * time.Millisecond)
 	defer ticker.Stop()
+	lastPhase := ""
+	lastReason := ""
+	lastFound := false
+	lastGetError := ""
 	for {
 		observed := v1alpha1.NewTransferSessionResource()
 		err := apiClient.Get(ctx, key, observed)
 		if err == nil {
+			lastFound = true
+			lastGetError = ""
 			phase, _, _ := unstructured.NestedString(observed.Object, "status", "phase")
-			if phase == expectedPhase && envtestConditionReason(observed, conditionType) == expectedReason {
+			lastPhase = phase
+			lastReason = envtestConditionReason(observed, conditionType)
+			if phase == expectedPhase && lastReason == expectedReason {
 				return observed, nil
 			}
 		} else if !apierrors.IsNotFound(err) {
 			return nil, err
+		} else {
+			lastFound = false
+			lastGetError = err.Error()
 		}
 		select {
 		case <-ctx.Done():
-			return nil, fmt.Errorf("timed out waiting for phase %q and condition %s/%s: %w", expectedPhase, conditionType, expectedReason, ctx.Err())
+			return nil, fmt.Errorf("timed out waiting for phase %q and condition %s/%s (last phase=%q, reason=%q, object found=%t, last get error=%q): %w", expectedPhase, conditionType, expectedReason, lastPhase, lastReason, lastFound, lastGetError, ctx.Err())
 		case <-ticker.C:
 		}
 	}
