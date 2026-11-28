@@ -2,7 +2,7 @@
 
 ## Controlled migration from Red Hat OpenShift and Kubernetes
 
-![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0074-2563eb?style=for-the-badge)
+![Exit Operator](https://img.shields.io/badge/Exit%20Operator-v1.0.0--build--0075-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GNU%20GPLv3-22c55e?style=for-the-badge)
 ![Source versions](https://img.shields.io/badge/source-OCP%204.16%E2%80%934.22%20%7C%205.x-0f766e?style=for-the-badge)
 ![Cluster E2E](https://img.shields.io/badge/cluster%20E2E-pending-f59e0b?style=for-the-badge)
@@ -10,12 +10,10 @@
 Exit Operator is a provider-neutral Kubernetes/OpenShift workload migration operator. It is designed to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.
 
 > **Evidence status:** Build 0073 extends Kubernetes 1.34 envtest coverage to aligned OCP 4.21.x and 4.22.x source/Virtualization pairs, cross-minor rejection in both directions, CRD status updates and SecurityProfile watch requeue. The suite is wired into `make test` through pinned controller-runtime v0.22.5 setup-envtest assets. The new cases are committed but not yet executed. The confirmed manual runs [45885046914](https://github.com/0xbogeyman/exit-operator/actions/runs/45885046914) and [45884932478](https://github.com/0xbogeyman/exit-operator/actions/runs/45884932478), plus subsequent push runs [46016351503](https://github.com/0xbogeyman/exit-operator/actions/runs/46016351503), [46016451151](https://github.com/0xbogeyman/exit-operator/actions/runs/46016451151), [46016549230](https://github.com/0xbogeyman/exit-operator/actions/runs/46016549230) and [46027836373](https://github.com/0xbogeyman/exit-operator/actions/runs/46027836373), plus latest push run [46047536223](https://github.com/0xbogeyman/exit-operator/actions/runs/46047536223), all ended in `startup_failure` with zero jobs; no workflow step executed. CI verification is temporarily deferred while the Actions startup issue is resolved; the manager remains restricted to OCP 4.21.x; OCP 4.22.x still requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Live OCP 4.21 cluster qualification and OCP 4.22 runtime qualification remain pending.
-> **Build 0074 status:** Authenticated read-only dashboard, user-scoped Kubernetes RBAC, dashboard Service and viewer Role are implemented in the draft branch. The current draft also repairs dashboard JavaScript asset syntax, adds source/embedded synchronization coverage, and corrects the OLM upgrade edge to Build 0073. The CI workflow targets GitHub-hosted Ubuntu; account billing/Actions authorization must still permit runner provisioning. Dashboard tests, full verification, image build, OLM validation and live cluster qualification have not yet passed.
-> At inspected revision `df1199959be1300c47f4b3984a510b038a4607c9`, Build 0074 Actions runs [46112577534](https://github.com/0xbogeyman/exit-operator/actions/runs/46112577534) and [46112555501](https://github.com/0xbogeyman/exit-operator/actions/runs/46112555501) ended in `startup_failure`; both jobs endpoints were empty. No tests ran.
-> At inspected revision `b732481985190f67c9fdf2eb48978ef9fc5d3958`, run [46112847141](https://github.com/0xbogeyman/exit-operator/actions/runs/46112847141) also ended in `startup_failure` with zero jobs. No workflow step ran. At revision `842fea550eed0f4a14e264cd86222fdd83ca4a53`, runs [46113349535](https://github.com/0xbogeyman/exit-operator/actions/runs/46113349535) and [46113322599](https://github.com/0xbogeyman/exit-operator/actions/runs/46113322599) had zero jobs and executed no tests.
-At inspected revision `3f92789bf7f79d9695c0a9f8a4579e748d95e927`, runs [46113179407](https://github.com/0xbogeyman/exit-operator/actions/runs/46113179407) and [46113182696](https://github.com/0xbogeyman/exit-operator/actions/runs/46113182696) ended in `startup_failure` with zero jobs and a workflow path that did not match the repository CI workflow; no tests ran.
+> **Build 0075 status:** The migration-plan table now supports search, phase filtering and filtered CSV export. Disconnect clears the token and displayed cluster data. No migration actions or provider execution were added. Build 0075 verification is pending.
+> The latest run before this change, 46113965437 on parent revision 67a0e8bcd131fb8551cb026066ad855edbcf60b6, ended in startup_failure; its jobs list was empty, so no workflow step ran. The self-hosted runner availability cause remains unresolved.
 
-**Release:** `1.0.0` · **Build:** `0074` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
+**Release:** `1.0.0` · **Build:** `0075` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
 
 ![Exit Operator architecture](docs/images/architecture.svg)
 
@@ -109,8 +107,9 @@ Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build
 | Targeted `go vet` | Passed in targeted local harness | Build 0069 packages only |
 | Build 0070 provider catalog, destination planner and shared adapter interface tests | Passed in isolated Go 1.23.2 harness | Package-level harness; not full repository CI |
 | Build 0071 TransferSession reconciler tests | Added | Historical tests; execution status is documented in the Build 0073 envtest report |
-| Build 0074 dashboard auth and SecurityProfile filtering tests | Added, not run | Unit test code only; no successful run recorded |
-| Build 0074 bundle Service and viewer Role | Added, not validated | OLM bundle validation pending |
+| Build 0074 dashboard API and SecurityProfile filtering tests | Added, not run | Historical status is documented in the Build 0074 report |
+| Build 0075 plan search, phase filter, CSV export and disconnect clearing | Added, not browser-tested | Current UI and embedded asset are updated together |
+| Build 0074 bundle Service and viewer Role | Added, not validated | Historical OLM validation remains pending |
 | Full `make verify` / repository-wide tests, vet and build | Pending | No successful full-repository run recorded |
 | CRD/OLM bundle validation | Pending | Must be run before release sign-off |
 | Live OCP 4.21 + Virtualization 4.21 E2E | Not run | Cluster qualification outstanding |
@@ -182,15 +181,16 @@ Requires Go 1.27.4 or later for the CI toolchain. The first `make test` run down
 make verify
 ```
 
-The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and runs `go test ./...`; `make verify` also runs `go vet ./...`, builds `./cmd/exit-operator` and checks release manifests. CI additionally builds the manager container image. A successful execution must be recorded before treating Build 0074 as verified. Envtest does not replace OLM validation, live OCP qualification or migration E2E.
+The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and runs `go test ./...`; `make verify` also runs `go vet ./...`, builds `./cmd/exit-operator` and checks release manifests. CI additionally builds the manager container image. A successful execution must be recorded before treating Build 0075 as verified. Envtest does not replace OLM validation, live OCP qualification or migration E2E.
 
 ## Dashboard preview (work in progress)
 
-- Added a manager-served dashboard with live Overview, Migration Plans, Providers and Security Profiles views.
+- Added live Overview, Migration Plans, Providers and Security Profiles views.
+- Migration Plans can be searched across session metadata and conditions, filtered by phase, and exported as a filtered CSV.
+- Disconnect clears the bearer token and visible cluster data; the token stays in page memory only while connected.
 - Dashboard API reads use the viewer's bearer token, so Kubernetes RBAC applies to TransferSessions and SecurityProfiles.
-- Added a list-only namespaced viewer Role. Manual installs apply the Service and Role; the OLM bundle installs both. An administrator binds the Role to specific users; no broad RoleBinding is created.
-- Port-forward access is documented in [dashboard guidance](docs/dashboard-1.0.0-build-0074.md). The dashboard has no public Route, TLS Console integration, or migration mutation endpoints.
-- Providers remain marked pathway-only; Mappings are shown as unavailable. VM-level transfer progress, cutover, cancellation and migration execution remain unimplemented.
+- The dashboard has no public Route, migration mutation endpoints, provider execution, or VM-level progress.
+- Port-forward access is documented in [dashboard guidance](docs/dashboard-1.0.0-build-0075.md).
 
 ## Installation and project documentation
 
@@ -203,10 +203,10 @@ The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and
 - [Build 0073 test status](docs/test-status-1.0.0-build-0073.md)
 - [Build 0073 release manifest](docs/release-manifest-1.0.0-build-0073.md)
 - [Build 0073 release validation checklist](release/validation-checklist-1.0.0-build-0073.md)
-- [Build 0074 dashboard guidance](docs/dashboard-1.0.0-build-0074.md)
-- [Build 0074 test status](docs/test-status-1.0.0-build-0074.md)
-- [Build 0074 release manifest](docs/release-manifest-1.0.0-build-0074.md)
-- [Build 0074 validation checklist](release/validation-checklist-1.0.0-build-0074.md)
+- [Build 0075 dashboard guidance](docs/dashboard-1.0.0-build-0075.md)
+- [Build 0075 test status](docs/test-status-1.0.0-build-0075.md)
+- [Build 0075 release manifest](docs/release-manifest-1.0.0-build-0075.md)
+- [Build 0075 validation checklist](release/validation-checklist-1.0.0-build-0075.md)
 - [Build 0071 controller-runtime implementation](docs/controller-runtime-1.0.0-build-0071.md)
 - [Build 0071 release manifest](docs/release-manifest-1.0.0-build-0071.md)
 - [Build 0071 test status](docs/test-status-1.0.0-build-0071.md)
@@ -215,4 +215,4 @@ The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and
 
 Copyright © 2026 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).
 
-At inspected Build 0074 revision `62ee0a43120c8c811913986e05ba873d7e3d0b8c`, runs [46113807787](https://github.com/0xbogeyman/exit-operator/actions/runs/46113807787) and [46113764138](https://github.com/0xbogeyman/exit-operator/actions/runs/46113764138) ended in `startup_failure`; both jobs endpoints returned empty lists, so no workflow steps or tests ran. The workflow is configured for the self-hosted runner. Its exact availability cause is unresolved; verify the registered runner is available and Idle. New commits require fresh checks.
+At inspected parent Build 0074 revision 67a0e8bcd131fb8551cb026066ad855edbcf60b6, run 46113965437 ended in startup_failure; the jobs endpoint returned an empty list, so no workflow steps ran. Build 0075 requires fresh checks.

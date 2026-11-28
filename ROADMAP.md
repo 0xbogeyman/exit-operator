@@ -1,11 +1,11 @@
 # Exit Operator Roadmap
 
-**Current release:** v1.0.0-build-0074  
+**Current release:** v1.0.0-build-0075  
 **API group:** `tools.kerketta.org`
 
 ## Dashboard work in progress
 
-Build 0074 adds live Overview, TransferSession/Migration Plan, Provider pathway and SecurityProfile views. API requests use the viewer bearer token for namespace-scoped Kubernetes reads. The OLM bundle includes the dashboard Service and list-only viewer Role, without a default RoleBinding; manual installation uses the same manifests. No public Route or migration mutation endpoint is provided. Remaining gates are browser/E2E validation, secure Console integration, versioned Provider/Mapping resources, provider connection tests, per-VM progress resources and execution actions.
+Build 0075 adds searchable TransferSession plans, phase filtering and filtered CSV export to the authenticated dashboard. Disconnect clears the in-memory token and visible cluster data. API requests remain read-only and use the viewer bearer token. The OLM bundle retains the internal Service and list-only viewer Role without a default RoleBinding. No public Route or migration mutation endpoint is provided. Browser/E2E validation, secure Console integration, versioned Provider/Mapping resources, provider connection tests, per-VM progress resources and execution actions remain open.
 
 ## OpenShift source and OpenShift Virtualization compatibility
 
@@ -56,11 +56,12 @@ Build 0069 compares only major.minor for OCP/OpenShift Virtualization alignment.
 | 0070 | Proxmox VE and multi-platform pathway catalog | CRD, provider catalog, samples and documentation added; adapter/E2E pending |
 | 0071 | Controller-runtime manager and TransferSession preflight reconciler | Manager, status conditions, profile watches and RBAC added; CI and cluster E2E pending |
 | 0073 | Kubernetes 1.34 envtest integration coverage | API-server/etcd test and watch assertions added; execution pending |
-| 0074 | Authenticated read-only dashboard | API views, viewer RBAC, Service and OLM packaging added; tests and deployment validation pending |
+| 0074 | Authenticated read-only dashboard foundation | API views, viewer RBAC, Service and OLM packaging added; tests and deployment validation pending |
+| 0075 | Dashboard plan workspace | Search, phase filter, CSV export and disconnect clearing added; browser validation pending |
 
-## Build 0074 runtime compatibility boundary
+## Build 0075 runtime compatibility boundary
 
-Build 0074 retains controller-runtime v0.22.5 with Kubernetes API/client libraries v0.34.3 and a Go 1.24 module minimum. The controller-runtime project tests each minor against one matching client-go/Kubernetes minor and explicitly warns that other minors are neither supported nor tested. OCP 4.21 uses Kubernetes 1.34, so Build 0074's manager is restricted to OCP 4.21.x and performs a startup server-version guard. OCP 4.22 uses Kubernetes 1.35; its manager runtime is not supported by Build 0074 and requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. The CSV advertises OCP 4.21 as its maximum compatible minor. OCP 4.22's source/Virtualization alignment envtest case is not manager compatibility evidence.
+Build 0075 retains controller-runtime v0.22.5 with Kubernetes API/client libraries v0.34.3 and a Go 1.24 module minimum. The controller-runtime project tests each minor against one matching client-go/Kubernetes minor and explicitly warns that other minors are neither supported nor tested. OCP 4.21 uses Kubernetes 1.34, so Build 0075's manager is restricted to OCP 4.21.x and performs a startup server-version guard. OCP 4.22 uses Kubernetes 1.35; its manager runtime is not supported by Build 0075 and requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. The CSV advertises OCP 4.21 as its maximum compatible minor. OCP 4.22's source/Virtualization alignment envtest case is not manager compatibility evidence.
 
 ## Build 0073 envtest coverage
 
@@ -68,7 +69,7 @@ Build 0073 extends the integration test against upstream Kubernetes 1.34 API-ser
 
 ## Next engineering milestones
 
-1. [Temporarily deferred] Restore GitHub Actions execution, then execute the inherited Build 0073 Kubernetes 1.34 envtest suite and new Build 0074 dashboard tests, and complete live OCP 4.21.x qualification for leader election, probes, NetworkPolicy paths and OpenShift-specific API behavior.
+1. [Temporarily deferred] Restore GitHub Actions execution, then execute the inherited Build 0073 Kubernetes 1.34 envtest suite and new Build 0075 dashboard UI tests, and complete live OCP 4.21.x qualification for leader election, probes, NetworkPolicy paths and OpenShift-specific API behavior.
 2. Add a separate OCP 4.22.x runtime build using controller-runtime v0.23.x and Kubernetes 0.35.x, with an explicit OLM upgrade channel and image/bundle qualification.
 3. Implement read-only source discovery for ClusterVersion, OpenShift Virtualization CSV, HyperConverged health, KubeVirt version and served API resources.
 4. Establish an evidence-backed OCP minor × OpenShift Virtualization × KubeVirt compatibility matrix, including component health and served API discovery.

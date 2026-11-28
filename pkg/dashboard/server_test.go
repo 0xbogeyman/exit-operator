@@ -47,7 +47,7 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 		"requireAuditEvents":              true,
 		"credentialReference":             "must-not-be-returned",
 	}
-	kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(session, profile).Build()
+	kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(session.Unstructured.DeepCopy(), profile.Unstructured.DeepCopy()).Build()
 	server := &Server{
 		Namespace: "exit-operator-system",
 		ClientForToken: func(token string) (client.Client, error) {
@@ -124,6 +124,17 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 			t.Fatalf("expected 405, got %d", recorder.Code)
 		}
 	})
+}
+
+func TestDashboardPlanWorkspaceControlsArePresent(t *testing.T) {
+	for _, control := range []string{`id="planSearch"`, `id="phaseFilter"`, `id="exportPlans"`} {
+		if !bytes.Contains(dashboardHTML, []byte(control)) {
+			t.Errorf("dashboard asset is missing %s", control)
+		}
+	}
+	if !bytes.Contains(dashboardHTML, []byte("Disconnected. Token and displayed cluster data cleared.")) {
+		t.Fatal("disconnect action must clear displayed cluster data")
+	}
 }
 
 func TestDashboardAssetIsSynchronized(t *testing.T) {

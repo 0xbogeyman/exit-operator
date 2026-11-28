@@ -9,14 +9,14 @@
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#07111f,#0a1728);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:30px 24px 60px}
 .top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap}.brand{color:var(--blue);font-size:25px;font-weight:800}.muted{color:var(--muted)}h1{font-size:36px;line-height:1.15;margin:28px 0 8px}h2{font-size:18px;margin:0 0 12px}.sub{max-width:800px;color:var(--muted);margin:0}.badge{border:1px solid #2d568b;border-radius:999px;padding:7px 12px;color:#9bc1ff}.notice{margin-top:20px;border:1px solid #725b2d;border-left:4px solid var(--warn);border-radius:12px;background:#211d16;color:#f1d49d;padding:12px 15px}.notice.ok{border-color:#17665d;border-left-color:var(--teal);background:#102b2b;color:#9af2df}.notice.bad{border-color:#733b47;border-left-color:var(--bad);background:#2b161d;color:#ffb3b3}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}.tabs button{background:#142b43;border:1px solid var(--line);border-radius:8px;color:var(--muted);padding:10px 15px;cursor:pointer}.tabs button.active{background:#1c5c82;color:#fff;border-color:#4c99c7}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.value{font-size:30px;font-weight:750;color:var(--blue);margin-top:5px}.state{margin-top:8px;color:var(--muted)}.ok{color:var(--teal)}.pending{color:var(--warn)}.bad{color:var(--bad)}.wide{margin-top:16px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{min-width:320px;flex:1;background:#081726;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px}.toolbar button{background:#1c5c82;border:0;border-radius:8px;color:#fff;padding:9px 14px;cursor:pointer}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #1b3856;padding:11px 8px;color:var(--muted);vertical-align:top}th{color:var(--text);font-weight:600}.pill{display:inline-block;border:1px solid #31516f;border-radius:999px;padding:3px 8px;font-size:12px}.pill.ok{border-color:#17665d}.pill.warn{border-color:#725b2d}.empty{color:var(--muted);padding:20px 0}.details{font-size:12px;color:#7891a9;margin-top:4px}.list{display:grid;gap:10px}.row{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #1b3856;padding:10px 0}.row:last-child{border-bottom:0}.provider-stage{font-size:12px;color:#7891a9;max-width:560px}footer{margin-top:22px;color:#7189a1;font-size:12px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.grid{grid-template-columns:1fr}main{padding:24px 14px}}
+.toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:1;flex-wrap:wrap}.toolbar-actions input{min-width:220px;flex:1}.toolbar-actions select{background:#081726;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px}.toolbar-actions button:disabled,.toolbar-actions input:disabled,.toolbar-actions select:disabled{opacity:.55;cursor:not-allowed}.toolbar-actions button.secondary{background:#142b43;border:1px solid var(--line);color:var(--text)}.table-scroll{overflow-x:auto}@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.grid{grid-template-columns:1fr}main{padding:24px 14px}.toolbar-actions{width:100%;justify-content:stretch}.toolbar-actions input{min-width:150px}}
 </style>
 </head>
 <body>
 <main>
 <header class="top">
   <div><div class="brand">Exit Operator <span class="muted">/ Migration Dashboard</span></div><h1>Operational overview</h1><p class="sub">Live, read-only status for TransferSessions and destination pathways. The dashboard never starts, approves, cancels, activates, rolls back, or retires a workload.</p></div>
-  <div class="badge">Build 0074 · OCP 4.21.x</div>
+  <div class="badge">Build 0075 · OCP 4.21.x</div>
 </header>
 <div id="notice" class="notice">Connect with your current cluster account to load authorized resources.</div>
 <div class="toolbar"><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="OpenShift or Kubernetes bearer token" aria-label="OpenShift or Kubernetes bearer token"><button id="connect">Connect</button><button id="disconnect">Clear token</button></div>
@@ -35,36 +35,250 @@
   <div class="card wide"><h2>Evidence boundary</h2><p id="boundary" class="muted">Loading…</p><p id="updated" class="details"></p></div>
 </section>
 <section id="plans" class="view">
-  <div class="toolbar"><h2>Migration plans</h2><button id="refreshPlans">Refresh</button></div>
-  <div class="card"><table><thead><tr><th>Name</th><th>Source</th><th>Destination</th><th>Phase</th><th>Approval</th><th>Conditions</th></tr></thead><tbody id="plansRows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+  <div class="toolbar">
+    <div><h2>Migration plans</h2><p id="planSummary" class="details" aria-live="polite">Connect to load TransferSessions.</p></div>
+    <div class="toolbar-actions">
+      <input id="planSearch" type="search" placeholder="Search plans" aria-label="Search migration plans" disabled>
+      <select id="phaseFilter" aria-label="Filter plans by phase" disabled><option value="">All phases</option></select>
+      <button id="exportPlans" class="secondary" disabled>Export CSV</button>
+      <button id="refreshPlans">Refresh</button>
+    </div>
+  </div>
+  <div class="card table-scroll"><table><thead><tr><th>Name</th><th>Source</th><th>Destination</th><th>Phase</th><th>Approval</th><th>Conditions</th></tr></thead><tbody id="plansRows"><tr><td colspan="6" class="empty">Connect to load TransferSessions.</td></tr></tbody></table></div>
+  <p class="details">Search covers plan name, namespace, source and destination, version, phase and conditions. CSV export includes the rows currently shown by these filters.</p>
 </section>
 <section id="providers" class="view">
   <div class="toolbar"><h2>Providers</h2><button id="refreshProviders">Refresh</button></div>
-  <div class="card"><table><thead><tr><th>Provider</th><th>Control plane</th><th>Status</th><th>Pathway stages</th></tr></thead><tbody id="providerRows"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
+  <div class="card table-scroll"><table><thead><tr><th>Provider</th><th>Control plane</th><th>Status</th><th>Pathway stages</th></tr></thead><tbody id="providerRows"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
 </section>
 <section id="security" class="view">
   <div class="toolbar"><h2>Security profiles</h2><button id="refreshSecurity">Refresh</button></div>
-  <div class="card"><table><thead><tr><th>Profile</th><th>Allowed namespaces</th><th>Pod / network policy</th><th>Credential redaction</th><th>Audit events</th></tr></thead><tbody id="securityRows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+  <div class="card table-scroll"><table><thead><tr><th>Profile</th><th>Allowed namespaces</th><th>Pod / network policy</th><th>Credential redaction</th><th>Audit events</th></tr></thead><tbody id="securityRows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
   <p class="details">Secret references and RBAC rule details are intentionally omitted from this overview.</p>
 </section>
 <section id="mappings" class="view">
   <div class="card"><h2>Mappings</h2><p class="muted">No Mapping CRD or mapping API exists in the current Exit Operator release. This view is intentionally explicit rather than showing fabricated source-to-target network or storage mappings.</p><p class="details">Next backend gate: define versioned mapping resources, validation, RBAC, status conditions, and provider-specific storage/network discovery.</p></div>
 </section>
-<footer>Read-only dashboard API. Build 0074 does not claim live provider execution, VM-level progress, migration cancellation, cutover, rollback, or production qualification.</footer>
+<footer>Read-only dashboard API. Build 0075 does not claim live provider execution, VM-level progress, migration cancellation, cutover, rollback, or production qualification.</footer>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-let apiToken="";
-async function get(path){const response=await fetch(path,{headers:{Accept:"application/json","Authorization":"Bearer "+apiToken}});if(!response.ok)throw new Error("HTTP "+response.status);return response.json()}
-function esc(value){return String(value??"").replace(/[&<>"']/g,character=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[character]))}
-function setNotice(message,state){$("notice").textContent=message;$("notice").className="notice"+(state?" "+state:"")}
-function phasePill(phase){const safe=esc(phase||"Unknown");const kind=phase==="PreflightPassed"?"ok":phase==="Blocked"?"warn":"";return "<span class=\"pill "+kind+"\">"+safe+"</span>"}
-function renderPlans(items){if(!items.length){$("plansRows").innerHTML="<tr><td colspan=\"6\" class=\"empty\">No TransferSessions found.</td></tr>";return}$("plansRows").innerHTML=items.map(item=>{const conditions=Array.isArray(item.conditions)?item.conditions:[];const conditionText=conditions.map(c=>esc(c.type)+": "+esc(c.status)).join("<br>")||"—";return "<tr><td><strong>"+esc(item.name)+"</strong><div class=\"details\">"+esc(item.namespace)+"</div></td><td>"+esc(item.sourceProvider)+"<div class=\"details\">"+esc(item.sourceVersion)+"</div></td><td>"+esc(item.destinationProvider)+"</td><td>"+phasePill(item.phase)+"</td><td>"+(item.approved?"APPROVED":"NOT APPROVED")+"</td><td>"+conditionText+"</td></tr>"}).join("")}
-function renderProviders(items){$("providerRows").innerHTML=items.map(item=>"<tr><td><strong>"+esc(item.name)+"</strong><div class=\"details\">"+esc(item.id)+" · "+esc(item.kind)+"</div></td><td>"+esc(item.controlPlane)+"</td><td><span class=\"pill warn\">PATHWAY ONLY</span></td><td class=\"provider-stage\">"+esc((item.stages||[]).join(" → "))+"</td></tr>").join("")}
-function renderSecurityProfiles(items){$("profileCount").textContent=items.length;if(!items.length){$("securityRows").innerHTML="<tr><td colspan=\"5\" class=\"empty\">No SecurityProfiles found.</td></tr>";return}$("securityRows").innerHTML=items.map(item=>{const scopes=(item.allowedNamespaces||[]).map(esc).join(", ")||"—";const pod=item.requireRestrictedPodSecurity?"Restricted":"Not required";const network=item.requireDefaultDenyNetworkPolicy?"Default deny":"Not required";return "<tr><td><strong>"+esc(item.name)+"</strong><div class=\"details\">"+esc(item.namespace)+"</div></td><td>"+scopes+"</td><td>"+pod+"<div class=\"details\">"+network+"</div></td><td>"+(item.requireCredentialRedaction?"Required":"Not required")+"</td><td>"+(item.requireAuditEvents?"Required":"Not required")+"</td></tr>"}).join("")}
-async function refresh(){if(!apiToken){setNotice("Enter your cluster bearer token to load authorized resources.");return}try{const overview=await get("/api/v1/overview");$("total").textContent=overview.totalSessions;$("passed").textContent=overview.preflightPassed;$("blocked").textContent=overview.blocked;$("boundary").textContent=overview.evidenceBoundary;$("updated").textContent="Last updated: "+new Date(overview.generatedAt).toLocaleString();const plans=await get("/api/v1/transfer-sessions");renderPlans(plans.items||[]);const providers=await get("/api/v1/providers");renderProviders(providers.items||[]);const profiles=await get("/api/v1/security-profiles");renderSecurityProfiles(profiles.items||[]);setNotice("Connected to the Exit Operator dashboard API.","ok")}catch(error){setNotice("Dashboard request failed: "+error.message+". Check your token and namespace read permissions.","bad")}}
-document.querySelectorAll(".tabs button").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(item=>item.classList.remove("active"));document.querySelectorAll(".view").forEach(item=>item.classList.remove("active"));button.classList.add("active");$(button.dataset.view).classList.add("active")}));
-$("connect").addEventListener("click",()=>{apiToken=$("token").value.trim();refresh()});$("disconnect").addEventListener("click",()=>{apiToken="";$("token").value="";setNotice("Token cleared from this page.")});$("refreshPlans").addEventListener("click",refresh);$("refreshProviders").addEventListener("click",refresh);$("refreshSecurity").addEventListener("click",refresh);setInterval(refresh,30000);
+const $ = id => document.getElementById(id);
+let apiToken = "";
+let planItems = [];
+let visiblePlanItems = [];
+
+async function get(path) {
+  const response = await fetch(path, {
+    headers: {Accept: "application/json", Authorization: "Bearer " + apiToken}
+  });
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  return response.json();
+}
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => {
+    const entities = {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"};
+    return entities[character];
+  });
+}
+
+function setNotice(message, state) {
+  $("notice").textContent = message;
+  $("notice").className = "notice" + (state ? " " + state : "");
+}
+
+function phasePill(phase) {
+  const safe = esc(phase || "Unknown");
+  const kind = phase === "PreflightPassed" ? "ok" : phase === "Blocked" ? "warn" : "";
+  return "<span class=\"pill " + kind + "\">" + safe + "</span>";
+}
+
+function renderPlans(items) {
+  planItems = Array.isArray(items) ? items : [];
+  const phaseControl = $("phaseFilter");
+  const selectedPhase = phaseControl.value;
+  const phases = [...new Set(planItems.map(item => item.phase || "Unknown"))].sort();
+  phaseControl.innerHTML = "<option value=\"\">All phases</option>" +
+    phases.map(phase => "<option value=\"" + esc(phase) + "\">" + esc(phase) + "</option>").join("");
+  phaseControl.value = phases.includes(selectedPhase) ? selectedPhase : "";
+
+  const query = $("planSearch").value.trim().toLocaleLowerCase();
+  const phase = phaseControl.value;
+  visiblePlanItems = planItems.filter(item => {
+    if (phase && (item.phase || "Unknown") !== phase) return false;
+    const conditions = Array.isArray(item.conditions)
+      ? item.conditions.map(condition => [condition.type, condition.status, condition.reason, condition.message].join(" "))
+      : [];
+    const searchText = [
+      item.name, item.namespace, item.sourceProvider, item.sourceVersion, item.sourceVirtualizationVersion,
+      item.destinationProvider, item.destinationVersion, item.containsVirtualMachines ? "virtual machines vm" : "containers", item.phase,
+      item.approved ? "approved" : "not approved", ...conditions
+    ].join(" ").toLocaleLowerCase();
+    return !query || searchText.includes(query);
+  });
+
+  $("planSummary").textContent = query || phase
+    ? "Showing " + visiblePlanItems.length + " of " + planItems.length + " plans"
+    : planItems.length + " plans";
+  $("planSearch").disabled = false;
+  phaseControl.disabled = false;
+  $("exportPlans").disabled = visiblePlanItems.length === 0;
+
+  if (!planItems.length) {
+    $("plansRows").innerHTML = "<tr><td colspan=\"6\" class=\"empty\">No TransferSessions found.</td></tr>";
+    return;
+  }
+  if (!visiblePlanItems.length) {
+    $("plansRows").innerHTML = "<tr><td colspan=\"6\" class=\"empty\">No plans match these filters.</td></tr>";
+    return;
+  }
+  $("plansRows").innerHTML = visiblePlanItems.map(item => {
+    const conditions = Array.isArray(item.conditions) ? item.conditions : [];
+    const conditionText = conditions.map(condition =>
+      esc(condition.type) + ": " + esc(condition.status)
+    ).join("<br>") || "—";
+    return "<tr><td><strong>" + esc(item.name) + "</strong><div class=\"details\">" +
+      esc(item.namespace) + "</div></td><td>" + esc(item.sourceProvider) + "<div class=\"details\">" +
+      esc(item.sourceVersion) + "</div>" + (item.sourceVirtualizationVersion ? "<div class=\"details\">OpenShift Virtualization " + esc(item.sourceVirtualizationVersion) + "</div>" : "") + "</td><td>" + esc(item.destinationProvider) +
+      (item.destinationVersion ? "<div class=\"details\">" + esc(item.destinationVersion) + "</div>" : "") +
+      "</td><td>" + phasePill(item.phase) + "</td><td>" + (item.approved ? "APPROVED" : "NOT APPROVED") +
+      "</td><td>" + conditionText + "</td></tr>";
+  }).join("");
+}
+
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (/^\s*[=+\-@]/.test(text)) text = "'" + text;
+  return "\"" + text.replace(/"/g, "\"\"") + "\"";
+}
+
+function exportPlansCSV() {
+  if (!visiblePlanItems.length) return;
+  const rows = [["Name", "Namespace", "Source provider", "Source version", "VM workloads", "OpenShift Virtualization version", "Destination provider", "Destination version", "Phase", "Approved", "Conditions"]];
+  for (const item of visiblePlanItems) {
+    const conditions = Array.isArray(item.conditions)
+      ? item.conditions.map(condition => [condition.type, condition.status, condition.reason].filter(Boolean).join(": ")).join("; ")
+      : "";
+    rows.push([
+      item.name, item.namespace, item.sourceProvider, item.sourceVersion, item.containsVirtualMachines,
+      item.sourceVirtualizationVersion, item.destinationProvider, item.destinationVersion, item.phase, item.approved, conditions
+    ]);
+  }
+  const csv = String.fromCharCode(65279) + rows.map(row => row.map(csvCell).join(",")).join(String.fromCharCode(13, 10));
+  const url = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "exit-operator-transfersessions.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setNotice("Exported " + visiblePlanItems.length + " filtered TransferSession records.", "ok");
+}
+
+function renderProviders(items) {
+  const providers = Array.isArray(items) ? items : [];
+  if (!providers.length) {
+    $("providerRows").innerHTML = "<tr><td colspan=\"4\" class=\"empty\">No provider pathways are available.</td></tr>";
+    return;
+  }
+  $("providerRows").innerHTML = providers.map(item =>
+    "<tr><td><strong>" + esc(item.name) + "</strong><div class=\"details\">" +
+    esc(item.id) + " · " + esc(item.kind) + "</div></td><td>" + esc(item.controlPlane) +
+    "</td><td><span class=\"pill warn\">PATHWAY ONLY</span></td><td class=\"provider-stage\">" +
+    esc((item.stages || []).join(" → ")) + "</td></tr>"
+  ).join("");
+}
+
+function renderSecurityProfiles(items) {
+  const profiles = Array.isArray(items) ? items : [];
+  $("profileCount").textContent = profiles.length;
+  if (!profiles.length) {
+    $("securityRows").innerHTML = "<tr><td colspan=\"5\" class=\"empty\">No SecurityProfiles found.</td></tr>";
+    return;
+  }
+  $("securityRows").innerHTML = profiles.map(item => {
+    const scopes = (item.allowedNamespaces || []).map(esc).join(", ") || "—";
+    const pod = item.requireRestrictedPodSecurity ? "Restricted" : "Not required";
+    const network = item.requireDefaultDenyNetworkPolicy ? "Default deny" : "Not required";
+    return "<tr><td><strong>" + esc(item.name) + "</strong><div class=\"details\">" +
+      esc(item.namespace) + "</div></td><td>" + scopes + "</td><td>" + pod + "<div class=\"details\">" +
+      network + "</div></td><td>" + (item.requireCredentialRedaction ? "Required" : "Not required") +
+      "</td><td>" + (item.requireAuditEvents ? "Required" : "Not required") + "</td></tr>";
+  }).join("");
+}
+
+function clearResourceViews() {
+  planItems = [];
+  visiblePlanItems = [];
+  $("total").textContent = "—";
+  $("passed").textContent = "—";
+  $("blocked").textContent = "—";
+  $("profileCount").textContent = "—";
+  $("boundary").textContent = "Connect to load authorized cluster resources.";
+  $("updated").textContent = "";
+  $("planSummary").textContent = "Connect to load TransferSessions.";
+  $("plansRows").innerHTML = "<tr><td colspan=\"6\" class=\"empty\">Connect to load TransferSessions.</td></tr>";
+  $("providerRows").innerHTML = "<tr><td colspan=\"4\" class=\"empty\">Connect to load provider pathways.</td></tr>";
+  $("securityRows").innerHTML = "<tr><td colspan=\"5\" class=\"empty\">Connect to load SecurityProfiles.</td></tr>";
+  $("planSearch").value = "";
+  $("planSearch").disabled = true;
+  $("phaseFilter").innerHTML = "<option value=\"\">All phases</option>";
+  $("phaseFilter").value = "";
+  $("phaseFilter").disabled = true;
+  $("exportPlans").disabled = true;
+}
+
+async function refresh() {
+  if (!apiToken) return;
+  try {
+    const overview = await get("/api/v1/overview");
+    $("total").textContent = overview.totalSessions;
+    $("passed").textContent = overview.preflightPassed;
+    $("blocked").textContent = overview.blocked;
+    $("boundary").textContent = overview.evidenceBoundary;
+    $("updated").textContent = "Last updated: " + new Date(overview.generatedAt).toLocaleString();
+    const plans = await get("/api/v1/transfer-sessions");
+    renderPlans(plans.items || []);
+    const providers = await get("/api/v1/providers");
+    renderProviders(providers.items || []);
+    const profiles = await get("/api/v1/security-profiles");
+    renderSecurityProfiles(profiles.items || []);
+    setNotice("Connected to the Exit Operator dashboard API.", "ok");
+  } catch (error) {
+    clearResourceViews();
+    setNotice("Dashboard request failed: " + error.message + ". Check your token and namespace read permissions.", "bad");
+  }
+}
+
+document.querySelectorAll(".tabs button").forEach(button => button.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(item => item.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(item => item.classList.remove("active"));
+  button.classList.add("active");
+  $(button.dataset.view).classList.add("active");
+}));
+$("connect").addEventListener("click", () => {
+  apiToken = $("token").value.trim();
+  if (!apiToken) {
+    clearResourceViews();
+    setNotice("Enter your cluster bearer token to load authorized resources.");
+    return;
+  }
+  refresh();
+});
+$("disconnect").addEventListener("click", () => {
+  apiToken = "";
+  $("token").value = "";
+  clearResourceViews();
+  setNotice("Disconnected. Token and displayed cluster data cleared.");
+});
+$("planSearch").addEventListener("input", () => renderPlans(planItems));
+$("phaseFilter").addEventListener("change", () => renderPlans(planItems));
+$("exportPlans").addEventListener("click", exportPlansCSV);
+$("refreshPlans").addEventListener("click", refresh);
+$("refreshProviders").addEventListener("click", refresh);
+$("refreshSecurity").addEventListener("click", refresh);
+setInterval(() => { if (apiToken) refresh(); }, 30000);
 </script>
 </body>
 </html>

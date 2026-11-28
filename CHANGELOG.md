@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.0-build-0075 — TransferSession dashboard workspace
+
+- Added client-side search across TransferSession names, namespaces, providers, versions, phases and conditions.
+- Added a phase filter and CSV export for the currently visible rows; CSV values are quoted and spreadsheet formula prefixes are neutralized.
+- Disconnect now clears the bearer token and displayed cluster data together.
+- Corrected dashboard API fake-client fixtures and kept API operations read-only under the OCP 4.21.x runtime boundary.
+- Updated the active CSV, manager image tag, release manifest, installation guidance and dashboard documentation to Build 0075.
+- Validation is pending; the last run on the parent revision ended at startup with zero jobs, so no tests ran.
+
 ## v1.0.0-build-0074 — Authenticated dashboard foundation
 
 - Added manager-served Overview, Migration Plans, Providers and Security Profiles views with a live read-only JSON API.
@@ -9,7 +18,7 @@
 - Removed dashboard ingress from the base NetworkPolicy; the dashboard has no public Route or mutation endpoints.
 - Fixed a literal escaped newline that prevented dashboard JavaScript from parsing; added source/embedded asset regression coverage.
 - Corrected the Build 0074 OLM upgrade edge to replace Build 0073 and added manifest checks against self-replacement.
-- Restored the GitHub-hosted Ubuntu runner so CI does not depend on an unregistered self-hosted runner.
+- Restored the configured self-hosted runner target; runner availability and assignment remain unresolved.
 - Providers remain pathway-only, Mappings are unavailable, and VM execution/progress/cutover/rollback remain unimplemented.
 
 ## v1.0.0-build-0073 — Expanded OpenShift Virtualization envtest coverage
