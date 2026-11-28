@@ -7,7 +7,7 @@
 - Disconnect now clears the bearer token and displayed cluster data together.
 - Corrected dashboard API fake-client fixtures and kept API operations read-only under the OCP 4.21.x runtime boundary.
 - Updated the active CSV, manager image tag, release manifest, installation guidance and dashboard documentation to Build 0075.
-- Validation is pending; the last run on the parent revision ended at startup with zero jobs, so no tests ran.
+- Focused Go package tests and UI smoke checks passed locally; full verification remains pending. PR run 46120462517 failed at startup with zero jobs, so no CI step ran.
 
 ## v1.0.0-build-0074 — Authenticated dashboard foundation
 

@@ -10,8 +10,9 @@
 Exit Operator is a provider-neutral Kubernetes/OpenShift workload migration operator. It is designed to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.
 
 > **Evidence status:** Build 0073 extends Kubernetes 1.34 envtest coverage to aligned OCP 4.21.x and 4.22.x source/Virtualization pairs, cross-minor rejection in both directions, CRD status updates and SecurityProfile watch requeue. The suite is wired into `make test` through pinned controller-runtime v0.22.5 setup-envtest assets. The new cases are committed but not yet executed. The confirmed manual runs [45885046914](https://github.com/0xbogeyman/exit-operator/actions/runs/45885046914) and [45884932478](https://github.com/0xbogeyman/exit-operator/actions/runs/45884932478), plus subsequent push runs [46016351503](https://github.com/0xbogeyman/exit-operator/actions/runs/46016351503), [46016451151](https://github.com/0xbogeyman/exit-operator/actions/runs/46016451151), [46016549230](https://github.com/0xbogeyman/exit-operator/actions/runs/46016549230) and [46027836373](https://github.com/0xbogeyman/exit-operator/actions/runs/46027836373), plus latest push run [46047536223](https://github.com/0xbogeyman/exit-operator/actions/runs/46047536223), all ended in `startup_failure` with zero jobs; no workflow step executed. CI verification is temporarily deferred while the Actions startup issue is resolved; the manager remains restricted to OCP 4.21.x; OCP 4.22.x still requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. Live OCP 4.21 cluster qualification and OCP 4.22 runtime qualification remain pending.
-> **Build 0075 status:** The migration-plan table now supports search, phase filtering and filtered CSV export. Disconnect clears the token and displayed cluster data. No migration actions or provider execution were added. Build 0075 verification is pending.
-> The latest run before this change, 46113965437 on parent revision 67a0e8bcd131fb8551cb026066ad855edbcf60b6, ended in startup_failure; its jobs list was empty, so no workflow step ran. The self-hosted runner availability cause remains unresolved.
+> **Build 0075 status:** The Migration Plans view supports search, phase filtering and filtered CSV export. Disconnect clears the token and displayed cluster data. No migration actions or provider execution were added.
+> Focused local checks passed: go test ./pkg/dashboard ./pkg/release -count=1, JavaScript syntax, asset sync, and a mock-DOM interaction check for search, phase filtering, CSV export and disconnect. Full make verify, browser validation, image build, OLM validation and cluster qualification remain pending.
+> PR run 46120462517 on UI commit 8327eefc1d95e779ddfe93cc7d77f4ff037a8b22 ended in startup_failure with zero jobs; no workflow step ran. The self-hosted runner availability cause remains unresolved.
 
 **Release:** `1.0.0` · **Build:** `0075` · **API group:** `tools.kerketta.org` · **Namespace:** `exit-operator-system` · **License:** GNU GPLv3
 
@@ -108,7 +109,8 @@ Build 0069's OCP/OpenShift Virtualization alignment evidence is inherited. Build
 | Build 0070 provider catalog, destination planner and shared adapter interface tests | Passed in isolated Go 1.23.2 harness | Package-level harness; not full repository CI |
 | Build 0071 TransferSession reconciler tests | Added | Historical tests; execution status is documented in the Build 0073 envtest report |
 | Build 0074 dashboard API and SecurityProfile filtering tests | Added, not run | Historical status is documented in the Build 0074 report |
-| Build 0075 plan search, phase filter, CSV export and disconnect clearing | Added, not browser-tested | Current UI and embedded asset are updated together |
+| Build 0075 dashboard and release Go packages | Passed in a focused local snapshot | go test ./pkg/dashboard ./pkg/release -count=1; full verification pending |
+| Build 0075 plan search, phase filter, CSV export and disconnect clearing | Mock-DOM smoke passed; browser not tested | UI script, asset sync and interaction checks passed |
 | Build 0074 bundle Service and viewer Role | Added, not validated | Historical OLM validation remains pending |
 | Full `make verify` / repository-wide tests, vet and build | Pending | No successful full-repository run recorded |
 | CRD/OLM bundle validation | Pending | Must be run before release sign-off |
@@ -215,4 +217,3 @@ The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and
 
 Copyright © 2026 0xbogeyman. Licensed under GNU GPLv3; see [LICENSE](LICENSE).
 
-At inspected parent Build 0074 revision 67a0e8bcd131fb8551cb026066ad855edbcf60b6, run 46113965437 ended in startup_failure; the jobs endpoint returned an empty list, so no workflow steps ran. Build 0075 requires fresh checks.

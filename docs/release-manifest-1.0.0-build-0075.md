@@ -16,7 +16,9 @@ Build 0075 carries forward the Build 0074 controller-runtime manager and Kuberne
 
 ## Evidence boundary
 
-At parent revision 67a0e8bcd131fb8551cb026066ad855edbcf60b6, run 46113965437 ended in startup_failure; its jobs endpoint returned an empty list, so no workflow steps ran. Build 0075 has no completed checks yet. The self-hosted runner availability cause is unresolved.
+Focused local checks passed for go test ./pkg/dashboard ./pkg/release -count=1, JavaScript syntax, source/embedded asset equality, and a mock-DOM UI smoke scenario. Full make verify, browser validation, image build, OLM validation and live OCP qualification remain pending.
+
+On UI commit 8327eefc1d95e779ddfe93cc7d77f4ff037a8b22, PR run 46120462517 ended in startup_failure; its jobs endpoint returned an empty list, so no workflow steps ran. The self-hosted runner availability cause remains unresolved.
 
 ## Release gates
 
