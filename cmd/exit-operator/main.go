@@ -9,6 +9,7 @@ import (
 
 	"github.com/0xbogeyman/exit-operator/api/v1alpha1"
 	"github.com/0xbogeyman/exit-operator/controllers"
+	"github.com/0xbogeyman/exit-operator/pkg/dashboard"
 	"github.com/0xbogeyman/exit-operator/pkg/security"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/discovery"
@@ -88,7 +89,7 @@ func run() error {
 	}
 
 	if dashboardAddress != "0" {
-		if err := manager.Add(&dashboard.Server{Client: manager.GetClient(), Address: dashboardAddress}); err != nil {
+		if err := manager.Add(&dashboard.Server{Client: manager.GetClient(), Address: dashboardAddress, Namespace: namespace}); err != nil {
 			return fmt.Errorf("register dashboard server: %w", err)
 		}
 	}
