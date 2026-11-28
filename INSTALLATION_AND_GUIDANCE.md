@@ -165,12 +165,12 @@ The envtest suite is committed but execution is temporarily deferred: The confir
 
 ## Dashboard (work in progress)
 
-The manager includes a read-only dashboard API and embedded UI on port 8082. The deployment manifest enables the dashboard and creates the internal Service exit-operator-dashboard.
+The manager serves the dashboard and read-only API on port 8082. The base NetworkPolicy denies pod ingress to that port, and no public Route is created.
 
-For a development cluster:
+For development, connect with a Kubernetes-authorized local tunnel:
 
     kubectl -n exit-operator-system port-forward service/exit-operator-dashboard 8082:8082
 
-Then open http://localhost:8082/. The dashboard lists live TransferSessions, preflight phases and provider pathways. Provider entries are marked pathway-only until an adapter is implemented.
+Open http://localhost:8082/, then run oc whoami --show-token and paste the token into the dashboard. The page holds it in memory only. API calls use the viewer token against the Kubernetes API, and the viewer's own RBAC controls TransferSession and SecurityProfile access in the operator namespace. The viewer needs list permission for both resources.
 
-The dashboard has no mutation endpoints and does not accept browser Kubernetes credentials. Do not expose the Service publicly without the organization's authenticated OpenShift Console or reverse-proxy boundary. Dashboard visibility is not evidence of migration execution, VM-level progress, cutover, rollback or production qualification.
+The current Service uses HTTP for local port-forward access. Do not expose it through a Route or other network path until TLS-backed OpenShift Console proxy integration is implemented. The dashboard has no migration mutation endpoints and does not show VM-level transfer progress.
