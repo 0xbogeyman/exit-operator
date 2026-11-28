@@ -1,12 +1,12 @@
 # Changelog
 
-## Unreleased — Read-only dashboard preview
+## Unreleased — Authenticated dashboard foundation
 
-- Added a live, read-only MTV-style dashboard server with Overview, Migration Plans, Providers and explicit unavailable Mappings views.
-- Added manager JSON endpoints backed by live TransferSessions and the provider pathway catalog.
-- Added a dashboard Service, deployment port, embedded UI asset and OpenShift Console ingress allowance.
-- Kept all mutation actions disabled because provider execution, per-VM progress and activation are not implemented.
-- Documented port-forward usage and evidence boundaries in `docs/dashboard-1.0.0-build-0074.md`.
+- Added manager-served Overview, Migration Plans, Providers and Security Profiles views with a live read-only JSON API.
+- Dashboard Kubernetes API calls use the viewer's bearer token and are limited to the operator namespace, so Kubernetes RBAC applies per user.
+- Added ephemeral browser token handling, the dashboard Service, embedded UI and port-forward guidance.
+- Removed dashboard ingress from the base NetworkPolicy; the dashboard has no public Route or mutation endpoints.
+- Providers remain pathway-only, Mappings are unavailable, and VM execution/progress/cutover/rollback remain unimplemented.
 
 ## v1.0.0-build-0073 — Expanded OpenShift Virtualization envtest coverage
 
