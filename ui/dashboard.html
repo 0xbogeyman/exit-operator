@@ -20,14 +20,14 @@
 </header>
 <div id="notice" class="notice">Connecting to the in-cluster dashboard API…</div>
 <nav class="tabs" aria-label="Dashboard sections">
-  <button class="active" data-view="overview">Overview</button><button data-view="plans">Migration plans</button><button data-view="providers">Providers</button><button data-view="mappings">Mappings</button>
+  <button class="active" data-view="overview">Overview</button><button data-view="plans">Migration plans</button><button data-view="providers">Providers</button><button data-view="security">Security profiles</button><button data-view="mappings">Mappings</button>
 </nav>
 <section id="overview" class="view active">
   <div class="grid">
     <article class="card"><div class="label">TransferSessions</div><div id="total" class="value">—</div><div class="state">observed in operator namespace</div></article>
     <article class="card"><div class="label">Preflight passed</div><div id="passed" class="value">—</div><div class="state ok">status.phase = PreflightPassed</div></article>
     <article class="card"><div class="label">Blocked</div><div id="blocked" class="value">—</div><div class="state pending">status.phase = Blocked</div></article>
-    <article class="card"><div class="label">Actions available</div><div class="value pending">NONE</div><div class="state">execution boundary enforced</div></article>
+    <article class="card"><div class="label">SecurityProfiles</div><div id="profileCount" class="value">—</div><div class="state">policy resources observed</div></article>
   </div>
   <div class="card wide"><h2>Safety gates</h2><div class="list"><div class="row"><span>Source/version and destination preflight</span><span class="status ok">OBSERVED</span></div><div class="row"><span>SecurityProfile evaluation</span><span class="status ok">OBSERVED</span></div><div class="row"><span>Provider execution</span><span class="status pending">NOT IMPLEMENTED</span></div><div class="row"><span>Destination readiness and activation</span><span class="status pending">NOT IMPLEMENTED</span></div></div></div>
   <div class="card wide"><h2>Evidence boundary</h2><p id="boundary" class="muted">Loading…</p><p id="updated" class="details"></p></div>
@@ -39,6 +39,11 @@
 <section id="providers" class="view">
   <div class="toolbar"><h2>Providers</h2><button id="refreshProviders">Refresh</button></div>
   <div class="card"><table><thead><tr><th>Provider</th><th>Control plane</th><th>Status</th><th>Pathway stages</th></tr></thead><tbody id="providerRows"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
+</section>
+<section id="security" class="view">
+  <div class="toolbar"><h2>Security profiles</h2><button id="refreshSecurity">Refresh</button></div>
+  <div class="card"><table><thead><tr><th>Profile</th><th>Allowed namespaces</th><th>Pod / network policy</th><th>Credential redaction</th><th>Audit events</th></tr></thead><tbody id="securityRows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+  <p class="details">Secret references and RBAC rule details are intentionally omitted from this overview.</p>
 </section>
 <section id="mappings" class="view">
   <div class="card"><h2>Mappings</h2><p class="muted">No Mapping CRD or mapping API exists in the current Exit Operator release. This view is intentionally explicit rather than showing fabricated source-to-target network or storage mappings.</p><p class="details">Next backend gate: define versioned mapping resources, validation, RBAC, status conditions, and provider-specific storage/network discovery.</p></div>
@@ -53,9 +58,10 @@ function setNotice(message,state){$("notice").textContent=message;$("notice").cl
 function phasePill(phase){const safe=esc(phase||"Unknown");const kind=phase==="PreflightPassed"?"ok":phase==="Blocked"?"warn":"";return "<span class=\"pill "+kind+"\">"+safe+"</span>"}
 function renderPlans(items){if(!items.length){$("plansRows").innerHTML="<tr><td colspan=\"6\" class=\"empty\">No TransferSessions found.</td></tr>";return}$("plansRows").innerHTML=items.map(item=>{const conditions=Array.isArray(item.conditions)?item.conditions:[];const conditionText=conditions.map(c=>esc(c.type)+": "+esc(c.status)).join("<br>")||"—";return "<tr><td><strong>"+esc(item.name)+"</strong><div class=\"details\">"+esc(item.namespace)+"</div></td><td>"+esc(item.sourceProvider)+"<div class=\"details\">"+esc(item.sourceVersion)+"</div></td><td>"+esc(item.destinationProvider)+"</td><td>"+phasePill(item.phase)+"</td><td>"+(item.approved?"APPROVED":"NOT APPROVED")+"</td><td>"+conditionText+"</td></tr>"}).join("")}
 function renderProviders(items){$("providerRows").innerHTML=items.map(item=>"<tr><td><strong>"+esc(item.name)+"</strong><div class=\"details\">"+esc(item.id)+" · "+esc(item.kind)+"</div></td><td>"+esc(item.controlPlane)+"</td><td><span class=\"pill warn\">PATHWAY ONLY</span></td><td class=\"provider-stage\">"+esc((item.stages||[]).join(" → "))+"</td></tr>").join("")}
-async function refresh(){try{const overview=await get("/api/v1/overview");$("total").textContent=overview.totalSessions;$("passed").textContent=overview.preflightPassed;$("blocked").textContent=overview.blocked;$("boundary").textContent=overview.evidenceBoundary;$("updated").textContent="Last updated: "+new Date(overview.generatedAt).toLocaleString();const plans=await get("/api/v1/transfer-sessions");renderPlans(plans.items||[]);const providers=await get("/api/v1/providers");renderProviders(providers.items||[]);setNotice("Connected to the Exit Operator dashboard API.","ok")}catch(error){setNotice("Dashboard API unavailable: "+error.message+". Serve this page from the operator dashboard endpoint or verify the in-cluster route.","bad")}}
+function renderSecurityProfiles(items){$("profileCount").textContent=items.length;if(!items.length){$("securityRows").innerHTML="<tr><td colspan=\"5\" class=\"empty\">No SecurityProfiles found.</td></tr>";return}$("securityRows").innerHTML=items.map(item=>{const scopes=(item.allowedNamespaces||[]).map(esc).join(", ")||"—";const pod=item.requireRestrictedPodSecurity?"Restricted":"Not required";const network=item.requireDefaultDenyNetworkPolicy?"Default deny":"Not required";return "<tr><td><strong>"+esc(item.name)+"</strong><div class=\"details\">"+esc(item.namespace)+"</div></td><td>"+scopes+"</td><td>"+pod+"<div class=\"details\">"+network+"</div></td><td>"+(item.requireCredentialRedaction?"Required":"Not required")+"</td><td>"+(item.requireAuditEvents?"Required":"Not required")+"</td></tr>"}).join("")}
+async function refresh(){try{const overview=await get("/api/v1/overview");$("total").textContent=overview.totalSessions;$("passed").textContent=overview.preflightPassed;$("blocked").textContent=overview.blocked;$("boundary").textContent=overview.evidenceBoundary;$("updated").textContent="Last updated: "+new Date(overview.generatedAt).toLocaleString();const plans=await get("/api/v1/transfer-sessions");renderPlans(plans.items||[]);const providers=await get("/api/v1/providers");renderProviders(providers.items||[]);const profiles=await get("/api/v1/security-profiles");renderSecurityProfiles(profiles.items||[]);setNotice("Connected to the Exit Operator dashboard API.","ok")}catch(error){setNotice("Dashboard API unavailable: "+error.message+". Serve this page from the operator dashboard endpoint or verify the in-cluster route.","bad")}}
 document.querySelectorAll(".tabs button").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(item=>item.classList.remove("active"));document.querySelectorAll(".view").forEach(item=>item.classList.remove("active"));button.classList.add("active");$(button.dataset.view).classList.add("active")}));
-$("refreshPlans").addEventListener("click",refresh);$("refreshProviders").addEventListener("click",refresh);refresh();setInterval(refresh,30000);
+$("refreshPlans").addEventListener("click",refresh);$("refreshProviders").addEventListener("click",refresh);$("refreshSecurity").addEventListener("click",refresh);refresh();setInterval(refresh,30000);
 </script>
 </body>
 </html>
