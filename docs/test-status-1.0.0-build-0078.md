@@ -21,4 +21,4 @@ Build 0078 adds client-side sorting to the authenticated, read-only TransferSess
 | Live OCP 4.21 qualification | Pending | Requires a qualified cluster |
 | OCP 4.22 manager runtime | Unsupported by this build | Requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build |
 
-The latest observed workflow run before Build 0078 was [46147034187](https://github.com/0xbogeyman/exit-operator/actions/runs/46147034187). It ended in `startup_failure` with zero jobs; no workflow step ran. This is an unexecuted CI check, not a test failure or a passing result.
+Before Build 0078, the Build 0077 head run [46147034187](https://github.com/0xbogeyman/exit-operator/actions/runs/46147034187) ended in `startup_failure` with zero jobs. Build 0078 PR runs [46151354290](https://github.com/0xbogeyman/exit-operator/actions/runs/46151354290) and [46151753833](https://github.com/0xbogeyman/exit-operator/actions/runs/46151753833) also ended with empty job lists; no workflow step ran. These are unexecuted CI checks, not test failures or passing results.

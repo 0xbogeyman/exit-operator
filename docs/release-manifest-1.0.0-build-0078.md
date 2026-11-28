@@ -19,4 +19,4 @@ No provider adapter execution, disk transfer, destination VM creation, VM-level 
 
 ## Verification record
 
-Build 0077 head run [46147034187](https://github.com/0xbogeyman/exit-operator/actions/runs/46147034187) ended in `startup_failure`; its job list was empty, so no workflow step ran. Local Build 0078 verification is recorded in [test status](test-status-1.0.0-build-0078.md). Clean envtest teardown, full `make verify`, image build, OLM validation, browser checks and live OCP 4.21 qualification remain release gates.
+The preceding Build 0077 head run [46147034187](https://github.com/0xbogeyman/exit-operator/actions/runs/46147034187) and Build 0078 PR runs [46151354290](https://github.com/0xbogeyman/exit-operator/actions/runs/46151354290) and [46151753833](https://github.com/0xbogeyman/exit-operator/actions/runs/46151753833) ended in `startup_failure` with empty job lists, so no workflow step ran. Local Build 0078 verification is recorded in [test status](test-status-1.0.0-build-0078.md). Clean envtest teardown, full `make verify`, image build, OLM validation, browser checks and live OCP 4.21 qualification remain release gates.
