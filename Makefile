@@ -43,6 +43,8 @@ manifests:
 	grep -q "dashboard-bind-address=:8082" bundle/manifests/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml
 	grep -q "containerPort: 8082" bundle/manifests/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml
 	cmp -s config/dashboard/service.yaml bundle/manifests/exit-operator-dashboard-service.yaml
+	cmp -s config/dashboard/viewer-role.yaml bundle/manifests/exit-operator-dashboard-viewer-role.yaml
+	test -f config/dashboard/viewer-role.yaml
 	grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
 	grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml
 	cmp -s config/crd/bases/tools.kerketta.org_transfersessions.yaml bundle/manifests/tools.kerketta.org_transfersessions.yaml
