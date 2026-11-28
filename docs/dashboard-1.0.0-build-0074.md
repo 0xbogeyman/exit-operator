@@ -33,6 +33,6 @@ All API endpoints require a Bearer token and support GET only. They do not creat
 
 ## Evidence boundary
 
-This is functional for the current preflight/status backend, not full MTV feature parity. It cannot execute a provider adapter, create a destination VM, show per-VM transfer progress, cancel/cut over a migration, retire a source, or establish live migration qualification.
+This dashboard supports the current preflight and status backend. It cannot execute a provider adapter, create a destination VM, show per-VM transfer progress, cancel/cut over a migration, retire a source, or establish live migration qualification.
 
 The next gates are TLS-backed OpenShift Console plugin integration, versioned Provider/Mapping resources, provider discovery and connection tests, a migration-plan execution model, per-VM progress/status resources, and E2E coverage.
