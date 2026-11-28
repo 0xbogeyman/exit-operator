@@ -182,8 +182,9 @@ The `make test` target provisions envtest v0.22.5 assets for Kubernetes 1.34 and
 
 - Added a manager-served dashboard with live Overview, Migration Plans, Providers and Security Profiles views.
 - Dashboard API reads use the viewer's bearer token, so Kubernetes RBAC applies to TransferSessions and SecurityProfiles.
-- Providers remain marked pathway-only; Mappings are shown as unavailable until those APIs exist.
-- Port-forward setup and access limitations are documented in [dashboard guidance](docs/dashboard-1.0.0-build-0074.md).
+- Added a list-only namespaced viewer Role. Manual installs apply the Service and Role; the OLM bundle installs both. An administrator binds the Role to specific users; no broad RoleBinding is created.
+- Port-forward access is documented in [dashboard guidance](docs/dashboard-1.0.0-build-0074.md). The dashboard has no public Route, TLS Console integration, or migration mutation endpoints.
+- Providers remain marked pathway-only; Mappings are shown as unavailable. VM-level transfer progress, cutover, cancellation and migration execution remain unimplemented.
 
 ## Installation and project documentation
 
