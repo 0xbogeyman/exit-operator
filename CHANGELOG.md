@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — Authenticated dashboard foundation
+## v1.0.0-build-0074 — Authenticated dashboard foundation
 
 - Added manager-served Overview, Migration Plans, Providers and Security Profiles views with a live read-only JSON API.
 - Dashboard Kubernetes API calls use the viewer's bearer token and are limited to the operator namespace, so Kubernetes RBAC applies per user.
