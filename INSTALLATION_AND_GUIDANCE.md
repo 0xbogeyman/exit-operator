@@ -7,7 +7,7 @@
 
 ## 1. Scope and deployment boundary
 
-Build 0078 carries forward the Build 0071 controller-runtime manager and Build 0073 Kubernetes 1.34 envtest suite, and adds the authenticated read-only dashboard, viewer RBAC, and OLM Service packaging. The manager validates source/version contracts, OpenShift Virtualization minor alignment, destination catalog identifiers and SecurityProfile policy, then writes status conditions.
+Build 0078 carries forward the Build 0071 controller-runtime manager and Build 0073 Kubernetes 1.34 envtest suite, along with the authenticated read-only dashboard, viewer RBAC and OLM Service packaging. This build adds table sorting. The manager validates source/version contracts, OpenShift Virtualization minor alignment, destination catalog identifiers and SecurityProfile policy, then writes status conditions.
 
 Build 0078 adds stable sorting by newest, oldest, name or phase to the paginated TransferSession table. Sorting combines with search and phase filters; changing the sort resets the page to one. CSV export includes every filtered match across all pages in the selected sort order. The responsive overview, read-only detail view and safe token clearing remain.
 
