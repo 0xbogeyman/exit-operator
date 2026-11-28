@@ -11,13 +11,14 @@ The manager serves a read-only dashboard at port 8082. Its views are backed by l
 ## Use in a development cluster
 
 1. Apply the operator CRDs, RBAC and manager as described in the installation guide.
-2. For a manual manifest install, also apply `config/dashboard/service.yaml`. OLM installs the Service from `bundle/manifests/exit-operator-dashboard-service.yaml`.
-3. Port-forward the dashboard Service:
+2. For a manual manifest install, apply `config/dashboard/service.yaml` and `config/dashboard/viewer-role.yaml`. OLM installs the Service and Role from the bundle.
+3. Bind the viewer Role to a specific user; on OpenShift, run `oc adm policy add-role-to-user exit-operator-dashboard-viewer <username> -n exit-operator-system`. The bundle intentionally creates no RoleBinding.
+4. Port-forward the dashboard Service:
 
    kubectl -n exit-operator-system port-forward service/exit-operator-dashboard 8082:8082
 
-3. Open http://localhost:8082/.
-4. Run oc whoami --show-token and paste the current token into the dashboard.
+5. Open http://localhost:8082/.
+6. Run `oc whoami --show-token` and paste the current token into the dashboard.
 
 The token stays in page memory, is not saved in browser storage, and is sent only to the dashboard API. The backend creates Kubernetes API requests with that user's token. Kubernetes RBAC therefore controls which TransferSessions and SecurityProfiles the viewer can read. The dashboard Service is not exposed through a Route or allowed from other pods by the base NetworkPolicy. Keep access through an authenticated cluster connection such as port-forward. Do not expose the HTTP Service through a public Route.
 
