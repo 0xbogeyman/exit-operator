@@ -49,6 +49,10 @@ manifests:
 	test -f config/manager/manager.yaml
 	test -f config/dashboard/service.yaml
 	test -f pkg/dashboard/server.go
+	test -f pkg/dashboard/embed.go
+	test -f pkg/dashboard/assets/dashboard.html
+	test -f ui/dashboard.html
+	test -f docs/dashboard-1.0.0-build-0074.md
 	test -f pkg/dashboard/server_test.go
 	grep -q "dashboard-bind-address" cmd/exit-operator/main.go
 	test -f Dockerfile
