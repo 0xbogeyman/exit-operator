@@ -1,11 +1,11 @@
 # Exit Operator Roadmap
 
-**Current release:** v1.0.0-build-0078  
+**Current release:** v1.0.0-build-0079  
 **API group:** `tools.kerketta.org`
 
 ## Dashboard work in progress
 
-Build 0078 adds stable client-side sorting by creation time, session name or phase to the paginated TransferSession table. Sorting works with search and phase filtering, returns to page one, and carries through CSV export across every matching page. The responsive overview, session details, viewer bearer-token access and no-default-RoleBinding boundary remain. Browser/E2E validation, secure Console integration, versioned Provider/Mapping resources, provider connection tests, per-VM progress resources and execution actions remain open.
+Build 0079 adds browser-side Security Profiles search by profile name, namespace, allowed namespace and policy requirement state. The accessible live count and empty state update as the query changes; disconnect clears the search and data. The feature adds no API request or RBAC permission. TransferSession search, phase filtering, sorting, pagination and ordered CSV export remain. Browser/E2E validation, secure Console integration, versioned Provider/Mapping resources, provider connection tests, per-VM progress resources and execution actions remain open.
 
 ## OpenShift source and OpenShift Virtualization compatibility
 
@@ -61,10 +61,11 @@ Build 0069 compares only major.minor for OCP/OpenShift Virtualization alignment.
 | 0076 | Dashboard operations workspace | Responsive overview, phase distribution, recent sessions and read-only session detail view added; browser validation pending |
 | 0077 | TransferSession pagination | 25/50/100 rows, filter reset and full filtered-result CSV export added; browser validation pending |
 | 0078 | TransferSession sorting | Newest, oldest, name and phase sorting added; filtered CSV follows selected order; browser validation pending |
+| 0079 | Security Profiles search | Browser-side search across profile, namespace, allowed namespaces and policy requirements; API/RBAC unchanged |
 
-## Build 0078 runtime compatibility boundary
+## Build 0079 runtime compatibility boundary
 
-Build 0078 retains controller-runtime v0.22.5 with Kubernetes API/client libraries v0.34.3 and a Go 1.24 module minimum. The controller-runtime project tests each minor against one matching client-go/Kubernetes minor and explicitly warns that other minors are neither supported nor tested. OCP 4.21 uses Kubernetes 1.34, so the Build 0078 manager is restricted to OCP 4.21.x and performs a startup server-version guard. OCP 4.22 uses Kubernetes 1.35; its manager runtime is not supported by Build 0078 and requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. The CSV advertises OCP 4.21 as its maximum compatible minor. OCP 4.22's source/Virtualization alignment envtest case is not manager compatibility evidence.
+Build 0079 retains controller-runtime v0.22.5 with Kubernetes API/client libraries v0.34.3 and a Go 1.24 module minimum. The controller-runtime project tests each minor against one matching client-go/Kubernetes minor and explicitly warns that other minors are neither supported nor tested. OCP 4.21 uses Kubernetes 1.34, so the Build 0079 manager is restricted to OCP 4.21.x and performs a startup server-version guard. OCP 4.22 uses Kubernetes 1.35; its manager runtime is not supported by Build 0079 and requires a separate controller-runtime v0.23.x / Kubernetes 0.35.x build. The CSV advertises OCP 4.21 as its maximum compatible minor. OCP 4.22's source/Virtualization alignment envtest case is not manager compatibility evidence.
 
 ## Build 0073 envtest coverage
 
@@ -72,7 +73,7 @@ Build 0073 extends the integration test against upstream Kubernetes 1.34 API-ser
 
 ## Next engineering milestones
 
-1. [Temporarily deferred] Restore GitHub Actions execution, run the full Build 0078 envtest suite on a host with supported process cleanup, and complete live OCP 4.21.x qualification for leader election, probes, NetworkPolicy paths and OpenShift-specific API behavior.
+1. [Temporarily deferred] Restore GitHub Actions execution, run the full Build 0079 envtest suite on a host with supported process cleanup, and complete live OCP 4.21.x qualification for leader election, probes, NetworkPolicy paths and OpenShift-specific API behavior.
 2. Add a separate OCP 4.22.x runtime build using controller-runtime v0.23.x and Kubernetes 0.35.x, with an explicit OLM upgrade channel and image/bundle qualification.
 3. Implement read-only source discovery for ClusterVersion, OpenShift Virtualization CSV, HyperConverged health, KubeVirt version and served API resources.
 4. Establish an evidence-backed OCP minor × OpenShift Virtualization × KubeVirt compatibility matrix, including component health and served API discovery.

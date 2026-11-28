@@ -201,7 +201,7 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
     <div class="content">
       <header class="page-header">
         <div><p class="eyebrow">Exit Operator / Cluster workspace</p><h1 id="pageTitle">Overview</h1><p class="page-description" id="pageDescription">Monitor TransferSession preflight, resource status and provider pathways for this cluster.</p></div>
-        <div class="build-badge">Build 0078 <span aria-hidden="true">·</span> OCP 4.21.x</div>
+        <div class="build-badge">Build 0079 <span aria-hidden="true">·</span> OCP 4.21.x</div>
       </header>
       <section class="connect-panel" aria-label="Cluster connection">
         <div><div class="connect-heading"><span class="connection-dot" id="connectionDot" aria-hidden="true"></span><span id="connectionTitle">Not connected</span></div><p class="connect-caption" id="connectionCaption">Connect with a cluster account to load authorized resources.</p></div>
@@ -250,7 +250,7 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
       </section>
 
       <section id="security" class="view" aria-labelledby="pageTitle">
-        <div class="toolbar"><div class="toolbar-heading"><h2>Security profiles</h2><p>Policy requirements and namespace scope visible to this account.</p></div><div class="toolbar-actions"><button class="button" type="button" data-refresh>Refresh</button></div></div>
+        <div class="toolbar"><div class="toolbar-heading"><h2>Security profiles</h2><p id="securitySummary" aria-live="polite">Connect to load SecurityProfiles.</p></div><div class="toolbar-actions"><input id="securitySearch" type="search" placeholder="Search profile, namespace, policy…" aria-label="Search SecurityProfiles" disabled><button class="button" type="button" data-refresh>Refresh</button></div></div>
         <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Profile</th><th>Allowed namespaces</th><th>Pod security</th><th>Network policy</th><th>Credential redaction</th><th>Audit events</th></tr></thead><tbody id="securityRows"><tr><td class="empty-cell" colspan="6">Connect to load SecurityProfiles.</td></tr></tbody></table></div></div>
         <p class="table-note">Secret references and RBAC rule details are not returned by this dashboard.</p>
       </section>
@@ -258,7 +258,7 @@ dialog::backdrop { background: #020711c9; backdrop-filter: blur(3px); }
       <section id="mappings" class="view" aria-labelledby="pageTitle">
         <article class="panel unavailable"><div class="unavailable-icon" aria-hidden="true">⇄</div><div><h2>Mapping resources are not available in this build</h2><p>No Mapping API exists yet, so this workspace cannot show source-to-target network or storage mappings.</p><p class="cell-secondary">The backend needs versioned mapping resources, validation, status conditions, access rules and provider discovery before this view can show live data.</p></div></article>
       </section>
-      <footer>Read-only cluster workspace · Build 0078 · Runtime scope: OCP 4.21.x / Kubernetes 1.34</footer>
+      <footer>Read-only cluster workspace · Build 0079 · Runtime scope: OCP 4.21.x / Kubernetes 1.34</footer>
     </div>
   </main>
 </div>
@@ -270,6 +270,7 @@ const $ = id => document.getElementById(id);
 let apiToken = "";
 let planItems = [];
 let visiblePlanItems = [];
+let securityProfileItems = [];
 let currentPage = 1;
 let pageSize = 25;
 let refreshInFlight = false;
@@ -555,9 +556,29 @@ function policyValue(required, yes, no) {
 }
 
 function renderSecurityProfiles(items) {
-  const profiles = Array.isArray(items) ? items : [];
-  if (!profiles.length) {
+  securityProfileItems = Array.isArray(items) ? items : [];
+  const query = $("securitySearch").value.trim().toLocaleLowerCase();
+  const profiles = securityProfileItems.filter(item => {
+    const requirementText = [
+      item.requireRestrictedPodSecurity ? "restricted pod security required" : "pod security not required",
+      item.requireDefaultDenyNetworkPolicy ? "default deny network policy required" : "network policy not required",
+      item.requireCredentialRedaction ? "credential redaction required" : "credential redaction not required",
+      item.requireAuditEvents ? "audit events required" : "audit events not required"
+    ];
+    const searchText = [item.name, item.namespace, ...(item.allowedNamespaces || []), ...requirementText]
+      .join(" ").toLocaleLowerCase();
+    return !query || searchText.includes(query);
+  });
+  $("securitySearch").disabled = !apiToken;
+  $("securitySummary").textContent = query
+    ? "Showing " + profiles.length + " of " + securityProfileItems.length + " SecurityProfiles"
+    : securityProfileItems.length + " SecurityProfiles";
+  if (!securityProfileItems.length) {
     $("securityRows").innerHTML = "<tr><td class=\"empty-cell\" colspan=\"6\">No SecurityProfiles found in the permitted namespace.</td></tr>";
+    return;
+  }
+  if (!profiles.length) {
+    $("securityRows").innerHTML = "<tr><td class=\"empty-cell\" colspan=\"6\">No SecurityProfiles match this search.</td></tr>";
     return;
   }
   $("securityRows").innerHTML = profiles.map(item => {
@@ -569,6 +590,7 @@ function renderSecurityProfiles(items) {
 function clearResourceViews() {
   planItems = [];
   visiblePlanItems = [];
+  securityProfileItems = [];
   $("total").textContent = "—";
   $("passed").textContent = "—";
   $("blocked").textContent = "—";
@@ -581,6 +603,9 @@ function clearResourceViews() {
   $("plansRows").innerHTML = "<tr><td class=\"empty-cell\" colspan=\"7\">Connect to load TransferSessions.</td></tr>";
   $("providerRows").innerHTML = "<tr><td class=\"empty-cell\" colspan=\"4\">Connect to load provider pathways.</td></tr>";
   $("securityRows").innerHTML = "<tr><td class=\"empty-cell\" colspan=\"6\">Connect to load SecurityProfiles.</td></tr>";
+  $("securitySummary").textContent = "Connect to load SecurityProfiles.";
+  $("securitySearch").value = "";
+  $("securitySearch").disabled = true;
   $("planSearch").value = "";
   $("planSearch").disabled = true;
   $("phaseFilter").innerHTML = "<option value=\"\">All phases</option>";
@@ -669,6 +694,7 @@ $("pageSize").addEventListener("change", () => {
   currentPage = 1;
   renderPlans(planItems);
 });
+$("securitySearch").addEventListener("input", () => renderSecurityProfiles(securityProfileItems));
 $("plansRows").addEventListener("click", event => {
   const button = event.target.closest("[data-session-index]");
   if (button) openSessionDetails(Number(button.dataset.sessionIndex));

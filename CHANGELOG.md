@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.0-build-0079 — Security Profiles search
+
+- Added case-insensitive browser-side search by profile name, namespace, allowed namespace, and policy requirement state.
+- Added an accessible live result summary and a no-match empty state; disconnect clears the search and loaded profile data.
+- Kept the authenticated read-only API, Kubernetes permissions, OCP 4.21.x / Kubernetes 1.34 runtime boundary, and migration execution scope unchanged.
+- Added Build 0079 dashboard, release manifest, test status, and validation checklist documentation.
+- Local test outcomes and release gates are recorded in `docs/test-status-1.0.0-build-0079.md`.
+
 ## v1.0.0-build-0078 — TransferSession sorting
 
 - Added newest, oldest, name and phase sort modes to the TransferSessions table.
