@@ -19,7 +19,7 @@ spec:
     A successful preflight is reported as PreflightPassed only. Provider execution, destination readiness, activation and source retirement are not implemented.
     An authenticated, read-only dashboard displays TransferSessions, SecurityProfiles and provider pathways; migration actions and VM-level transfer progress are not implemented.
   version: 1.0.0
-  replaces: exit-operator.v1.0.0-build-0074
+  replaces: exit-operator.v1.0.0-build-0073
   minKubeVersion: 1.34.0
   installModes:
     - type: OwnNamespace

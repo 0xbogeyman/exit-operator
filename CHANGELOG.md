@@ -7,6 +7,8 @@
 - Added ephemeral browser token handling, the dashboard Service, embedded UI and port-forward guidance.
 - Added the dashboard Service and a list-only viewer Role to the OLM bundle; administrators bind access to specific users.
 - Removed dashboard ingress from the base NetworkPolicy; the dashboard has no public Route or mutation endpoints.
+- Fixed a literal escaped newline that prevented dashboard JavaScript from parsing; added source/embedded asset regression coverage.
+- Corrected the Build 0074 OLM upgrade edge to replace Build 0073 and added manifest checks against self-replacement.
 - Providers remain pathway-only, Mappings are unavailable, and VM execution/progress/cutover/rollback remain unimplemented.
 
 ## v1.0.0-build-0073 — Expanded OpenShift Virtualization envtest coverage

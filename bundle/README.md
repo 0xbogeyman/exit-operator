@@ -1,6 +1,6 @@
 # Exit Operator OLM bundle
 
-The active bundle is Build 0074. It contains one active ClusterServiceVersion, the two owned CRDs, the dashboard Service and a list-only namespaced viewer Role. Historical CSVs are retained under `release/history/`.
+The active bundle is Build 0074. It contains one active ClusterServiceVersion, the two owned CRDs, the dashboard Service and a list-only namespaced viewer Role. Historical CSVs are retained under `release/history/`. The Build 0074 CSV replaces Build 0073 in the stable upgrade chain.
 
 Build 0074 uses controller-runtime v0.22.5 and Kubernetes 1.34 libraries. Its manager runtime target is OCP 4.21.x only. The CSV advertises OCP 4.21 as its maximum compatible minor; OCP 4.22 runtime support requires a separate v0.23.x / Kubernetes 0.35.x build.
 

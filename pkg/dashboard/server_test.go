@@ -1,8 +1,10 @@
 package dashboard
 
 import (
+	"bytes"
 	"context"
 	"net/http"
+	"os"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -124,3 +126,15 @@ func TestReadOnlyDashboardAPI(t *testing.T) {
 	})
 }
 
+func TestDashboardAssetIsSynchronized(t *testing.T) {
+	uiSource, err := os.ReadFile("../../ui/dashboard.html")
+	if err != nil {
+		t.Fatalf("read UI dashboard source: %v", err)
+	}
+	if !bytes.Equal(uiSource, dashboardHTML) {
+		t.Fatal("ui/dashboard.html differs from the embedded dashboard asset")
+	}
+	if bytes.Contains(dashboardHTML, []byte(`\n`)) {
+		t.Fatal("dashboard HTML contains a literal escaped newline that can break its JavaScript")
+	}
+}

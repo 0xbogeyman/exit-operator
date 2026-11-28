@@ -54,7 +54,8 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let apiToken="";\nasync function get(path){const response=await fetch(path,{headers:{Accept:"application/json","Authorization":"Bearer "+apiToken}});if(!response.ok)throw new Error("HTTP "+response.status);return response.json()}
+let apiToken="";
+async function get(path){const response=await fetch(path,{headers:{Accept:"application/json","Authorization":"Bearer "+apiToken}});if(!response.ok)throw new Error("HTTP "+response.status);return response.json()}
 function esc(value){return String(value??"").replace(/[&<>"']/g,character=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[character]))}
 function setNotice(message,state){$("notice").textContent=message;$("notice").className="notice"+(state?" "+state:"")}
 function phasePill(phase){const safe=esc(phase||"Unknown");const kind=phase==="PreflightPassed"?"ok":phase==="Blocked"?"warn":"";return "<span class=\"pill "+kind+"\">"+safe+"</span>"}

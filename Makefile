@@ -44,6 +44,9 @@ manifests:
 	grep -q "containerPort: 8082" bundle/manifests/exit-operator.v1.0.0-build-0074.clusterserviceversion.yaml
 	cmp -s config/dashboard/service.yaml bundle/manifests/exit-operator-dashboard-service.yaml
 	cmp -s config/dashboard/viewer-role.yaml bundle/manifests/exit-operator-dashboard-viewer-role.yaml
+	cmp -s ui/dashboard.html pkg/dashboard/assets/dashboard.html
+	grep -q "^  replaces: exit-operator.v1.0.0-build-0073$" bundle/manifests/exit-operator.v1.0.0-build-0074.clusterserviceversion.yaml
+	! grep -q "^  replaces: exit-operator.v1.0.0-build-0074$" bundle/manifests/exit-operator.v1.0.0-build-0074.clusterserviceversion.yaml
 	test -f config/dashboard/viewer-role.yaml
 	grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
 	grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml

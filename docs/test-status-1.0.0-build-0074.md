@@ -6,6 +6,7 @@ No successful Build 0074 repository verification, image build, OLM validation, b
 
 | Validation | Status | Scope |
 |---|---|---|
+| Dashboard UI/embedded asset synchronization and OLM predecessor guard | Added, not executed | Go test and Makefile assertions; CI execution pending |
 | Dashboard authenticated API tests | Added, not executed | Bearer-token requirement, read-only responses, field filtering; execution pending |
 | Build 0073 Kubernetes 1.34 envtest suite | Present, not verified | Reconciler/status/watch behavior; prior Actions attempts had zero jobs |
 | `make verify` | Pending | Go tests, vet, build, and release-manifest checks |

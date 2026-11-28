@@ -5,6 +5,7 @@
 - Build: 0074
 - Identifier: `v1.0.0-build-0074`
 - API group: `tools.kerketta.org`
+- OLM predecessor: `exit-operator.v1.0.0-build-0073`
 - Runtime target: OCP 4.21.x / Kubernetes 1.34
 - Release state: source changes proposed in draft PR #2; image publication and qualification are pending
 

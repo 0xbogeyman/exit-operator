@@ -7,6 +7,8 @@
 - [ ] Confirm dashboard HTML source and embedded asset are identical.
 - [ ] Build and scan the Build 0074 manager image.
 - [ ] Validate the OLM bundle and its single active CSV, Service, viewer Role and CRDs.
+- [ ] Verify the active CSV replaces Build 0073 and does not self-replace.
+- [ ] Verify the dashboard source matches the embedded asset and its JavaScript loads in a browser.
 
 ## Platform and dashboard
 

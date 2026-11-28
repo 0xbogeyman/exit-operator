@@ -46,6 +46,9 @@ jobs:
           grep -q "DefaultBuild0074" pkg/release/manifest.go
           test -f docs/release-manifest-1.0.0-build-0074.md
           grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0074.clusterserviceversion.yaml
+          grep -q "^  replaces: exit-operator.v1.0.0-build-0073$" bundle/manifests/exit-operator.v1.0.0-build-0074.clusterserviceversion.yaml
+          ! grep -q "^  replaces: exit-operator.v1.0.0-build-0074$" bundle/manifests/exit-operator.v1.0.0-build-0074.clusterserviceversion.yaml
+          cmp -s ui/dashboard.html pkg/dashboard/assets/dashboard.html
           grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
           grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml
           cmp -s config/crd/bases/tools.kerketta.org_transfersessions.yaml bundle/manifests/tools.kerketta.org_transfersessions.yaml
