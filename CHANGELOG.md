@@ -5,6 +5,7 @@
 - Added manager-served Overview, Migration Plans, Providers and Security Profiles views with a live read-only JSON API.
 - Dashboard Kubernetes API calls use the viewer's bearer token and are limited to the operator namespace, so Kubernetes RBAC applies per user.
 - Added ephemeral browser token handling, the dashboard Service, embedded UI and port-forward guidance.
+- Added the dashboard Service and a list-only viewer Role to the OLM bundle; administrators bind access to specific users.
 - Removed dashboard ingress from the base NetworkPolicy; the dashboard has no public Route or mutation endpoints.
 - Providers remain pathway-only, Mappings are unavailable, and VM execution/progress/cutover/rollback remain unimplemented.
 
