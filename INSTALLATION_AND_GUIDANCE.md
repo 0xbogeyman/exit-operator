@@ -88,6 +88,7 @@ oc apply -f config/crd/bases/
 oc apply -f config/rbac/
 oc apply -f config/manager/manager.yaml
 oc apply -f config/dashboard/service.yaml
+oc apply -f config/dashboard/viewer-role.yaml
 oc rollout status deployment/exit-operator-controller-manager -n exit-operator-system
 ```
 
@@ -174,4 +175,10 @@ For development, connect with a Kubernetes-authorized local tunnel:
 
 Open http://localhost:8082/, then run oc whoami --show-token and paste the token into the dashboard. The page holds it in memory only. API calls use the viewer token against the Kubernetes API, and the viewer's own RBAC controls TransferSession and SecurityProfile access in the operator namespace. The viewer needs list permission for both resources.
 
-The current Service uses HTTP for local port-forward access. Do not expose it through a Route or other network path until TLS-backed OpenShift Console proxy integration is implemented. The dashboard has no migration mutation endpoints and does not show VM-level transfer progress.
+For a manual install, the commands above create a namespaced viewer Role with list-only access to TransferSessions and SecurityProfiles. Bind only intended users; for example, on OpenShift:
+
+```bash
+oc adm policy add-role-to-user exit-operator-dashboard-viewer "$(oc whoami)" -n exit-operator-system
+```
+
+The OLM bundle installs the dashboard Service and viewer Role, but no RoleBinding, so access is never granted to all authenticated users by default. The current Service uses HTTP for local port-forward access. Do not expose it through a Route or other network path until TLS-backed OpenShift Console proxy integration is implemented. The dashboard has no migration mutation endpoints and does not show VM-level transfer progress.
