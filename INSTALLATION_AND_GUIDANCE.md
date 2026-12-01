@@ -1,19 +1,21 @@
 # Exit Operator — Installation and Guidance
 
-**Release:** v1.0.0-build-0073  
+**Release:** v1.0.0-build-0081  
 **API group:** `tools.kerketta.org`  
 **Runtime namespace:** `exit-operator-system`  
 **License:** GNU GPLv3
 
 ## 1. Scope and deployment boundary
 
-Build 0073 retains the Build 0071 controller-runtime manager and TransferSession preflight reconciler, and adds Kubernetes 1.34 envtest integration coverage. The manager validates source/version contracts, OpenShift Virtualization minor alignment, destination catalog identifiers and SecurityProfile policy, then writes status conditions.
+Build 0081 carries forward the Build 0071 controller-runtime manager and Build 0073 Kubernetes 1.34 envtest suite, along with the authenticated read-only dashboard, viewer RBAC and OLM Service packaging. This build adds a keyboard-accessible phase drill-down from the Overview into filtered TransferSessions. The manager validates source/version contracts, OpenShift Virtualization minor alignment, destination catalog identifiers and SecurityProfile policy, then writes status conditions.
+
+Build 0081 makes each Overview phase count a button that opens TransferSessions with that phase selected. It clears text search so the complete phase result set appears and focuses the phase selector. Build 0080 Security Profiles search and formula-neutralized CSV export remain browser-side over loaded data; neither feature adds API calls or Kubernetes permissions. TransferSession sorting, search, phase filtering, pagination and CSV export remain available.
 
 A successful preflight is reported as `status.phase: PreflightPassed`. It does **not** mean a migration is ready or has started. `ExecutionReady` and `ActivationReady` remain false because provider clients, disk transfer, destination provisioning, readiness and activation are not implemented.
 
 ## 2. Prerequisites
 
-- OpenShift Container Platform 4.21.x for the Build 0073 manager runtime.
+- OpenShift Container Platform 4.21.x for the Build 0081 manager runtime.
 - Cluster-admin access for initial CRD and namespace preparation.
 - `oc`, `kubectl`, Podman or Docker, and Git.
 - Registry access to publish and pull the manager image.
@@ -29,16 +31,16 @@ make test
 make verify
 ```
 
-`make test` installs `setup-envtest` v0.22.5 and provisions Kubernetes 1.34 assets. The test exercises canonical CRDs, the status subresource, aligned OCP 4.21.x and 4.22.x VM preflight plus cross-minor rejection in both directions, and SecurityProfile watch requeue. It is not live OpenShift qualification. See [Build 0073 envtest notes](docs/envtest-1.0.0-build-0073.md).
+`make test` installs `setup-envtest` v0.24.0 and provisions Kubernetes 1.34 assets. The test exercises canonical CRDs, the status subresource, aligned OCP 4.21.x and 4.22.x VM preflight plus cross-minor rejection in both directions, and SecurityProfile watch requeue. It is not live OpenShift qualification. See [Build 0073 envtest notes](docs/envtest-1.0.0-build-0073.md).
 
 The parser accepts numeric OCP `4.x.x` and `5.x.x` strings. Build 0069 has targeted source/OpenShift Virtualization major.minor alignment unit-test evidence for 4.21.x and 4.22.x. That does not make the Build 0073 manager runtime compatible with both streams.
 
 ## 3. Runtime compatibility boundary
 
-Build 0073 pins controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. The controller-runtime project tests each minor against a specific client-go/Kubernetes minor and warns that other minors are neither supported nor tested.
+Build 0081 pins controller-runtime v0.22.5 and Kubernetes API/client libraries v0.34.3. The controller-runtime project tests each minor against a specific client-go/Kubernetes minor and warns that other minors are neither supported nor tested.
 
-- **OCP 4.21.x:** Kubernetes 1.34; this is the Build 0073 manager runtime target. Manager E2E is still pending.
-- **OCP 4.22.x:** Kubernetes 1.35; Build 0073 is not a supported manager runtime. A separate controller-runtime v0.23.x / Kubernetes 0.35.x build is planned.
+- **OCP 4.21.x:** Kubernetes 1.34; this is the Build 0081 manager runtime target. Manager E2E is still pending.
+- **OCP 4.22.x:** Kubernetes 1.35; Build 0081 is not a supported manager runtime. A separate controller-runtime v0.23.x / Kubernetes 0.35.x build is planned.
 - **OCP 4.16.x–4.20.x and 5.x.x:** parser acceptance only; no manager runtime qualification.
 
 The manager performs a Kubernetes server-version check and exits unless the cluster reports Kubernetes 1.34. The CSV advertises OCP 4.21 as its maximum compatible minor through `olm.maxOpenShiftVersion`. This property is an OLM cluster-upgrade guard; it is not a substitute for verifying the target cluster before installation.
@@ -73,12 +75,12 @@ The gate compares major.minor only. It does not validate KubeVirt component heal
 ```bash
 git clone https://github.com/0xbogeyman/exit-operator.git
 cd exit-operator
-podman build -t ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0073 .
+podman build -t ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0081 .
 podman login ghcr.io
-podman push ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0073
+podman push ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0081
 ```
 
-Use credentials with permission to publish to the target GHCR package. The Build 0073 image is not considered published or available merely because the Dockerfile and OLM metadata reference its tag. Verify the image exists and that the cluster can pull it before deployment.
+Use credentials with permission to publish to the target GHCR package. The Build 0081 image is not considered published or available merely because the Dockerfile and OLM metadata reference its tag. Verify the image exists and that the cluster can pull it before deployment.
 
 ## 6. Install CRDs, RBAC and manager
 
@@ -87,6 +89,8 @@ oc new-project exit-operator-system
 oc apply -f config/crd/bases/
 oc apply -f config/rbac/
 oc apply -f config/manager/manager.yaml
+oc apply -f config/dashboard/service.yaml
+oc apply -f config/dashboard/viewer-role.yaml
 oc rollout status deployment/exit-operator-controller-manager -n exit-operator-system
 ```
 
@@ -105,7 +109,7 @@ oc get securityprofiles -n exit-operator-system
 
 The referenced SecurityProfile must exist in the TransferSession namespace, must declare at least one allowed namespace, and must include the TransferSession namespace in that allowlist. The existing security preflight also requires the dedicated Exit Operator service account, provider Secret references, restricted Pod Security, default-deny network policy, credential redaction and audit controls.
 
-Build 0073 validates the Secret reference declarations but does not read provider Secrets or validate destination credentials.
+Build 0081 validates the Secret reference declarations but does not read provider Secrets or validate destination credentials.
 
 ## 8. Create and inspect a TransferSession
 
@@ -127,7 +131,7 @@ spec:
   sourceVirtualizationVersion: "4.21.24"
 ```
 
-Use matching 4.22.x values for source/Virtualization alignment tests, but do not run the Build 0073 manager on an OCP 4.22 cluster. Container-only sessions may omit `sourceVirtualizationVersion` and set `containsVirtualMachines: false`.
+Use matching 4.22.x values for source/Virtualization alignment tests, but do not run the Build 0081 manager on an OCP 4.22 cluster. Container-only sessions may omit `sourceVirtualizationVersion` and set `containsVirtualMachines: false`.
 
 ## 9. Interpret reconciled status
 
@@ -143,7 +147,7 @@ Setting `spec.approved: true` does not bypass the execution or activation gates.
 
 ## 10. Destination pathways
 
-The API/catalog currently defines Proxmox VE, VMware vSphere/vCenter, KVM/libvirt, OpenStack, Hyper-V, Nutanix AHV, AWS, Azure and Google Cloud. The shared multi-disk adapter interface is defined, but no provider adapter or live migration E2E is included in Build 0073.
+The API/catalog currently defines Proxmox VE, VMware vSphere/vCenter, KVM/libvirt, OpenStack, Hyper-V, Nutanix AHV, AWS, Azure and Google Cloud. The shared multi-disk adapter interface is defined, but no provider adapter or live migration E2E is included in Build 0081.
 
 See [Destination Provider Pathways](docs/provider-pathways-1.0.0-build-0070.md). Proxmox VE is the first planned adapter.
 
@@ -160,4 +164,24 @@ Export required custom resources before deleting CRDs. Removing a CRD also remov
 
 ## Build 0073 test evidence
 
-The envtest suite is committed but execution is temporarily deferred: The confirmed manual runs [45885046914](https://github.com/0xbogeyman/exit-operator/actions/runs/45885046914) and [45884932478](https://github.com/0xbogeyman/exit-operator/actions/runs/45884932478), plus subsequent push runs [46016351503](https://github.com/0xbogeyman/exit-operator/actions/runs/46016351503), [46016451151](https://github.com/0xbogeyman/exit-operator/actions/runs/46016451151), [46016549230](https://github.com/0xbogeyman/exit-operator/actions/runs/46016549230) and [46027836373](https://github.com/0xbogeyman/exit-operator/actions/runs/46027836373), plus latest push run [46047536223](https://github.com/0xbogeyman/exit-operator/actions/runs/46047536223), all ended in `startup_failure` with zero jobs; no workflow step executed. The runs have no job records, so no tests executed. Do not treat the presence of test code or Kubernetes 1.34 dependency alignment as a passing test result. Live OCP 4.21.x / OpenShift Virtualization 4.21.x validation remains pending; Build 0073 is not compatible with the OCP 4.22.x Kubernetes 1.35 manager runtime.
+
+Build 0081 push run [46165607648](https://github.com/0xbogeyman/exit-operator/actions/runs/46165607648) and pull-request run [46165612404](https://github.com/0xbogeyman/exit-operator/actions/runs/46165612404) ended in `startup_failure` with zero jobs; no workflow step ran. The Build 0076 envtest assertions reached teardown after the watch-type fix but the command exited non-zero because this Windows host cannot perform the upstream cleanup signals. Full CI and clean envtest teardown remain pending.
+
+
+## Dashboard (work in progress)
+
+The manager serves the dashboard and read-only API on port 8082. The base NetworkPolicy denies pod ingress to that port, and no public Route is created.
+
+For development, connect with a Kubernetes-authorized local tunnel:
+
+    kubectl -n exit-operator-system port-forward service/exit-operator-dashboard 8082:8082
+
+Open http://localhost:8082/, then run oc whoami --show-token and paste the token into the dashboard. The page holds it in memory only. API calls use the viewer token against the Kubernetes API, and the viewer's own RBAC controls TransferSession and SecurityProfile access in the operator namespace. The viewer needs list permission for both resources.
+
+For a manual install, the commands above create a namespaced viewer Role with list-only access to TransferSessions and SecurityProfiles. Bind only intended users; for example, on OpenShift:
+
+```bash
+oc adm policy add-role-to-user exit-operator-dashboard-viewer "$(oc whoami)" -n exit-operator-system
+```
+
+The OLM bundle installs the dashboard Service and viewer Role, but no RoleBinding, so access is never granted to all authenticated users by default. The current Service uses HTTP for local port-forward access. Do not expose it through a Route or other network path until TLS-backed OpenShift Console proxy integration is implemented. The dashboard has no migration mutation endpoints and does not show VM-level transfer progress. Build 0081 Overview phase drill-down and existing dashboard behavior are described in [dashboard guidance](docs/dashboard-1.0.0-build-0081.md).

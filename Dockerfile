@@ -10,5 +10,6 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldfl
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=builder /manager /manager
+COPY --from=builder /workspace/pkg/dashboard/assets/dashboard.html /dashboard.html
 USER 65532:65532
 ENTRYPOINT ["/manager"]

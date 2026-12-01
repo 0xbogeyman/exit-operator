@@ -1,5 +1,73 @@
 # Changelog
 
+## v1.0.0-build-0081 — Overview phase drill-down
+
+- Made each Overview phase count a keyboard-accessible control that opens the TransferSessions table with the selected phase filter.
+- Cleared text search on drill-down and moved focus to the phase selector so the complete phase result set is visible and the active filter is announced by the control.
+- Used already-loaded session data; no API calls, Kubernetes permissions, or mutation behavior changed.
+- Added Build 0081 dashboard, release manifest, test status, and validation checklist documentation.
+
+## v1.0.0-build-0080 — Security Profiles CSV export
+
+- Added CSV export for all Security Profiles matching the current browser-side search.
+- Quoted CSV cells and neutralized formula-like prefixes; exports only fields already displayed by the existing read-only dashboard.
+- Kept export disabled while disconnected or with no matches. API access, Kubernetes permissions, runtime compatibility and migration behavior are unchanged.
+- Added Build 0080 dashboard, release manifest, test status and validation checklist documentation.
+
+## v1.0.0-build-0079 — Security Profiles search
+
+- Added case-insensitive browser-side search by profile name, namespace, allowed namespace, and policy requirement state.
+- Added an accessible live result summary and a no-match empty state; disconnect clears the search and loaded profile data.
+- Kept the authenticated read-only API, Kubernetes permissions, OCP 4.21.x / Kubernetes 1.34 runtime boundary, and migration execution scope unchanged.
+- Added Build 0079 dashboard, release manifest, test status, and validation checklist documentation.
+- Local test outcomes and release gates are recorded in `docs/test-status-1.0.0-build-0079.md`.
+
+## v1.0.0-build-0078 — TransferSession sorting
+
+- Added newest, oldest, name and phase sort modes to the TransferSessions table.
+- Applied sorting with the active search and phase filters, reset to page one when the sort changes, and kept CSV export in the selected order across all matching pages.
+- Kept sorting in the browser over records already returned by the authenticated, read-only API; viewer RBAC and the OCP 4.21.x / Kubernetes 1.34 runtime boundary are unchanged.
+- Added Build 0078 dashboard, release manifest and validation checklist documentation.
+- Verification results are recorded in `docs/test-status-1.0.0-build-0078.md`; live cluster qualification and a successful Actions job remain pending.
+
+## v1.0.0-build-0077 — TransferSession pagination
+
+- Added page controls for 25, 50 or 100 TransferSessions while keeping search and phase filters over the complete loaded result set.
+- Filter changes return to page one; CSV export includes all matching records across pages.
+- Kept the viewer bearer-token access boundary, read-only API behavior and OCP 4.21.x / Kubernetes 1.34 manager scope unchanged.
+- Added Build 0077 dashboard, release manifest and validation checklist documentation.
+- Passed locally: repository Go tests with envtest unprovisioned, go vet, Windows binary build, JavaScript syntax, embed consistency and pagination interaction smoke. Explicit envtest cleanup, make verify, image build, OLM/browser validation and live cluster qualification remain pending.
+## v1.0.0-build-0076 — Dashboard operations workspace
+
+- Reworked the dashboard into a responsive cluster workspace with phase distribution, recent sessions and read-only TransferSession details.
+- Added destination-version data to the namespaced read API and included it in search, details and CSV export.
+- Kept refreshes read-only, moved the bearer token out of the input after connect, and guarded against stale results after disconnect.
+- Fixed custom-resource watch decoding by registering the unstructured Kubernetes types used by watch events.
+- Pinned standalone setup-envtest tooling to v0.24.0; the manager runtime remains controller-runtime v0.22.5 / Kubernetes 1.34.
+- Focused dashboard, release and controller tests passed without envtest assets; JavaScript syntax, asset sync and mock-DOM interactions passed. Explicit envtest reached teardown, then exited non-zero because the upstream process cleanup signals are unsupported on Windows.
+- The latest observed pre-Build 0076 PR run [46120703691](https://github.com/0xbogeyman/exit-operator/actions/runs/46120703691) ended in `startup_failure` with zero jobs; no workflow steps ran.
+
+## v1.0.0-build-0075 — TransferSession dashboard workspace
+
+- Added client-side search across TransferSession names, namespaces, providers, versions, phases and conditions.
+- Added a phase filter and CSV export for the currently visible rows; CSV values are quoted and spreadsheet formula prefixes are neutralized.
+- Disconnect now clears the bearer token and displayed cluster data together.
+- Corrected dashboard API fake-client fixtures and kept API operations read-only under the OCP 4.21.x runtime boundary.
+- Updated the active CSV, manager image tag, release manifest, installation guidance and dashboard documentation to Build 0075.
+- Focused Go package tests and UI smoke checks passed locally; full verification remains pending. PR run 46120462517 failed at startup with zero jobs, so no CI step ran.
+
+## v1.0.0-build-0074 — Authenticated dashboard foundation
+
+- Added manager-served Overview, Migration Plans, Providers and Security Profiles views with a live read-only JSON API.
+- Dashboard Kubernetes API calls use the viewer's bearer token and are limited to the operator namespace, so Kubernetes RBAC applies per user.
+- Added ephemeral browser token handling, the dashboard Service, embedded UI and port-forward guidance.
+- Added the dashboard Service and a list-only viewer Role to the OLM bundle; administrators bind access to specific users.
+- Removed dashboard ingress from the base NetworkPolicy; the dashboard has no public Route or mutation endpoints.
+- Fixed a literal escaped newline that prevented dashboard JavaScript from parsing; added source/embedded asset regression coverage.
+- Corrected the Build 0074 OLM upgrade edge to replace Build 0073 and added manifest checks against self-replacement.
+- Restored the configured self-hosted runner target; runner availability and assignment remain unresolved.
+- Providers remain pathway-only, Mappings are unavailable, and VM execution/progress/cutover/rollback remain unimplemented.
+
 ## v1.0.0-build-0073 — Expanded OpenShift Virtualization envtest coverage
 
 - Added aligned OCP 4.22.x / OpenShift Virtualization 4.22.x preflight coverage to the Kubernetes 1.34 envtest suite.

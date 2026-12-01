@@ -12,81 +12,45 @@ var GroupVersion = schema.GroupVersion{
 	Version: "v1alpha1",
 }
 
-// AddToScheme registers distinct unstructured wrapper types for the public CRDs.
-// Distinct Go types keep controller-runtime GVK lookup unambiguous.
+// AddToScheme registers the dynamic object types used for the public CRDs.
+// Kubernetes watch streams decode custom resources as unstructured objects.
 func AddToScheme(scheme *runtime.Scheme) error {
-	scheme.AddKnownTypeWithName(GroupVersion.WithKind("TransferSession"), &TransferSessionResource{})
-	scheme.AddKnownTypeWithName(GroupVersion.WithKind("TransferSessionList"), &TransferSessionResourceList{})
-	scheme.AddKnownTypeWithName(GroupVersion.WithKind("SecurityProfile"), &SecurityProfileResource{})
-	scheme.AddKnownTypeWithName(GroupVersion.WithKind("SecurityProfileList"), &SecurityProfileResourceList{})
+	scheme.AddKnownTypeWithName(GroupVersion.WithKind("TransferSession"), &unstructured.Unstructured{})
+	scheme.AddKnownTypeWithName(GroupVersion.WithKind("TransferSessionList"), &unstructured.UnstructuredList{})
+	scheme.AddKnownTypeWithName(GroupVersion.WithKind("SecurityProfile"), &unstructured.Unstructured{})
+	scheme.AddKnownTypeWithName(GroupVersion.WithKind("SecurityProfileList"), &unstructured.UnstructuredList{})
 	metav1.AddToGroupVersion(scheme, GroupVersion)
 	return nil
 }
 
-type TransferSessionResource struct {
-	unstructured.Unstructured
-}
+type TransferSessionResource = unstructured.Unstructured
 
 func NewTransferSessionResource() *TransferSessionResource {
-	obj := &TransferSessionResource{Unstructured: unstructured.Unstructured{Object: map[string]interface{}{}}}
+	obj := &unstructured.Unstructured{Object: map[string]interface{}{}}
 	obj.SetGroupVersionKind(GroupVersion.WithKind("TransferSession"))
 	return obj
 }
 
-func (in *TransferSessionResource) DeepCopyObject() runtime.Object {
-	if in == nil {
-		return nil
-	}
-	return &TransferSessionResource{Unstructured: *in.Unstructured.DeepCopy()}
-}
-
-type TransferSessionResourceList struct {
-	unstructured.UnstructuredList
-}
+type TransferSessionResourceList = unstructured.UnstructuredList
 
 func NewTransferSessionResourceList() *TransferSessionResourceList {
-	obj := &TransferSessionResourceList{UnstructuredList: unstructured.UnstructuredList{Object: map[string]interface{}{}}}
+	obj := &unstructured.UnstructuredList{Object: map[string]interface{}{}}
 	obj.SetGroupVersionKind(GroupVersion.WithKind("TransferSessionList"))
 	return obj
 }
 
-func (in *TransferSessionResourceList) DeepCopyObject() runtime.Object {
-	if in == nil {
-		return nil
-	}
-	return &TransferSessionResourceList{UnstructuredList: *in.UnstructuredList.DeepCopy()}
-}
-
-type SecurityProfileResource struct {
-	unstructured.Unstructured
-}
+type SecurityProfileResource = unstructured.Unstructured
 
 func NewSecurityProfileResource() *SecurityProfileResource {
-	obj := &SecurityProfileResource{Unstructured: unstructured.Unstructured{Object: map[string]interface{}{}}}
+	obj := &unstructured.Unstructured{Object: map[string]interface{}{}}
 	obj.SetGroupVersionKind(GroupVersion.WithKind("SecurityProfile"))
 	return obj
 }
 
-func (in *SecurityProfileResource) DeepCopyObject() runtime.Object {
-	if in == nil {
-		return nil
-	}
-	return &SecurityProfileResource{Unstructured: *in.Unstructured.DeepCopy()}
-}
-
-type SecurityProfileResourceList struct {
-	unstructured.UnstructuredList
-}
+type SecurityProfileResourceList = unstructured.UnstructuredList
 
 func NewSecurityProfileResourceList() *SecurityProfileResourceList {
-	obj := &SecurityProfileResourceList{UnstructuredList: unstructured.UnstructuredList{Object: map[string]interface{}{}}}
+	obj := &unstructured.UnstructuredList{Object: map[string]interface{}{}}
 	obj.SetGroupVersionKind(GroupVersion.WithKind("SecurityProfileList"))
 	return obj
-}
-
-func (in *SecurityProfileResourceList) DeepCopyObject() runtime.Object {
-	if in == nil {
-		return nil
-	}
-	return &SecurityProfileResourceList{UnstructuredList: *in.UnstructuredList.DeepCopy()}
 }

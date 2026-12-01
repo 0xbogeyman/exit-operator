@@ -20,7 +20,7 @@
     <h1>Exit Operator</h1>
     <p class="sub">Controlled migration exits from Red Hat OpenShift and Kubernetes.</p>
     <div class="meta">
-      <span class="pill good">v1.0.0 · Build 0073</span>
+      <span class="pill good">v1.0.0 · Build 0081</span>
       <span class="pill">API: tools.kerketta.org</span>
       <span class="pill">GNU GPLv3</span>
       <span class="pill">Source: OpenShift / Kubernetes</span>
@@ -28,10 +28,11 @@
   </header>
   <section class="grid">
     <article class="panel"><h2>Purpose</h2><p>Exit Operator is a provider-neutral operator intended to coordinate source discovery, compatibility and security preflight, transfer planning, destination handoff, readiness checks, explicit approval and controlled activation.</p></article>
-    <article class="panel"><h2>Controller runtime · Build 0073</h2><p>TransferSessions are reconciled against source version, OpenShift Virtualization minor alignment, destination catalog and SecurityProfile policy. Build 0073 adds Kubernetes 1.34 envtest coverage for CRD status updates and SecurityProfile watch requeue; execution is pending CI. Preflight success is reported as PreflightPassed only; execution and activation remain disabled.</p></article>
-    <article class="panel"><h2>Runtime compatibility</h2><p>Build 0073 uses Kubernetes 1.34 libraries and is restricted to OCP 4.21.x. Its envtest suite checks OCP 4.22.x source/Virtualization alignment only; that is not manager-runtime evidence. OCP 4.22.x uses Kubernetes 1.35 and requires a separate controller-runtime v0.23.x build. The OCP 4.21 manager E2E test is pending.</p></article>
+    <article class="panel"><h2>Controller runtime · Build 0081</h2><p>TransferSessions are reconciled against source version, OpenShift Virtualization minor alignment, destination catalog and SecurityProfile policy. Build 0081 carries the Kubernetes 1.34 envtest suite introduced in Build 0073; the authenticated, read-only dashboard is maintained as part of this release line. The envtest assertions reached scenario teardown locally, then Windows cleanup stopped on unsupported upstream signals. Build 0081 push run 46165607648 and pull-request run 46165612404 both ended at startup with zero jobs, so no CI command ran. Preflight success is reported as PreflightPassed only; execution and activation remain disabled.</p></article>
+    <article class="panel"><h2>Runtime compatibility</h2><p>Build 0081 uses Kubernetes 1.34 libraries and is restricted to OCP 4.21.x. Its envtest suite checks OCP 4.22.x source/Virtualization alignment only; that is not manager-runtime evidence. OCP 4.22.x uses Kubernetes 1.35 and requires a separate controller-runtime v0.23.x build. The OCP 4.21 manager E2E test is pending.</p></article>
+    <article class="panel"><h2>Dashboard · Build 0081</h2><p>Live read-only views cover TransferSessions, SecurityProfiles and provider pathways. Overview phase counts are keyboard-accessible buttons that open the filtered TransferSessions table. Security Profiles search and formula-neutralized CSV export remain available in the browser. The session table supports search, phase filtering, newest/oldest/name/phase sorting, pagination, ordered CSV export and a read-only detail inspector. Viewer bearer tokens are checked by the Kubernetes API using the viewer RBAC. Mappings, provider execution and VM-level progress remain unavailable.</p></article>
     <article class="panel"><h2>Provider pathways</h2><p>The shared adapter lifecycle contract supports multi-disk artifact staging. Proxmox VE is the first planned implementation, followed by KVM/libvirt and VMware vSphere. Other catalog entries remain planned integration pathways.</p></article>
-    <article class="panel"><h2>Execution boundary</h2><p>Build 0073 does not transfer disks, create destination VMs, power on workloads, fence sources or retire workloads. ExecutionReady and ActivationReady remain false by design.</p></article>
+    <article class="panel"><h2>Execution boundary</h2><p>Build 0081 does not transfer disks, create destination VMs, power on workloads, fence sources or retire workloads. ExecutionReady and ActivationReady remain false by design.</p></article>
     <article class="panel"><h2>Project resources</h2><p><a href="https://github.com/0xbogeyman/exit-operator">Source repository</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/README.md">README</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/ROADMAP.md">Roadmap</a> · <a href="https://github.com/0xbogeyman/exit-operator/blob/main/INSTALLATION_AND_GUIDANCE.md">Installation guide</a></p></article>
   </section>
 </main>

@@ -1,0 +1,12 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: exit-operator-dashboard-viewer
+  namespace: exit-operator-system
+  labels:
+    app.kubernetes.io/name: exit-operator
+    app.kubernetes.io/component: dashboard
+rules:
+  - apiGroups: [tools.kerketta.org]
+    resources: [transfersessions, securityprofiles]
+    verbs: [list]

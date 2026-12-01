@@ -1,0 +1,120 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: ClusterServiceVersion
+metadata:
+  name: exit-operator.v1.0.0-build-0081
+  namespace: exit-operator-system
+  annotations:
+    categories: "OpenShift,Virtualization,Migration"
+    description: "Exit Operator preflight controller and authenticated dashboard with status summaries and read-only session details."
+    capabilities: "Basic Install"
+    operators.operatorframework.io/suggested-namespace: "exit-operator-system"
+    olm.properties: '[{"type":"olm.maxOpenShiftVersion","value":"4.21"}]'
+spec:
+  displayName: Exit Operator
+  description: |
+    Exit Operator coordinates controlled migration exits from Red Hat OpenShift/Kubernetes.
+    Build 0081 carries the controller-runtime manager and Kubernetes 1.34 envtest coverage from Build 0073 to aligned OCP 4.21.x and 4.22.x source/Virtualization preflight pairs, cross-minor rejection and SecurityProfile watch requeue.
+    The reconciler validates source version, OpenShift Virtualization minor alignment, destination catalog membership and SecurityProfile policy. The envtest suite is added but awaits successful CI execution.
+    The manager is built against Kubernetes 1.34 and is restricted to OCP 4.21.x. OCP 4.22.x uses Kubernetes 1.35 and requires a separate controller-runtime v0.23.x build.
+    A successful preflight is reported as PreflightPassed only. Provider execution, destination readiness, activation and source retirement are not implemented.
+    The read-only dashboard supports a responsive overview, session phase distribution, recent TransferSessions, a details view, search, phase filtering, 25/50/100-row pagination, sorting by creation time/name/phase, and search across SecurityProfiles by profile, namespace, allowed namespace or policy requirement, and export matching profile rows to CSV. Overview phase counts are selectable and open the TransferSessions table filtered to that phase. Search, export and drill-down remain browser-side; no API permission is added. Sort resets the page; TransferSession CSV follows the selected order. Migration actions and VM-level transfer progress are not implemented.
+  version: 1.0.0
+  replaces: exit-operator.v1.0.0-build-0080
+  minKubeVersion: 1.34.0
+  installModes:
+    - type: OwnNamespace
+      supported: true
+  customresourcedefinitions:
+    owned:
+      - name: transfersessions.tools.kerketta.org
+        version: v1alpha1
+        kind: TransferSession
+        displayName: Transfer Session
+        description: Source workload exit request and preflight status.
+      - name: securityprofiles.tools.kerketta.org
+        version: v1alpha1
+        kind: SecurityProfile
+        displayName: Security Profile
+        description: Namespace and security policy contract for Exit Operator.
+  install:
+    strategy: deployment
+    spec:
+      permissions:
+        - serviceAccountName: exit-operator-controller-manager
+          rules:
+            - apiGroups: [tools.kerketta.org]
+              resources: [transfersessions]
+              verbs: [get, list, watch]
+            - apiGroups: [tools.kerketta.org]
+              resources: [transfersessions/status]
+              verbs: [get, patch, update]
+            - apiGroups: [tools.kerketta.org]
+              resources: [securityprofiles]
+              verbs: [get, list, watch]
+            - apiGroups: [coordination.k8s.io]
+              resources: [leases]
+              verbs: [get, create, update, patch]
+      deployments:
+        - name: exit-operator-controller-manager
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app.kubernetes.io/name: exit-operator
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/name: exit-operator
+              spec:
+                serviceAccountName: exit-operator-controller-manager
+                automountServiceAccountToken: true
+                securityContext:
+                  runAsNonRoot: true
+                  seccompProfile:
+                    type: RuntimeDefault
+                containers:
+                  - name: manager
+                    image: ghcr.io/0xbogeyman/exit-operator:v1.0.0-build-0081
+                    imagePullPolicy: IfNotPresent
+                    command: ["/manager"]
+                    args:
+                      - --metrics-bind-address=:8080
+                      - --health-probe-bind-address=:8081
+                      - --leader-elect=true
+                      - --dashboard-bind-address=:8082
+                    env:
+                      - name: POD_NAMESPACE
+                        valueFrom:
+                          fieldRef:
+                            fieldPath: metadata.namespace
+                    ports:
+                      - name: metrics
+                        containerPort: 8080
+                        protocol: TCP
+                      - name: health
+                        containerPort: 8081
+                        protocol: TCP
+                      - name: dashboard
+                        containerPort: 8082
+                        protocol: TCP
+                    livenessProbe:
+                      httpGet:
+                        path: /healthz
+                        port: health
+                    readinessProbe:
+                      httpGet:
+                        path: /readyz
+                        port: health
+                    resources:
+                      requests:
+                        cpu: 100m
+                        memory: 128Mi
+                      limits:
+                        cpu: 500m
+                        memory: 512Mi
+                    securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      runAsNonRoot: true
+                      capabilities:
+                        drop: ["ALL"]

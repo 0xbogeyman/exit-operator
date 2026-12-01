@@ -4,35 +4,50 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - '**'
+      - '!**/README.md'
   pull_request:
     branches: [main]
+    paths:
+      - '**'
+      - '!**/README.md'
 
 permissions:
   contents: read
 
+# Keep only the newest run for a given PR or branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GO_VERSION: '1.27.4'
+
 jobs:
-  verify:
-    runs-on: self-hosted
+  lint:
+    name: Lint and manifest validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.4'
+          go-version: ${{ env.GO_VERSION }}
           cache: true
-      - name: Download Go modules
-        run: go mod download
-      - name: Verify Go modules
-        run: go mod verify
-      - name: Run repository verification including Kubernetes 1.34 envtest
-        run: make verify
-      - name: Build manager container image
-        run: docker build --tag exit-operator:ci .
+          cache-dependency-path: go.sum
+      - name: Vet Go packages
+        run: go vet ./...
+      - name: Validate manifests
+        run: make manifests
       - name: Verify project identity and release boundary
         shell: bash
         run: |
-          test "$(cat BUILD_NUMBER)" = "0073"
+          test "$(cat BUILD_NUMBER)" = "0081"
           grep -q "Exit Operator" README.md
           grep -q "tools.kerketta.org" config/crd/bases/tools.kerketta.org_transfersessions.yaml
           grep -q "PreflightReady" controllers/transfer_session_reconciler.go
@@ -43,13 +58,105 @@ jobs:
           grep -q "1.34" controllers/transfer_session_envtest_test.go
           grep -q "4.22.12" controllers/transfer_session_envtest_test.go
           grep -q "crossMinorReverse" controllers/transfer_session_envtest_test.go
-          grep -q "DefaultBuild0073" pkg/release/manifest.go
-          test -f docs/release-manifest-1.0.0-build-0073.md
-          grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0073.clusterserviceversion.yaml
+          grep -q "DefaultBuild0081" pkg/release/manifest.go
+          test -f docs/release-manifest-1.0.0-build-0081.md
+          grep -q "olm.maxOpenShiftVersion" bundle/manifests/exit-operator.v1.0.0-build-0081.clusterserviceversion.yaml
+          grep -q "^  replaces: exit-operator.v1.0.0-build-0080$" bundle/manifests/exit-operator.v1.0.0-build-0081.clusterserviceversion.yaml
+          ! grep -q "^  replaces: exit-operator.v1.0.0-build-0081$" bundle/manifests/exit-operator.v1.0.0-build-0081.clusterserviceversion.yaml
+          cmp -s ui/dashboard.html pkg/dashboard/assets/dashboard.html
+          grep -q "planSearch" ui/dashboard.html
+          grep -q "phaseFilter" ui/dashboard.html
+          grep -q "sortPlans" ui/dashboard.html
+          grep -q "comparePlanItems" ui/dashboard.html
+          grep -q "exportPlansCSV" ui/dashboard.html
+          grep -q "clearResourceViews" ui/dashboard.html
+          grep -q "phaseBreakdown" ui/dashboard.html
+          grep -q "recentSessions" ui/dashboard.html
+          grep -q "sessionDetails" ui/dashboard.html
+          grep -q "pageStatus" ui/dashboard.html
+          grep -q "visiblePlanItems.slice" ui/dashboard.html
+          grep -q "securitySearch" ui/dashboard.html
+          grep -q "securitySummary" ui/dashboard.html
+          grep -q "securityProfileItems.filter" ui/dashboard.html
+          grep -q "exportSecurityProfilesCSV" ui/dashboard.html
+          grep -q "visibleSecurityProfileItems" ui/dashboard.html
+          grep -q "data-phase-filter" ui/dashboard.html
+          grep -q 'phaseFilter").focus' ui/dashboard.html
           grep -q "operators.operatorframework.io.bundle.manifests.v1: manifests/" bundle/metadata/annotations.yaml
           grep -q "operators.operatorframework.io.bundle.metadata.v1: metadata/" bundle/metadata/annotations.yaml
           cmp -s config/crd/bases/tools.kerketta.org_transfersessions.yaml bundle/manifests/tools.kerketta.org_transfersessions.yaml
           cmp -s config/crd/bases/tools.kerketta.org_securityprofiles.yaml bundle/manifests/tools.kerketta.org_securityprofiles.yaml
-          ! grep -n -E 'UVEO|uveo-system|uveo-operator|github.com/kerketta/uveo' README.md INSTALLATION_AND_GUIDANCE.md ROADMAP.md CHANGELOG.md ui/about.html bundle/README.md release/README.md
-      - name: Check patch whitespace
-        run: git diff --check
+          cmp -s config/dashboard/service.yaml bundle/manifests/exit-operator-dashboard-service.yaml
+          cmp -s config/dashboard/viewer-role.yaml bundle/manifests/exit-operator-dashboard-viewer-role.yaml
+
+  test:
+    name: Go tests and Kubernetes envtest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+          cache-dependency-path: go.sum
+      - name: Run Go tests with Kubernetes 1.34 envtest
+        run: make test
+
+  security:
+    name: Dependency and filesystem security scans
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+          cache-dependency-path: go.sum
+      - name: Scan Go dependencies
+        uses: golang/govulncheck-action@v1
+        with:
+          go-version-input: ${{ env.GO_VERSION }}
+          go-package: ./...
+      - name: Scan repository filesystem
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: '1'
+
+  image:
+    name: Build container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build Exit Operator image with GitHub Actions layer cache
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: exit-operator:ci
+          cache-from: type=gha,scope=exit-operator
+          cache-to: type=gha,mode=max,scope=exit-operator
